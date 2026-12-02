@@ -400,7 +400,8 @@ const MOTORS=[
 ['GIS','LPM 500 D8+',500,'D8+',33,1.1,4],['GIS','LPM 1000 C1',1000,'C1',60,2.2,4],
 ['Movecat','VMK‑S 500 D8+',500,'D8+',42,1.1,4],['Movecat','VMK‑S 500 C1',500,'C1',55,1.1,4],
 ['EXE Technology','EXE‑Rise 500 D8+',500,'D8+',35,1.1,4],['EXE Technology','EXE‑Rise 1000 D8+',1000,'D8+',52,2.2,4],
-['Kito','ER2 Stage 500',500,'D8',34,1.1,4],['Donati','DMK2 500',500,'D8',36,1.1,4]
+['Kito','ER2 Stage 500',500,'D8',34,1.1,4],['Donati','DMK2 500',500,'D8',36,1.1,4],
+['Liftket','Star 1000 D8+',1000,'D8+',48,2.2,4],['Verlinde Stagemaker','SR5 D8+ 1000',1000,'D8+',53,2.2,4],['GIS','LPM 1000 D8+',1000,'D8+',50,2.2,4],['Movecat','VMK‑S 1000 D8+',1000,'D8+',58,2.2,4]
 ].map((r,i)=>({id:i,brand:r[0],model:r[1],wll:r[2],cls:r[3],kg:r[4],ch:r[5],v:r[6]}));
 // tablas oficiales Fantek: luz inicial, UDL kg/m, carga puntual centro kg
 const OFFICIAL={'EC-29P':[3,[681,510,348,240,175,133,104,83,68,56,47,40,34,29],[1464,1094,870,721,613,532,468,416,373,337,306,280,256,235],'Manual técnico EC-29P (2024)'],
@@ -648,7 +649,7 @@ $('cfan').innerHTML='<thead><tr><th>Diámetro</th><th>Perímetro</th><th>3 punto
 $('g_s').innerHTML=TOWERS.map(t=>`<option value="${t.id}">${t.brand} ${t.sys} · ${t.ser}</option>`).join('');$('g_s').value=TOWERS.length-1;$('g_h').value=7;
 $('g_t').innerHTML=TRUSS.filter(t=>t.type!=='L').map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPES[t.type]} ${t.w} mm</option>`).join('');$('g_t').value=TRUSS.find(t=>t.model==='EC-29P').id;
 const MB=[...new Set(MOTORS.map(m=>m.brand))];$('g_mb').innerHTML=MB.map(b=>`<option>${esc(b)}</option>`).join('');
-const fillGM=()=>{const ms=MOTORS.filter(m=>m.brand===$('g_mb').value);$('g_m').innerHTML=ms.map(m=>`<option value="${m.id}">${esc(m.model)} · ${m.wll} kg ${m.cls} · ${m.kg} kg</option>`).join('');const ok=ms.find(m=>m.wll===1000&&m.wll>=gNeed&&m.cls!=='D8')||ms.find(m=>m.wll===1000&&m.wll>=gNeed)||ms.find(m=>m.wll>=gNeed)||ms.at(-1);if(ok)$('g_m').value=ok.id;};
+const fillGM=()=>{const ms=MOTORS.filter(m=>m.brand===$('g_mb').value);$('g_m').innerHTML=ms.map(m=>`<option value="${m.id}">${esc(m.model)} · ${m.wll} kg ${m.cls} · ${m.kg} kg</option>`).join('');const ok=ms.find(m=>m.wll===1000&&m.wll>=gNeed&&m.cls==='D8+')||ms.find(m=>m.wll===1000&&m.wll>=gNeed&&m.cls!=='D8')||ms.find(m=>m.wll===1000&&m.wll>=gNeed)||ms.find(m=>m.wll>=gNeed)||ms.at(-1);if(ok)$('g_m').value=ok.id;};
 $('g_mb').value='CM Lodestar';fillGM();$('g_m').value=5;$('g_e').value='mot';$('g_mb').addEventListener('input',fillGM);
 $('hitch').innerHTML=HITCH.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('');
 document.addEventListener('input',e=>{const t=e.target;
