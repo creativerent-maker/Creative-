@@ -612,7 +612,7 @@ $('gtab').innerHTML=html+'</tbody>';gNeed=Math.max(...rows.map(r=>(r[1]+T.slkg)*
 const k=(t,v,u,l)=>`<div class="kpi ${u>100?'bad':'ok'}"><span>${t}</span><b>${v}</b><span>${l}</span><div class="bar"><i style="width:${Math.min(100,u)}%"></i></div></div>`;
 $('gkpi').innerHTML=k('Torre más cargada',f0(worst.t)+' %',worst.t,`CMU ${f0(T.wll)} kg por torre`)+(L1?'':k('Sleeve block',f0(worst.s)+' %',worst.s,`CMU ${f0(T.slwll)} kg`))+(man?`<div class="kpi"><span>Elevación</span><b>Manivela</b><span>${L1?'sin sleeve block ni motor':'cabrestante manual'}</span></div>`:k('Motor',worst.h>=999?'NO':f0(worst.h)+' %',worst.h,note||m.brand+' '+m.model))+(L1?`<div class="kpi"><span>Huella con estabilizadores</span><b>2,84 m</b><span>cerrada 0,72 × 0,64 m</span></div>`:'')+`<div class="kpi"><span>Peso parrilla</span><b>${f0(grid)} kg</b><span>perímetro ${f1(per)} m · torre ${f0(tw)} kg</span></div>`;
 const ms=[];if(H>T.H)ms.push([`La altura (${f1(H)} m) supera la máxima del sistema (${f1(T.H)} m).`,'err']);if(T.H>0&&H>0.8*T.H)ms.push(['Cerca de la altura máxima: la CMU real suele bajar con la altura y el viento; revisa la tabla del fabricante.','']);
-if(L1){ms.push(['Fantek T-110: 750 kg a la altura máxima de 7 m, 85 kg de peso propio. Es una torre elevadora de carga superior, no un ground support con sleeve block.','']);ms.push(['Con varias torres: súbelas todas a la vez y a la misma velocidad, con la carga centrada en el adaptador superior y los estabilizadores siempre desplegados. Con 4 torres y una parrilla rígida, una torre más alta que otra se lleva más carga: deja margen. No cuelgues lonas ni pancartas con viento.','']);if(N===4||N===6)ms.push(['Confirma con Fantek que la T-110 admite parrilla de 4 o más torres y con qué adaptador.','err']);}
+if(L1){ms.push(['Fantek T-110: 750 kg a la altura máxima de 7 m, 85 kg de peso propio. Es una torre elevadora de carga superior, no un ground support con sleeve block.','']);if(!man)ms.push(['T-110 motorizada con el accesorio de Fantek y la polea superior cambiada. La carga máxima de la torre sigue siendo 750 kg: comprueba también la carga máxima del kit y de la polea, y usa el motor que indique Fantek para el kit.','']);ms.push(['Con varias torres: súbelas todas a la vez y a la misma velocidad, con la carga centrada en el adaptador superior y los estabilizadores siempre desplegados. Con 4 torres y una parrilla rígida, una torre más alta que otra se lleva más carga: deja margen. No cuelgues lonas ni pancartas con viento.','']);if(N===4||N===6)ms.push(['Confirma con Fantek que la T-110 admite parrilla de 4 o más torres y con qué adaptador.','err']);}
 else ms.push([`Presión en el suelo hasta ${f0(worst.p)} kN/m² con placa de ${f0(bs*1000)} mm. Orientativo admisible: hormigón > 200, asfalto 100–200, grava compacta 100–150, césped o tierra 50–100 kN/m².`,worst.p>100?'':'ok']);
 $('gmsg').innerHTML=ms.map(x=>`<p class="alert ${x[1]==='err'?'err':''}">${x[0]}</p>`).join('');
 const el=$('gfig'),W=el.clientWidth,Hh=el.clientHeight,yb=Hh-30,yt=26,x1=W*.18,x2=W*.82,yg=yt+(yb-yt)*(1-Math.min(H,T.H)/Math.max(H,T.H))+18;let sv='';
@@ -649,7 +649,7 @@ $('g_s').innerHTML=TOWERS.map(t=>`<option value="${t.id}">${t.brand} ${t.sys} ·
 $('g_t').innerHTML=TRUSS.filter(t=>t.type!=='L').map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPES[t.type]} ${t.w} mm</option>`).join('');$('g_t').value=TRUSS.find(t=>t.model==='EC-29P').id;
 const MB=[...new Set(MOTORS.map(m=>m.brand))];$('g_mb').innerHTML=MB.map(b=>`<option>${esc(b)}</option>`).join('');
 const fillGM=()=>{const ms=MOTORS.filter(m=>m.brand===$('g_mb').value);$('g_m').innerHTML=ms.map(m=>`<option value="${m.id}">${esc(m.model)} · ${m.wll} kg ${m.cls} · ${m.kg} kg</option>`).join('');const ok=ms.find(m=>m.wll>=gNeed)||ms.at(-1);if(ok)$('g_m').value=ok.id;};
-$('g_mb').value='CM Lodestar';fillGM();$('g_m').value=4;$('g_e').value='man';$('g_mb').addEventListener('input',fillGM);
+$('g_mb').value='CM Lodestar';fillGM();$('g_m').value=4;$('g_e').value='mot';$('g_mb').addEventListener('input',fillGM);
 $('hitch').innerHTML=HITCH.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('');
 document.addEventListener('input',e=>{const t=e.target;
 if(t.dataset.s!==undefined){S.sups[+t.dataset.s][t.dataset.k]=+t.value;calc();return;}
@@ -657,7 +657,7 @@ if(t.dataset.l!==undefined){const k=t.dataset.k;S.loads[+t.dataset.l][k]=k==='n'
 if(['b_p','b_d','b_a','b_b'].includes(t.id))return bridle();
 if(t.id==='qm'||t.id==='qt'||t.id==='qc')return catalogs();
 if(t.closest('#circ'))return circ();
-if(t.id==='g_s'){$('g_b').value=TOWERS[+t.value].base;$('g_e').value=TOWERS[+t.value].lift?'man':'mot';const P=TRUSS.find(x=>x.model===TOWERS[+t.value].ser);if(P)$('g_t').value=P.id;}
+if(t.id==='g_s'){$('g_b').value=TOWERS[+t.value].base;$('g_e').value='mot';const P=TRUSS.find(x=>x.model===TOWERS[+t.value].ser);if(P)$('g_t').value=P.id;}
 if(t.closest('#gs'))return gs();
 if(t.id==='truss2')return ltab();
 if(t.id==='truss')$('custom').hidden=t.value!=='c';
