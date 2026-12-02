@@ -60,6 +60,7 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .item.fx .led label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
 .item.fx .led dl.ls{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0;font-size:13px}
 .item.fx .led dt{color:var(--muted)}.item.fx .led dd{margin:0}
+.item.fx .ctr{font-size:12px;line-height:1.2;color:var(--muted);text-align:center;align-self:center}
 .item.fx .qn{text-align:center;font-weight:700}
 .item.fx .tot{font-weight:700;text-align:right;white-space:nowrap}
 .item input,.item select{padding:6px 8px;background:var(--card)}
@@ -489,6 +490,7 @@ const isLed=l=>l.cat==='Pantallas LED'&&!!LEDS[l.mo];
 const ledInit=l=>{if(!isLed(l))return l;l.cols=l.cols||6;l.rows=l.rows||4;l.q=l.cols*l.rows;if(l.hb==null)l.hb=1;if(l._m!==l.mo){l.hk=LEDS[l.mo].bk??10;l._m=l.mo;}if(l.sp==null)l.sp=1;if(l.el==null)l.el=100;return l;};
 const ledBw=l=>LEDS[l.mo].bw||1000,ledBn=l=>ledBw(l)<1000?'Bumper '+f1(ledBw(l)/1000)+' m':'Barra 1 m';
 const ledBars=l=>isLed(l)&&l.hb?Math.ceil(l.cols*LEDS[l.mo].w/ledBw(l)-1e-9):0;
+const ledPts=(l,L)=>{const I=ledInfo(l),n=I.bn||l.cols,sp=I.W/n,k=lw(l)/n;return Array.from({length:n},(_,j)=>({x:+(L/2+(j-(n-1)/2)*sp).toFixed(4),kg:k}));};
 const ASP=[['16:9',16/9],['16:10',1.6],['4:3',4/3],['1:1',1],['21:9',21/9],['2:1',2],['3:1',3],['3:2',1.5],['9:16',9/16],['4:1',4]];
 function ledInfo(l){const d=LEDS[l.mo],W=l.cols*d.w/1000,H=l.rows*d.h/1000,r=W/H,a=ASP.find(x=>Math.abs(x[1]-r)/x[1]<.02);
 return {d,W,H,m2:W*H,n:l.cols*l.rows,rx:d.px?l.cols*d.px[0]:0,ry:d.px?l.rows*d.px[1]:0,asp:(a?a[0]+' ':'')+'('+r.toFixed(2)+':1)',ck:l.kg*l.cols*l.rows,bn:ledBars(l),bk:ledBars(l)*(l.hk||0),wm:d.wm?d.wm*l.cols*l.rows:0,wa:d.wa?d.wa*l.cols*l.rows:0};}
@@ -497,7 +499,7 @@ let g='';for(let c=0;c<l.cols;c++)for(let r=0;r<l.rows;r++)g+=`<rect x="${(4+c*c
 const bar=l.hb?`<rect x="4" y="6" width="${gw.toFixed(1)}" height="6" rx="1" fill="var(--acc)"/>`:'';
 const amp=I.wm?` · ${f1(I.wm/230)} A a 230 V`:'';
 return `<div class="led"><div class="lg"><label>Columnas<input type="number" min="1" max="60" step="1" value="${l.cols}" data-l="${i}" data-k="cols"></label><label>Filas<input type="number" min="1" max="40" step="1" value="${l.rows}" data-l="${i}" data-k="rows"></label><label>Elevación (cm)<input type="number" min="0" step="10" value="${l.el}" data-l="${i}" data-k="el"></label>
-<label>Cuelgue<select data-l="${i}" data-k="hb"><option value="1"${l.hb?' selected':''}>${ledBn(l)} (${ledBars({...l,hb:1})} uds)</option><option value="0"${l.hb?'':' selected'}>Sin ${ledBw(l)<1000?'bumper':'barra'}</option></select></label>${l.hb?`<label>kg por ${ledBw(l)<1000?'bumper':'barra'}<input type="number" min="0" step="0.5" value="${l.hk}" data-l="${i}" data-k="hk"></label>`:''}<label>Reparto en truss<select data-l="${i}" data-k="sp"><option value="1"${l.sp?' selected':''}>Un punto por columna</option><option value="0"${l.sp?'':' selected'}>Carga puntual única</option></select></label></div>
+<label>Cuelgue<select data-l="${i}" data-k="hb"><option value="1"${l.hb?' selected':''}>${ledBn(l)} (${ledBars({...l,hb:1})} uds)</option><option value="0"${l.hb?'':' selected'}>Sin ${ledBw(l)<1000?'bumper':'barra'}</option></select></label>${l.hb?`<label>kg por ${ledBw(l)<1000?'bumper':'barra'}<input type="number" min="0" step="0.5" value="${l.hk}" data-l="${i}" data-k="hk"></label>`:''}</div>
 <svg viewBox="0 0 ${(gw+8).toFixed(0)} ${(gh+20).toFixed(0)}" style="max-width:${(gw+8).toFixed(0)}px;width:100%;display:block;margin:8px 0" role="img" aria-label="Pantalla ${l.cols} × ${l.rows} cabinets">${bar}${g}</svg>
 <dl class="ls"><dt>Tamaño</dt><dd>${f2(I.W)} × ${f2(I.H)} m · ${f2(I.m2)} m²</dd><dt>Cabinets</dt><dd>${I.n} (${l.cols} × ${l.rows}) de ${d.w}×${d.h} mm</dd>
 ${d.px?`<dt>Resolución</dt><dd>${I.rx} × ${I.ry} px · ${I.asp}</dd>`:`<dt>Relación</dt><dd>${I.asp}</dd>`}
@@ -505,7 +507,7 @@ ${d.px?`<dt>Resolución</dt><dd>${I.rx} × ${I.ry} px · ${I.asp}</dd>`:`<dt>Rel
 <dt>Potencia</dt><dd>${I.wm?`${f0(I.wm)} W máx · ${f0(I.wa)} W media${amp}`:'— (sin dato en ficha)'}</dd>
 ${d.p?`<dt>Distancia de visión</dt><dd>mín ${d.vm?'≥ '+d.vm+' m (ficha)':'≈ '+f1(d.p)+' m'} · cómoda ≈ ${f1(d.p*3.4)} m</dd>`:''}
 <dt>Altura</dt><dd>borde inferior ${f2(l.el/100)} m · borde superior ${f2(l.el/100+I.H)} m</dd></dl>
-<p class="small" style="margin:4px 0 0">${d.src?esc(d.src)+'. ':'Datos de cabinet orientativos. '}${l.sp?`El peso se reparte en ${l.cols} puntos, uno por columna, centrados en la posición indicada.`:'Todo el peso se aplica en la posición indicada.'}</p></div>`;}
+<p class="small" style="margin:4px 0 0">${d.src?esc(d.src)+'. ':'Datos de cabinet orientativos. '}Pantalla centrada en el truss. ${I.bn?`La carga se aplica en ${I.bn} puntos, uno por ${ledBw(l)<1000?'bumper':'barra'}, de ${f1((I.ck+I.bk)/I.bn)} kg cada uno (cabinets de su columna + ${ledBw(l)<1000?'bumper':'barra'}).`:`Sin ${ledBw(l)<1000?'bumper':'barra'}: la carga se aplica en ${l.cols} puntos, uno por columna, de ${f1(I.ck/l.cols)} kg.`}</p></div>`;}
 const fx=(x,c,b,m,q,o)=>{const it=(FIX[c][b]||[]).find(r=>r[0]===m);return ledInit({...(o||{}),x,cat:c,br:b,mo:m,q:q||1,kg:it?it[1]:0,fk:it&&it[2]||0,fl:it&&it[3]||'',fr:it&&it[2]?1:0,n:b+' '+m});};
 const lw=l=>(l.kg+(l.fr&&l.fk?l.fk:0))*(l.q||1)+(isLed(l)?ledBars(l)*(l.hk||0):0);
 const PRE=[
@@ -528,7 +530,7 @@ return {...t,A,I:I*1e-12};}
 
 // viga continua por rigidez + estática
 function solve(P){const L=S.L,w=(P.kgm+S.udl)*g;
-const sups=S.sups.filter(s=>s.x>=0&&s.x<=L),ld=S.loads.filter(l=>l.x>=0&&l.x<=L).flatMap(l=>{if(isLed(l)&&l.sp&&l.cols>1){const cw=LEDS[l.mo].w/1000,k=lw(l)/l.cols;return Array.from({length:l.cols},(_,j)=>({...l,x:+(l.x+(j-(l.cols-1)/2)*cw).toFixed(4),kg:k})).filter(p=>p.x>=0&&p.x<=L);}return [{...l,kg:lw(l)}];});
+const sups=S.sups.filter(s=>s.x>=0&&s.x<=L),ld=(S.loads.forEach(l=>{if(isLed(l))l.x=+(L/2).toFixed(3);}),S.loads.filter(l=>l.x>=0&&l.x<=L).flatMap(l=>isLed(l)?ledPts(l,L).filter(p=>p.x>=0&&p.x<=L).map(p=>({...l,...p})):[{...l,kg:lw(l)}]));
 const xs=new Set([0,L]);for(let i=1;i<120;i++)xs.add(+(L*i/120).toFixed(6));sups.forEach(s=>xs.add(+s.x));ld.forEach(l=>xs.add(+l.x));
 const X=[...xs].sort((a,b)=>a-b).filter((x,i,a)=>i===0||x-a[i-1]>1e-6),n=X.length,N=2*n,EI=E*P.I;
 const K=Array.from({length:N},()=>new Float64Array(N)),F=new Float64Array(N);
@@ -557,7 +559,7 @@ const mopt=MOTORS.map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.model)
 $('sups').innerHTML=S.sups.map((s,i)=>`<div class="item"><input type="number" step="0.1" value="${s.x}" data-s="${i}" data-k="x" aria-label="Posición motor ${i+1} (m)"><select data-s="${i}" data-k="m" aria-label="Modelo motor ${i+1}">${mopt}</select><button class="btn x" data-ds="${i}" aria-label="Quitar">✕</button></div>`).join('')+'<p class="small" style="margin:0">Posición (m desde el extremo izquierdo) · modelo</p>';
 S.sups.forEach((s,i)=>document.querySelector(`select[data-s="${i}"]`).value=s.m);
 $('loads').innerHTML=S.loads.map((l,i)=>{const c=l.cat||'Otro',brs=Object.keys(FIX[c]),mos=FIX[c][l.br]||[];
-return `<div class="item fx"><input type="number" step="0.1" value="${l.x}" data-l="${i}" data-k="x" aria-label="Posición (m)"><select data-l="${i}" data-k="cat" aria-label="Tipo de carga">${Object.keys(FIX).map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}</select><button class="btn x" data-dl="${i}" aria-label="Quitar">✕</button>
+return `<div class="item fx">${isLed(l)?`<span class="ctr" title="Centrada en el truss">Centro<br>${f2(S.L/2)} m</span>`:`<input type="number" step="0.1" value="${l.x}" data-l="${i}" data-k="x" aria-label="Posición (m)">`}<select data-l="${i}" data-k="cat" aria-label="Tipo de carga">${Object.keys(FIX).map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}</select><button class="btn x" data-dl="${i}" aria-label="Quitar">✕</button>
 ${c==='Otro'?`<div class="r" style="grid-template-columns:minmax(0,1fr)"><input value="${esc(l.n||'')}" data-l="${i}" data-k="n" aria-label="Descripción" placeholder="Descripción"></div>`:`<div class="r"><select data-l="${i}" data-k="br" aria-label="Fabricante">${brs.map(b=>`<option${b===l.br?' selected':''}>${esc(b)}</option>`).join('')}</select><select data-l="${i}" data-k="mo" aria-label="Modelo">${mos.map(m=>`<option value="${esc(m[0])}"${m[0]===l.mo?' selected':''}>${esc(m[0])} · ${f1(m[1])} kg</option>`).join('')}</select></div>`}
 ${c==='Proyectores'?`<div class="r" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><span class="u">¿Va con frame?</span><select data-l="${i}" data-k="fr" aria-label="¿Va con frame?"><option value="1"${l.fr?' selected':''}>Sí${l.fl?', '+esc(l.fl):''} (+${f1(l.fk||0)} kg/ud)</option><option value="0"${l.fr?'':' selected'}>No</option></select></div>`:''}${isLed(l)?ledHTML(l,i):''}<div class="q">${isLed(l)?`<span class="qn">${l.q}</span>`:`<input type="number" min="1" step="1" value="${l.q||1}" data-l="${i}" data-k="q" aria-label="Unidades">`}<span class="u">uds ×</span><input type="number" min="0" step="0.1" value="${l.kg}" data-l="${i}" data-k="kg" aria-label="Peso por unidad (kg)"><span class="u">kg =</span><span class="tot" data-tot="${i}">${f1(lw(l))} kg${isLed(l)&&ledBars(l)?' <small>(con '+(ledBw(l)<1000?'bumpers':'barras')+')</small>':''}</span></div></div>`;}).join('')+'<p class="small" style="margin:0">Posición (m) · tipo · fabricante y modelo · unidades × kg por unidad = total. En proyectores, el peso por unidad es el del cuerpo y el frame se suma aparte. En pantallas LED, las unidades salen de columnas × filas. Pesos de catálogo aproximados: corrígelos si tu ficha dice otra cosa.</p>';
 }
@@ -569,7 +571,8 @@ const hz=HITCH.find(h=>h[0]===$('hitch').value);
 $('tinfo').textContent=`${TYPES[P.type]} ${P.w}${P.type==='R'?'×'+P.h:''} mm · tubo ${P.d}×${P.t} mm · ${f1(P.kgm)} kg/m · M adm ≈ ${f1(P.M)} kNm · V adm ≈ ${f1(P.V)} kN`;
 const msgs=[];const valid=S.sups.filter(s=>s.x>=0&&s.x<=S.L);const uniq=new Set(valid.map(s=>s.x));
 if(uniq.size<2){$('msgs').innerHTML='<p class="alert err">Necesitas al menos 2 motores en posiciones distintas dentro del truss.</p>';$('kpis').innerHTML='';$('pts').innerHTML='';$('sum').innerHTML='';draw(P,null);return;}
-if(S.sups.length!==valid.length||S.loads.some(l=>l.x<0||l.x>S.L))msgs.push(['Hay motores o cargas fuera de la longitud del truss; se ignoran.','']);
+S.loads.filter(isLed).forEach(l=>{const W=ledInfo(l).W;if(W>S.L+1e-6)msgs.push([`La pantalla ${l.br} ${l.mo} mide ${f2(W)} m de ancho y el truss ${f2(S.L)} m: los bumpers que quedan fuera no se cuentan. Reduce columnas o alarga el truss.`,'err']);});
+if(S.sups.length!==valid.length||S.loads.some(l=>!isLed(l)&&(l.x<0||l.x>S.L)))msgs.push(['Hay motores o cargas fuera de la longitud del truss; se ignoran.','']);
 const r=solve(P);if(!r){$('msgs').innerHTML='<p class="alert err">Estructura inestable: revisa las posiciones de los motores.</p>';return;}
 const Mu=Math.max(r.Mmax,-r.Mmin)/1000,Vu=r.Vmax/1000,mu=Mu/P.M*100,vu=Vu/P.V*100,defl=Math.abs(r.dmax)*1000,lim=r.span*1000/200;
 let worstMotor=0,rows='';const wire=[];
@@ -617,7 +620,7 @@ S.sups.forEach((m,i)=>{if(m.x<0||m.x>L)return;const x=X(m.x),R=r?r.R.find(q=>q.x
 s+=`<line x1="${x}" x2="${x}" y1="14" y2="${ty-30}" stroke="var(--steel)" stroke-width="2" stroke-dasharray="4 3"/><rect x="${x-11}" y="${ty-32}" width="22" height="26" rx="4" fill="${bad?'var(--bad)':'var(--acc)'}"/><line x1="${x}" x2="${x}" y1="${ty-6}" y2="${ty}" stroke="var(--ink)" stroke-width="2"/>`;
 s+=`<text x="${x}" y="${ty-40}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">M${i+1}${R?' · '+f0(R.R)+' kg':''}</text>`;});
 // cargas
-S.loads.forEach(l=>{if(l.x<0||l.x>L)return;const x=X(l.x),y=ty+th;s+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${y+26}" stroke="var(--ink)" stroke-width="2"/><path d="M${x-5} ${y+20}L${x} ${y+28}L${x+5} ${y+20}" fill="var(--ink)"/><text x="${x}" y="${y+42}" text-anchor="middle" font-size="12" fill="var(--muted)">${(l.q||1)>1?(l.q)+'× ':''}${f0(lw(l))} kg</text>`;});
+S.loads.forEach(l=>{if(isLed(l)){const y=ty+th,P=ledPts(l,L),I=ledInfo(l),x0=X(Math.max(0,L/2-I.W/2)),x1=X(Math.min(L,L/2+I.W/2));s+=`<rect x="${x0}" y="${y+50}" width="${Math.max(1,x1-x0)}" height="12" fill="#1d1f24" stroke="var(--acc)" stroke-width="1"/>`;P.forEach(p=>{if(p.x<0||p.x>L)return;const x=X(p.x);s+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${y+48}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M${x-3} ${y+43}L${x} ${y+49}L${x+3} ${y+43}" fill="var(--ink)"/>`;});s+=`<text x="${X(L/2)}" y="${y+76}" text-anchor="middle" font-size="12" fill="var(--muted)">LED ${l.cols}×${l.rows} · ${P.length}× ${f1(P[0].kg)} kg = ${f0(lw(l))} kg</text>`;return;}if(l.x<0||l.x>L)return;const x=X(l.x),y=ty+th;s+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${y+26}" stroke="var(--ink)" stroke-width="2"/><path d="M${x-5} ${y+20}L${x} ${y+28}L${x+5} ${y+20}" fill="var(--ink)"/><text x="${x}" y="${y+42}" text-anchor="middle" font-size="12" fill="var(--muted)">${(l.q||1)>1?(l.q)+'× ':''}${f0(lw(l))} kg</text>`;});
 // diagrama de momentos
 if(r){const y0=262,hmax=56,Mm=Math.max(r.Mmax,-r.Mmin,1);
 const path='M'+X(0)+' '+y0+r.Md.map(([x,M])=>`L${X(x).toFixed(1)} ${(y0+M/Mm*hmax*.9).toFixed(1)}`).join('')+`L${X(L)} ${y0}Z`;
