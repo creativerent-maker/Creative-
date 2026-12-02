@@ -471,10 +471,10 @@ const FIX={'Iluminación':{'Meanreal':[['Spot MP600 (≈ por confirmar)',30],['W
 'Otro':{}};
 /* Datos de cabinet para el configurador LED. w,h mm · p pitch mm · px resolución · wm/wa potencia máx/media W por cabinet · ok=dato de ficha */
 const LEDS={
-'T-Rent MiniLED 2.6 indoor (500×500)':{w:500,h:500,bw:500,bk:4,p:2.6,px:[192,192],wm:180,wa:90,ok:1,src:'Ficha Charmex T-Rent 2.6 Master: 36 kg · 720 W máx · 360 W medio (por m², 4 cabinets)'},
-'T-Rent LX 3.9 outdoor (500×500)':{w:500,h:500,bw:500,bk:4,p:3.91,px:[128,128],wm:157.5,wa:55,vm:12,ok:1,src:'Ficha Charmex T-Rent LX Outdoor (jun. 2026): 7,5 kg/cabinet · 630 W máx y 220 W medio por m² · IP65 frontal / IP54 trasero · visión mínima ≥ 12 m'},
-'T-Rent LX 2.9 outdoor (500×500)':{w:500,h:500,bw:500,bk:4,p:2.97,px:[168,168],wm:162.5,wa:55,vm:9,ok:1,src:'Ficha Charmex T-Rent LX Outdoor (jun. 2026): 7,3 kg/cabinet · 650 W máx y 220 W medio por m² · IP65 frontal / IP54 trasero · visión mínima ≥ 9 m'},
-'T-Rent 3.9 outdoor (500×500)':{w:500,h:500,bw:500,bk:4,p:3.91,px:[128,128],wm:160,wa:64,ok:1,src:'Ficha Charmex T-Rent 3.9 O'},
+'T-Rent MiniLED 2.6 indoor (500×500)':{w:500,h:500,bw:500,bk:8,p:2.6,px:[192,192],wm:180,wa:90,ok:1,src:'Ficha Charmex T-Rent 2.6 Master: 36 kg · 720 W máx · 360 W medio (por m², 4 cabinets)'},
+'T-Rent LX 3.9 outdoor (500×500)':{w:500,h:500,bw:500,bk:8,p:3.91,px:[128,128],wm:157.5,wa:55,vm:12,ok:1,src:'Ficha Charmex T-Rent LX Outdoor (jun. 2026): 7,5 kg/cabinet · 630 W máx y 220 W medio por m² · IP65 frontal / IP54 trasero · visión mínima ≥ 12 m'},
+'T-Rent LX 2.9 outdoor (500×500)':{w:500,h:500,bw:500,bk:8,p:2.97,px:[168,168],wm:162.5,wa:55,vm:9,ok:1,src:'Ficha Charmex T-Rent LX Outdoor (jun. 2026): 7,3 kg/cabinet · 650 W máx y 220 W medio por m² · IP65 frontal / IP54 trasero · visión mínima ≥ 9 m'},
+'T-Rent 3.9 outdoor (500×500)':{w:500,h:500,bw:500,bk:8,p:3.91,px:[128,128],wm:160,wa:64,ok:1,src:'Ficha Charmex T-Rent 3.9 O'},
 'Black Pearl BP2 V2 (500×500)':{w:500,h:500,p:2.84,px:[176,176]},
 'Carbon CB5 (600×1200)':{w:600,h:1200,p:5.77,px:[104,208]},
 'A27 Plus (500×500)':{w:500,h:500,p:2.6,px:[192,192]},
@@ -497,7 +497,7 @@ let g='';for(let c=0;c<l.cols;c++)for(let r=0;r<l.rows;r++)g+=`<rect x="${(4+c*c
 const bar=l.hb?`<rect x="4" y="6" width="${gw.toFixed(1)}" height="6" rx="1" fill="var(--acc)"/>`:'';
 const amp=I.wm?` · ${f1(I.wm/230)} A a 230 V`:'';
 return `<div class="led"><div class="lg"><label>Columnas<input type="number" min="1" max="60" step="1" value="${l.cols}" data-l="${i}" data-k="cols"></label><label>Filas<input type="number" min="1" max="40" step="1" value="${l.rows}" data-l="${i}" data-k="rows"></label><label>Elevación (cm)<input type="number" min="0" step="10" value="${l.el}" data-l="${i}" data-k="el"></label>
-<label>Cuelgue<select data-l="${i}" data-k="hb"><option value="1"${l.hb?' selected':''}>${ledBn(l)} (${ledBars({...l,hb:1})} uds)</option><option value="0"${l.hb?'':' selected'}>Sin ${ledBw(l)<1000?'bumper':'barra'}</option></select></label>${l.hb?`<label>kg por ${ledBw(l)<1000?'bumper (≈)':'barra'}<input type="number" min="0" step="0.5" value="${l.hk}" data-l="${i}" data-k="hk"></label>`:''}<label>Reparto en truss<select data-l="${i}" data-k="sp"><option value="1"${l.sp?' selected':''}>Un punto por columna</option><option value="0"${l.sp?'':' selected'}>Carga puntual única</option></select></label></div>
+<label>Cuelgue<select data-l="${i}" data-k="hb"><option value="1"${l.hb?' selected':''}>${ledBn(l)} (${ledBars({...l,hb:1})} uds)</option><option value="0"${l.hb?'':' selected'}>Sin ${ledBw(l)<1000?'bumper':'barra'}</option></select></label>${l.hb?`<label>kg por ${ledBw(l)<1000?'bumper':'barra'}<input type="number" min="0" step="0.5" value="${l.hk}" data-l="${i}" data-k="hk"></label>`:''}<label>Reparto en truss<select data-l="${i}" data-k="sp"><option value="1"${l.sp?' selected':''}>Un punto por columna</option><option value="0"${l.sp?'':' selected'}>Carga puntual única</option></select></label></div>
 <svg viewBox="0 0 ${(gw+8).toFixed(0)} ${(gh+20).toFixed(0)}" style="max-width:${(gw+8).toFixed(0)}px;width:100%;display:block;margin:8px 0" role="img" aria-label="Pantalla ${l.cols} × ${l.rows} cabinets">${bar}${g}</svg>
 <dl class="ls"><dt>Tamaño</dt><dd>${f2(I.W)} × ${f2(I.H)} m · ${f2(I.m2)} m²</dd><dt>Cabinets</dt><dd>${I.n} (${l.cols} × ${l.rows}) de ${d.w}×${d.h} mm</dd>
 ${d.px?`<dt>Resolución</dt><dd>${I.rx} × ${I.ry} px · ${I.asp}</dd>`:`<dt>Relación</dt><dd>${I.asp}</dd>`}
