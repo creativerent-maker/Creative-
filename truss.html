@@ -94,7 +94,9 @@ footer{color:var(--muted);font-size:13px}
 <button role="tab" data-t="atados" aria-selected="false">Tipos de atado</button>
 <button role="tab" data-t="eslingas" aria-selected="false">Eslingas y grilletes</button>
 <button role="tab" data-t="motores" aria-selected="false">Motores</button>
+<button role="tab" data-t="circ" aria-selected="false">Truss circular</button>
 <button role="tab" data-t="truss" aria-selected="false">Fabricantes truss</button>
+<button role="tab" data-t="corners" aria-selected="false">Box corners</button>
 </nav>
 </div></header>
 
@@ -132,7 +134,7 @@ footer{color:var(--muted);font-size:13px}
 <div class="card">
 <h2>Cargas puntuales</h2>
 <div class="list" id="loads"></div>
-<button class="btn" id="addL" style="margin-top:8px">+ Añadir carga</button>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="addL">+ Añadir carga</button><button class="btn" id="addC">+ Box corner</button></div>
 <p class="hint">Cuelga las cargas lo más cerca posible de un nudo de la celosía.</p>
 </div>
 
@@ -162,6 +164,7 @@ footer{color:var(--muted);font-size:13px}
 <p class="hint" style="margin-bottom:10px">Truss apoyado en sus dos extremos, con el peso propio ya descontado. Calculado con el momento y cortante admisibles del modelo seleccionado en Cálculo; sin límite de flecha.</p>
 <label for="truss2">Modelo</label><select id="truss2" style="max-width:420px"></select>
 <div class="scroll" style="margin-top:12px"><table id="ltab"></table></div>
+<div id="offi"></div>
 </div>
 </section>
 
@@ -227,11 +230,53 @@ footer{color:var(--muted);font-size:13px}
 <p class="hint">Pesos aproximados del cuerpo sin cadena. Consulta la ficha técnica del modelo y año exactos.</p></div>
 </section>
 
+<section id="circ" data-p hidden>
+<div class="grid">
+<div class="card">
+<h2>Truss circular</h2>
+<label for="ci_t">Modelo</label><select id="ci_t"></select>
+<div class="row2"><div><label for="ci_d">Diámetro (m)</label><input id="ci_d" type="number" value="6" step="0.5" min="1"></div>
+<div><label for="ci_n">Puntos de colgado</label><select id="ci_n"><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></div></div>
+<div class="row2"><div><label for="ci_u">Carga repartida extra (kg/m)</label><input id="ci_u" type="number" value="5" step="0.5" min="0"></div>
+<div><label for="ci_f">Factor por curvatura</label><input id="ci_f" type="number" value="0.8" step="0.05" min="0.3" max="1"></div></div>
+<div class="row2"><div><label for="ci_q">Aparatos (uds.)</label><input id="ci_q" type="number" value="12" min="0"></div>
+<div><label for="ci_k">Peso por aparato (kg)</label><input id="ci_k" type="number" value="20" min="0"></div></div>
+<label for="ci_m">Motor</label><select id="ci_m"></select>
+<p class="hint">Aparatos repartidos por igual en el perímetro y motores equidistantes. El factor por curvatura reduce el momento admisible del tramo recto (los segmentos curvos suelen admitir menos); 0,8 es una suposición conservadora, usa la tabla del fabricante si la tienes. Factor dinámico, montaje, cadena y personas debajo se toman de la pestaña Cálculo.</p>
+</div>
+<div>
+<div class="card" style="padding:10px"><div class="fig" id="cfig" style="height:300px"></div></div>
+<div class="kpis" id="ckpi"></div>
+<div class="card"><h3>Material por punto (todos iguales)</h3><div class="scroll"><table class="stack" id="cpts"></table></div></div>
+</div>
+</div>
+<div class="cols2">
+<div class="card"><h2>Círculos por fabricante</h2><div class="scroll"><table class="stack" id="cct"></table></div><p class="hint">Diámetros habituales de catálogo; casi todos fabrican a medida. Confirma la referencia y su tabla de carga con el fabricante.</p></div>
+<div class="card"><h2>Fantek EC‑39: tabla oficial para círculos</h2><div class="scroll"><table id="cfan"></table></div><p class="hint">Carga uniformemente repartida admisible en kg/m según el número de puntos de suspensión (certificado del fabricante).</p></div>
+</div>
+</section>
+
+<section id="corners" data-p hidden>
+<div class="cols2">
+<div class="card"><h2>Box corners (cubos de unión)</h2>
+<input class="search" id="qc" placeholder="Buscar marca o serie…">
+<div class="scroll"><table class="stack" id="bct"></table></div>
+<p class="hint">Pesos aproximados. Un box corner acepta hasta 6 salidas (4 horizontales, arriba y abajo) y permite montar parrillas, torres con sleeve block y cruces. Usa siempre el cubo de la misma serie y fabricante que el truss.</p></div>
+<div class="card"><h2>Tipos de esquina</h2><div class="scroll"><table id="ctt"></table></div>
+<h3 style="margin-top:14px">Colgar en esquinas</h3><ul>
+<li>En una parrilla rectangular los motores van en las esquinas o a menos de 1 m de ellas; la esquina reparte la carga a dos tramos.</li>
+<li>Con box corner, abraza los cordones superiores del tramo junto al cubo, no las placas ni los tornillos del cubo, salvo que el fabricante dé un punto de colgado específico.</li>
+<li>Las esquinas soldadas de 2 vías suelen admitir menos momento que el tramo recto: consulta su tabla.</li>
+<li>Suma el peso del cubo como carga puntual (botón «+ Box corner» en Cálculo).</li>
+</ul></div>
+</div>
+</section>
+
 <section id="truss" data-p hidden>
 <div class="card"><h2>Fabricantes de truss: medidas y ancho</h2>
 <input class="search" id="qt" placeholder="Buscar marca, modelo o sección…">
 <div class="scroll"><table class="stack" id="tt"></table></div>
-<p class="hint">Medidas exteriores a eje de cordón exterior. M y V admisibles son valores orientativos deducidos de tablas públicas para estimar; usa siempre la tabla de carga oficial del fabricante.</p></div>
+<p class="hint">Medidas exteriores a eje de cordón exterior. Fuente «Ficha»: dato tomado del manual técnico del fabricante (Fantek). «Aprox.»: valor orientativo para estimar. Usa siempre la tabla de carga oficial del fabricante.</p></div>
 </section>
 
 <footer><p><b>Aviso:</b> herramienta de estimación. Los datos de fabricantes son aproximados y el cálculo usa una viga continua elástica (sin deformación por cortante ni carga en nudos). Todo montaje debe validarlo una persona competente con las tablas oficiales y la normativa local.</p></footer>
@@ -253,8 +298,10 @@ const TRUSS=[
 ['Litec','TX30SA','T',290,290,50,3,4.4,9,9,'Cónico'],['Litec','QX30SA','S',290,290,50,3,5.6,10.8,11,'Cónico'],['Litec','QX40SA','S',400,400,50,3,7.2,15.5,13,'Cónico'],
 ['Milos','M222','S',220,220,35,2,2.9,3.2,4,'Quick Lock'],['Milos','M290','S',290,290,50,2,4.5,8,8,'Quick Lock'],['Milos','M390','S',390,390,50,3,7.6,15,12,'Cónico'],['Milos','M520','S',520,520,50,3,10,24,16,'Cónico'],
 ['Tomcat','12" Medium Duty','S',305,305,51,3.2,6.8,11,11,'Placa atornillada'],['Tomcat','12×18" Medium Duty','R',305,457,51,3.2,7.5,17,12,'Placa atornillada'],['Tomcat','20,5" Medium Duty','S',520,520,51,3.2,9.4,22,14,'Placa atornillada'],
-['ASD','SD34','S',290,290,50,2,4.5,8,8,'Cónico'],['James Thomas','Super Truss','S',520,520,51,3.2,10.4,26,15,'Espiga']
-].map((r,i)=>({id:i,brand:r[0],model:r[1],type:r[2],w:r[3],h:r[4],d:r[5],t:r[6],kgm:r[7],M:r[8],V:r[9],conn:r[10]}));
+['ASD','SD34','S',290,290,50,2,4.5,8,8,'Cónico'],['James Thomas','Super Truss','S',520,520,51,3.2,10.4,26,15,'Espiga'],
+['Fantek','EC-29P','S',290,290,50,2,5.1,11.04,10.29,'Cónico','f'],['Fantek','EC-39','S',390,390,50,2,6.2,12.5,7,'Cónico','f'],
+['Fantek','EC-52C','S',520,520,50,4,10.5,37,14,'Cónico','f'],['Fantek','EC-76','R',520,760,50,4,16.67,108.22,20.36,'Pasadores','f']
+].map((r,i)=>({id:i,brand:r[0],model:r[1],type:r[2],w:r[3],h:r[4],d:r[5],t:r[6],kgm:r[7],M:r[8],V:r[9],conn:r[10],src:r[11]||''}));
 // marca, modelo, CMU kg, clase, peso cuerpo kg, cadena kg/m, velocidad m/min
 const MOTORS=[
 ['CM Lodestar','Modelo J',250,'D8',26,1.1,4],['CM Lodestar','Modelo L',500,'D8',38,1.1,4],['CM Lodestar','Modelo RR',1000,'D8',49,2.2,4],['CM Lodestar','Modelo RT',2000,'D8',75,4.4,2],
@@ -267,6 +314,21 @@ const MOTORS=[
 ['EXE Technology','EXE‑Rise 500 D8+',500,'D8+',35,1.1,4],['EXE Technology','EXE‑Rise 1000 D8+',1000,'D8+',52,2.2,4],
 ['Kito','ER2 Stage 500',500,'D8',34,1.1,4],['Donati','DMK2 500',500,'D8',36,1.1,4]
 ].map((r,i)=>({id:i,brand:r[0],model:r[1],wll:r[2],cls:r[3],kg:r[4],ch:r[5],v:r[6]}));
+// tablas oficiales Fantek: luz inicial, UDL kg/m, carga puntual centro kg
+const OFFICIAL={'EC-29P':[3,[681,510,348,240,175,133,104,83,68,56,47,40,34,29],[1464,1094,870,721,613,532,468,416,373,337,306,280,256,235],'Manual técnico EC-29P (2024)'],
+'EC-39':[3,[750,580,420,360,300,260,220,190,160,140,110,85,70,55],[750,700,650,600,560,500,480,440,420,400,380,370,360,320],'Certificado del manual EC-39 (edición anterior)'],
+'EC-52C':[3,[958,717,669,634,502,429,374,301,247,205,173,148,127,110,96,85,75,66,59,53,47,42],[2394,1945,1550,1415,1207,1145,1095,978,950,924,901,827,810,750,737,685,638,629,619,579,542,508],'Manual técnico EC-52C (2024)'],
+'EC-76':[4,[982,789,659,564,491,433,385,346,312,284,259,237,217,200,185,172,160,149,134,120,108],[3184,3071,2919,2729,2501,2235,2175,2204,2064,1940,1830,1730,1638,1553,1474,1400,1331,1264,1202,1142,1084],'Manual técnico EC-76 (2024)']};
+const CIRC=[['Prolyte','X30D, X30V, H30D, H30V, H40V','A medida, Ø 1–20 m'],['Global Truss','F23, F24, F33, F34, F44','Ø 1, 1,5, 2, 3, 4, 5, 6, 8, 10 m'],['Eurotruss','FD33, FD34, HD34','Ø 2, 3, 4, 5, 6, 8, 10 m'],
+['Litec','TX30SA, QX30SA, QX40SA','Ø 2–10 m y a medida'],['Milos','M222, M290, M390','Ø 1–10 m'],['Fantek','EC-29P, EC-39','Ø 4, 6, 8 m y a medida'],['ASD','SD34','Ø 2–8 m'],['Tomcat','12" y 20,5" Medium Duty','A medida'],['James Thomas','Super Truss','A medida']];
+// marca, serie, referencia, peso kg (aprox.)
+const CORNERS=[['Prolyte','X30V','Box corner X30V',3.8],['Prolyte','H30V','Box corner H30V',4.6],['Prolyte','H40V','Box corner H40V',7],['Prolyte','S36V','Box corner S36V',12],['Prolyte','S52V','Box corner S52V',18],
+['Global Truss','F24','F24 Box Corner',2.2],['Global Truss','F34','F34 Box Corner / Multi-Cube',4.2],['Global Truss','F44','F44 Box Corner',7.5],['Global Truss','F44P','F44P Box Corner',9],['Global Truss','F54','F54 Box Corner',15],
+['Eurotruss','FD34','FD34 Box Corner',4.5],['Eurotruss','HD34','HD34 Box Corner',6],['Eurotruss','HD44','HD44 Box Corner',9],
+['Litec','QX30SA','QX30SA Box Corner',5],['Litec','QX40SA','QX40SA Box Corner',8],['Milos','M222','M222 Box Corner',2.4],['Milos','M290','M290 Box Corner',4.3],['Milos','M390','M390 Box Corner',7.5],
+['Fantek','EC-29P','Cubo de unión EC-29',4.5],['Fantek','EC-39','Cubo de unión EC-39',6.5],['Fantek','EC-52C','Cubo de unión EC-52',14],
+['ASD','SD34','SD34 Box Corner',4.4],['Tomcat','12" Medium Duty','12" Corner Block',9],['Tomcat','20,5" Medium Duty','20,5" Corner Block',16]];
+const CTYPES=[['2 vías 90°','Esquina de un rectángulo'],['2 vías 45° / 60° / 120° / 135°','Polígonos y frentes en ángulo'],['3 vías (90° + abajo)','Esquina de parrilla sobre torre'],['3 vías en T','Unión de un tramo intermedio'],['4 vías en cruz','Cruce de parrilla'],['5 y 6 vías / box corner','Cubo universal: cualquier combinación']];
 const SLINGS=[[1000,'Violeta','#7b3fa0'],[2000,'Verde','#2e9a48'],[3000,'Amarilla','#f2c614'],[4000,'Gris','#8d9298'],[5000,'Roja','#d22b2b'],[6000,'Marrón','#7a4b2a'],[8000,'Azul','#2c62c7'],[10000,'Naranja','#f07b16']];
 const SHACKLES=[['3/16"',6,330],['1/4"',8,500],['5/16"',10,750],['3/8"',11,1000],['7/16"',13,1500],['1/2"',16,2000],['5/8"',19,3250],['3/4"',22,4750],['7/8"',25,6500],['1"',28,8500]];
 const WIRE=[[6,400],[8,700],[10,1100],[12,1600],[14,2100],[16,2800]];
@@ -353,6 +415,7 @@ rows+=`<tr><td data-l="Punto" class="n"><b>M${i+1}</b> · ${f2(s.x)} m</td><td d
 $('pts').innerHTML=`<thead><tr><th>Punto</th><th>Reacción</th><th>Uso motor</th><th>Eslinga redonda</th><th>Grillete truss</th><th>Grillete techo</th><th>Cable seguridad</th><th>Carga en techo</th></tr></thead><tbody>${rows}</tbody>`;
 if(r.R.some(s=>s.R<0))msgs.push(['Algún motor tiene reacción negativa (levanta): el truss bascula. Mueve ese motor o añade contrapeso.','err']);
 if(defl>lim)msgs.push([`Flecha ${f0(defl)} mm supera L/200 (${f0(lim)} mm) del vano mayor.`,'']);
+if(OFFICIAL[P.model]&&P.brand==='Fantek')msgs.push([`Fantek ${P.model} tiene tabla oficial: compárala en la pestaña Tabla de carga.`,'']);
 if(!second&&people)msgs.push(['Con personas debajo, usa siempre cable de seguridad secundario en cada punto.','']);
 $('msgs').innerHTML=msgs.map(m=>`<p class="alert ${m[1]}">${m[0]}</p>`).join('');
 const k=(t,v,u,lbl)=>`<div class="kpi ${u>100?'bad':'ok'}"><span>${t}</span><b>${v}</b><span>${lbl}</span><div class="bar"><i style="width:${Math.min(100,u)}%"></i></div></div>`;
@@ -395,7 +458,8 @@ for(let L=2;L<=20;L+=1){const ws=t.kgm*g,M=t.M*1000,V=t.V*1000;
 const wu=Math.max(0,Math.min(8*M/L**2,2*V/L)-ws),cp=Math.max(0,Math.min((M-ws*L*L/8)*4/L,2*(V-ws*L/2))),tp=Math.max(0,Math.min((M-ws*L*L/8)*3/L,V-ws*L/2));
 const d=cp*L**3/(48*E*I)*1000;
 h+=`<tr><td class="n">${L} m</td><td class="n">${f0(wu/g)}</td><td class="n">${f0(wu*L/g)}</td><td class="n">${f0(cp/g)}</td><td class="n">${f0(tp/g)}</td><td class="n">${f0(d)} mm</td></tr>`;}
-$('ltab').innerHTML=h+'</tbody>';}
+$('ltab').innerHTML=h+'</tbody>';
+const o=OFFICIAL[t.model];$('offi').innerHTML=o?`<h3 style="margin-top:16px">Tabla oficial ${t.brand} ${t.model}</h3><p class="hint">${o[3]}. Manda esta tabla sobre la estimación de arriba.</p><div class="scroll"><table><thead><tr><th>Vano</th><th>Repartida kg/m</th><th>1 punto centro kg</th></tr></thead><tbody>${o[1].map((u,i)=>`<tr><td class="n">${o[0]+i} m</td><td class="n">${f0(u)}</td><td class="n">${f0(o[2][i])}</td></tr>`).join('')}</tbody></table></div>`:'';}
 
 function bridle(){const P=+$('b_p').value||0,D=+$('b_d').value||0,a=+$('b_a').value||0,b=+$('b_b').value||0,el=$('bfig'),out=$('bout');
 if(a+b<=D||a+D<=b||b+D<=a){out.innerHTML='<p class="alert err">Con esas medidas las patas no llegan a juntarse: deben sumar más que la distancia entre vigas.</p>';el.innerHTML='';return;}
@@ -411,6 +475,7 @@ out.innerHTML=`<div class="kpis"><div class="kpi"><span>Ángulo entre patas</spa
 <p class="hint">Grillete mínimo en cada pata: ${(pick(SHACKLES,mx,2)||['—'])[0]} · en el punto de unión: ${(pick(SHACKLES,P,2)||['—'])[0]}. Eslinga recta mínima por pata: ${f0(mx)} kg (${(pick(SLINGS,mx,0)||[0,'—'])[1]}).</p>`;}
 
 function refTables(){
+$('ctt').innerHTML='<thead><tr><th>Esquina</th><th>Uso</th></tr></thead><tbody>'+CTYPES.map(c=>`<tr><td><b>${c[0]}</b></td><td>${c[1]}</td></tr>`).join('')+'</tbody>';
 $('slt').innerHTML='<thead><tr><th>Color</th><th>Recto</th><th>Ahorcado</th><th>Cesta ∥</th><th>Cesta ≤45°</th><th>45–60°</th></tr></thead><tbody>'+SLINGS.map(s=>`<tr><td><span class="sw" style="background:${s[2]}"></span>${s[1]}</td>${[1,.8,2,1.4,1].map(f=>`<td class="n">${f0(s[0]*f)}</td>`).join('')}</tr>`).join('')+'</tbody>';
 $('sht').innerHTML='<thead><tr><th>Medida</th><th>Perno</th><th>CMU</th><th>A 45°</th><th>A 90°</th></tr></thead><tbody>'+SHACKLES.map(s=>`<tr><td>${s[0]}</td><td class="n">${s[1]} mm</td><td class="n">${f0(s[2])} kg</td><td class="n">${f0(s[2]*.7)} kg</td><td class="n">${f0(s[2]*.5)} kg</td></tr>`).join('')+'</tbody>';
 $('wrt').innerHTML='<thead><tr><th>Diámetro</th><th>CMU ramal</th><th>Uso típico</th></tr></thead><tbody>'+WIRE.map(w=>`<tr><td class="n">Ø ${w[0]} mm</td><td class="n">${f0(w[1])} kg</td><td>${w[1]<=400?'Focos y cargas ligeras':w[1]<=1100?'Motores de 250–500 kg':'Motores de 1 t o más'}</td></tr>`).join('')+'</tbody>';
@@ -420,22 +485,47 @@ const H=[
 ['Brida de dos patas','Dos eslingas desde dos vigas del techo a un punto. Calcula el ángulo en la pestaña Brida: ≤90° ideal, 120° máximo.','<path d="M15 6 L100 40 L185 6" stroke="var(--acc)" stroke-width="5" fill="none"/><path d="M100 40 L100 58" stroke="var(--ink)" stroke-width="3"/>'],
 ['Cable de seguridad secundario','Cable de acero que rodea los cuatro cordones (toda la sección) y sube al punto de techo, independiente del motor y con poca holgura.','<rect x="40" y="52" width="120" height="116" rx="22" fill="none" stroke="var(--steel)" stroke-width="4" stroke-dasharray="7 4"/><path d="M100 6 L100 52" stroke="var(--steel)" stroke-width="4" stroke-dasharray="7 4"/>'],
 ['Garra / abrazadera','Para focos y cargas pequeñas: abrazadera de media vuelta o gancho con cable de seguridad propio en cada aparato.','<rect x="126" y="152" width="28" height="14" rx="4" fill="var(--acc)"/><path d="M140 166 L140 178" stroke="var(--ink)" stroke-width="4"/>'],
+['Colgar junto a un box corner','En parrillas, el motor va en la esquina: eslinga en cesta sobre los cordones superiores del tramo, pegada al cubo, nunca sobre los tornillos o placas del cubo.','<rect x="52" y="62" width="96" height="96" rx="4" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2"/><path d="M100 12 L50 62 M100 12 L150 62" stroke="var(--acc)" stroke-width="5" fill="none"/>'],
 ['Truss en vertical (torre)','En torres y ground support, la carga baja por los cordones a la base; usa sleeve block, estabilizadores y respeta la carga máxima de la torre.','']];
-$('hitches').innerHTML=H.map((h,i)=>`<div class="card"><svg viewBox="0 0 200 180" aria-hidden="true">${i===5?'<rect x="80" y="10" width="40" height="160" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M80 30 L120 50 L80 70 L120 90 L80 110 L120 130 L80 150" stroke="var(--steel)" fill="none" stroke-width="2"/><rect x="50" y="165" width="100" height="10" fill="var(--steel)"/>':`<rect x="60" y="70" width="80" height="80" fill="none" stroke="var(--steel)" stroke-width="2"/><path d="M60 70 L140 150 M140 70 L60 150" stroke="var(--steel)" stroke-width="1.5"/>${[[60,70],[140,70],[60,150],[140,150]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="9" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>`).join('')}${h[2]}`}</svg><h3>${h[0]}</h3><p class="small" style="margin:0;font-size:14px">${h[1]}</p></div>`).join('');}
+$('hitches').innerHTML=H.map((h,i)=>`<div class="card"><svg viewBox="0 0 200 180" aria-hidden="true">${i===6?'<rect x="80" y="10" width="40" height="160" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M80 30 L120 50 L80 70 L120 90 L80 110 L120 130 L80 150" stroke="var(--steel)" fill="none" stroke-width="2"/><rect x="50" y="165" width="100" height="10" fill="var(--steel)"/>':`<rect x="60" y="70" width="80" height="80" fill="none" stroke="var(--steel)" stroke-width="2"/><path d="M60 70 L140 150 M140 70 L60 150" stroke="var(--steel)" stroke-width="1.5"/>${[[60,70],[140,70],[60,150],[140,150]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="9" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>`).join('')}${h[2]}`}</svg><h3>${h[0]}</h3><p class="small" style="margin:0;font-size:14px">${h[1]}</p></div>`).join('');}
 
 function catalogs(){const qm=$('qm').value.toLowerCase(),qt=$('qt').value.toLowerCase();
 $('mt').innerHTML='<thead><tr><th>Marca</th><th>Modelo</th><th>CMU</th><th>Clase</th><th>Peso cuerpo</th><th>Cadena</th><th>Velocidad</th></tr></thead><tbody>'+MOTORS.filter(m=>(m.brand+' '+m.model+' '+m.cls).toLowerCase().includes(qm)).map(m=>`<tr><td data-l="Marca">${esc(m.brand)}</td><td data-l="Modelo">${esc(m.model)}</td><td data-l="CMU" class="n">${f0(m.wll)} kg</td><td data-l="Clase"><span class="tag ${m.cls==='D8'?'w':'ok'}">${m.cls}</span></td><td data-l="Peso cuerpo" class="n">≈ ${m.kg} kg</td><td data-l="Cadena" class="n">${f1(m.ch)} kg/m</td><td data-l="Velocidad" class="n">${m.v} m/min</td></tr>`).join('')+'</tbody>';
-$('tt').innerHTML='<thead><tr><th>Marca</th><th>Modelo</th><th>Sección</th><th>Ancho × alto</th><th>Tubo</th><th>Peso</th><th>M adm</th><th>V adm</th><th>Conexión</th></tr></thead><tbody>'+TRUSS.filter(t=>(t.brand+' '+t.model+' '+TYPES[t.type]).toLowerCase().includes(qt)).map(t=>`<tr><td data-l="Marca">${t.brand}</td><td data-l="Modelo"><b>${t.model}</b></td><td data-l="Sección">${TYPES[t.type]}</td><td data-l="Ancho × alto" class="n">${t.w} × ${t.h} mm</td><td data-l="Tubo" class="n">${t.d} × ${String(t.t).replace('.',',')} mm</td><td data-l="Peso" class="n">${f1(t.kgm)} kg/m</td><td data-l="M adm" class="n">≈ ${f1(t.M)} kNm</td><td data-l="V adm" class="n">≈ ${f1(t.V)} kN</td><td data-l="Conexión">${t.conn}</td></tr>`).join('')+'</tbody>';}
+$('tt').innerHTML='<thead><tr><th>Marca</th><th>Modelo</th><th>Sección</th><th>Ancho × alto</th><th>Tubo</th><th>Peso</th><th>M adm</th><th>V adm</th><th>Conexión</th><th>Fuente</th></tr></thead><tbody>'+TRUSS.filter(t=>(t.brand+' '+t.model+' '+TYPES[t.type]).toLowerCase().includes(qt)).map(t=>`<tr><td data-l="Marca">${t.brand}</td><td data-l="Modelo"><b>${t.model}</b></td><td data-l="Sección">${TYPES[t.type]}</td><td data-l="Ancho × alto" class="n">${t.w} × ${t.h} mm</td><td data-l="Tubo" class="n">${t.d} × ${String(t.t).replace('.',',')} mm</td><td data-l="Peso" class="n">${f1(t.kgm)} kg/m</td><td data-l="M adm" class="n">≈ ${f1(t.M)} kNm</td><td data-l="V adm" class="n">≈ ${f1(t.V)} kN</td><td data-l="Conexión">${t.conn}</td><td data-l="Fuente"><span class="tag ${t.src?'ok':'w'}">${t.src?'Ficha':'Aprox.'}</span></td></tr>`).join('')+'</tbody>';
+const qc=($('qc').value||'').toLowerCase();
+$('bct').innerHTML='<thead><tr><th>Marca</th><th>Serie</th><th>Referencia</th><th>Peso</th></tr></thead><tbody>'+CORNERS.filter(c=>(c[0]+' '+c[1]+' '+c[2]).toLowerCase().includes(qc)).map(c=>`<tr><td data-l="Marca">${c[0]}</td><td data-l="Serie"><b>${c[1]}</b></td><td data-l="Referencia">${c[2]}</td><td data-l="Peso" class="n">≈ ${f1(c[3])} kg</td></tr>`).join('')+'</tbody>';
+$('cct').innerHTML='<thead><tr><th>Marca</th><th>Series</th><th>Diámetros</th></tr></thead><tbody>'+CIRC.map(c=>`<tr><td data-l="Marca">${c[0]}</td><td data-l="Series">${c[1]}</td><td data-l="Diámetros">${c[2]}</td></tr>`).join('')+'</tbody>';}
+function cornerKg(P){const c=CORNERS.find(c=>c[1]===P.model&&c[0]===P.brand);if(c)return c[3];return P.w<=230?2.3:P.w<=300?4.5:P.w<=410?7.5:P.w<=530?14:25;}
+
+function circ(){const P=TRUSS[+$('ci_t').value],D=Math.max(1,+$('ci_d').value||1),N=+$('ci_n').value,ux=Math.max(0,+$('ci_u').value||0),q=Math.max(0,+$('ci_q').value||0),kq=Math.max(0,+$('ci_k').value||0),fc=Math.min(1,Math.max(.3,+$('ci_f').value||.8)),m=MOTORS[+$('ci_m').value];
+const dyn=Math.max(1,+$('dyn').value||1),climb=$('mode').value==='climb',chain=Math.max(0,+$('chain').value||0),people=$('people').checked,second=$('second').checked,moving=$('moving').checked,hz=HITCH.find(h=>h[0]===$('hitch').value);
+const per=Math.PI*D,wkg=P.kgm+ux+q*kq/per,w=wkg*g,tot=wkg*per,Rk=tot/N,th=Math.PI/N,r=D/2;
+const Ms=w*r*r*(1-th/Math.tan(th))/1000,Mm=w*r*r*(th/Math.sin(th)-1)/1000,Mx=Math.max(Ms,Mm),adm=P.M*fc,mu=Mx/adm*100,arc=per/N,Vk=w*arc/2/1000,vu=Vk/P.V*100;
+const body=m.kg,chW=m.ch*chain,hoist=(Rk+(climb?body+chW:0))*dyn;let cap=m.wll,note='';if(people&&m.cls==='D8'&&!second){cap*=.5;note='D8 sobre personas sin seguridad: 50 %'}if(moving&&m.cls!=='C1'){cap=0;note='Necesitas un motor C1'}
+const hu=cap?hoist/cap*100:999,seg=Math.max(2,Math.ceil(per/3.2));
+const k=(t,v,u,l)=>`<div class="kpi ${u>100?'bad':'ok'}"><span>${t}</span><b>${v}</b><span>${l}</span><div class="bar"><i style="width:${Math.min(100,u)}%"></i></div></div>`;
+$('ckpi').innerHTML=k('Momento máximo',f1(Mx)+' kNm',mu,`${f0(mu)} % de ${f1(adm)} kNm`)+k('Cortante',f1(Vk)+' kN',vu,`${f0(vu)} % de ${f1(P.V)} kN`)+k('Motor',cap?f0(hu)+' %':'NO',hu,note||`${f0(hoist)} / ${f0(cap)} kg`)+`<div class="kpi"><span>Peso total</span><b>${f0(tot)} kg</b><span>perímetro ${f1(per)} m · ≈ ${seg} segmentos</span></div>`;
+const roof=Rk+body+chW,sl=pick(SLINGS,Math.max(Rk*dyn,m.wll)/hz[2],0),sh1=pick(SHACKLES,Math.max(Rk*dyn,m.wll),2),sh2=pick(SHACKLES,Math.max(roof*dyn,m.wll+body+chW),2),wr=pick(WIRE,Math.max((Rk+(climb?body:0))*dyn,m.wll),1);
+$('cpts').innerHTML=`<thead><tr><th>Reacción</th><th>Eslinga</th><th>Grillete truss</th><th>Grillete techo</th><th>Cable seguridad</th><th>Carga en techo</th></tr></thead><tbody><tr><td data-l="Reacción" class="n">${f0(Rk)} kg × ${N}</td><td data-l="Eslinga">${sl?`<span class="sw" style="background:${sl[2]}"></span>${sl[1]} ${sl[0]/1000} t`:'—'}</td><td data-l="Grillete truss" class="n">${sh1?sh1[0]+' · '+f2(sh1[2]/1000)+' t':'—'}</td><td data-l="Grillete techo" class="n">${sh2?sh2[0]+' · '+f2(sh2[2]/1000)+' t':'—'}</td><td data-l="Cable seguridad" class="n">${second?(wr?'Ø'+wr[0]+' mm':'—'):'no usado'}</td><td data-l="Carga en techo" class="n">${f0(roof)} kg</td></tr></tbody>`;
+const el=$('cfig'),W=el.clientWidth,H=el.clientHeight,cx=W/2,cy=H/2,rr=Math.min(W,H)/2-46;let s=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="var(--steel)" stroke-width="14" stroke-opacity=".35"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+for(let i=0;i<seg;i++){const a=i/seg*2*Math.PI;s+=`<line x1="${cx+(rr-9)*Math.cos(a)}" y1="${cy+(rr-9)*Math.sin(a)}" x2="${cx+(rr+9)*Math.cos(a)}" y2="${cy+(rr+9)*Math.sin(a)}" stroke="var(--muted)" stroke-width="1.5"/>`;}
+for(let i=0;i<N;i++){const a=-Math.PI/2+i/N*2*Math.PI,x=cx+rr*Math.cos(a),y=cy+rr*Math.sin(a),lx=cx+(rr+28)*Math.cos(a),ly=cy+(rr+28)*Math.sin(a);s+=`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="4" fill="var(--acc)"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${f0(Rk)} kg</text>`;}
+s+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">Ø ${f1(D)} m</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="13" fill="var(--muted)">${P.brand} ${P.model} · ${N} motores</text>`;
+el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vista en planta del círculo">${s}</svg>`;}
 
 // eventos
 const topt=TRUSS.map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPES[t.type]} ${t.w} mm</option>`).join('');
 $('truss').innerHTML=topt+'<option value="c">Personalizado…</option>';$('truss2').innerHTML=topt;$('truss2').value=4;
+$('ci_t').innerHTML=TRUSS.filter(t=>t.type!=='L').map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPES[t.type]} ${t.w} mm</option>`).join('');$('ci_t').value=TRUSS.find(t=>t.model==='EC-39').id;
+$('ci_m').innerHTML=MOTORS.map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.model)} · ${m.wll} kg ${m.cls}</option>`).join('');$('ci_m').value=4;
+$('cfan').innerHTML='<thead><tr><th>Diámetro</th><th>Perímetro</th><th>3 puntos</th><th>4 puntos</th><th>6 puntos</th></tr></thead><tbody>'+[[4,12.566,280,387,500],[6,18.85,200,280,387],[8,25.133,147,200,280]].map(r=>`<tr><td class="n">Ø ${r[0]} m</td><td class="n">${f1(r[1])} m</td><td class="n">${r[2]} kg/m</td><td class="n">${r[3]} kg/m</td><td class="n">${r[4]} kg/m</td></tr>`).join('')+'</tbody>';
 $('hitch').innerHTML=HITCH.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('');
 document.addEventListener('input',e=>{const t=e.target;
 if(t.dataset.s!==undefined){S.sups[+t.dataset.s][t.dataset.k]=+t.value;calc();return;}
 if(t.dataset.l!==undefined){const k=t.dataset.k;S.loads[+t.dataset.l][k]=k==='n'?t.value:+t.value;calc();return;}
 if(['b_p','b_d','b_a','b_b'].includes(t.id))return bridle();
-if(t.id==='qm'||t.id==='qt')return catalogs();
+if(t.id==='qm'||t.id==='qt'||t.id==='qc')return catalogs();
+if(t.closest('#circ'))return circ();
 if(t.id==='truss2')return ltab();
 if(t.id==='truss')$('custom').hidden=t.value!=='c';
 if(t.closest('#calc'))calc();});
@@ -443,9 +533,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 if(t.dataset.ds!==undefined){S.sups.splice(+t.dataset.ds,1);lists();calc();}
 else if(t.dataset.dl!==undefined){S.loads.splice(+t.dataset.dl,1);lists();calc();}
 else if(t.id==='addS'){S.sups.push({x:Math.round(S.L/2*10)/10,m:4});lists();calc();}
+else if(t.id==='addC'){const P=props();S.loads.push({x:S.L,kg:cornerKg(P),n:'Box corner'});lists();calc();}
 else if(t.id==='addL'){S.loads.push({x:Math.round(S.L/2*10)/10,kg:25,n:'Foco'});lists();calc();}
 else if(t.dataset.pre!==undefined)loadPre(+t.dataset.pre);
-else if(t.dataset.t){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b===t));document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.id!==t.dataset.t);if(t.dataset.t==='brida')bridle();if(t.dataset.t==='calc'&&last)draw(...last);}});
+else if(t.dataset.t){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b===t));document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.id!==t.dataset.t);if(t.dataset.t==='brida')bridle();if(t.dataset.t==='circ')circ();if(t.dataset.t==='calc'&&last)draw(...last);}});
 refTables();catalogs();loadPre(0);
 }
 </script>
