@@ -648,8 +648,8 @@ $('cfan').innerHTML='<thead><tr><th>Diámetro</th><th>Perímetro</th><th>3 punto
 $('g_s').innerHTML=TOWERS.map(t=>`<option value="${t.id}">${t.brand} ${t.sys} · ${t.ser}</option>`).join('');$('g_s').value=TOWERS.length-1;$('g_h').value=7;
 $('g_t').innerHTML=TRUSS.filter(t=>t.type!=='L').map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPES[t.type]} ${t.w} mm</option>`).join('');$('g_t').value=TRUSS.find(t=>t.model==='EC-29P').id;
 const MB=[...new Set(MOTORS.map(m=>m.brand))];$('g_mb').innerHTML=MB.map(b=>`<option>${esc(b)}</option>`).join('');
-const fillGM=()=>{const ms=MOTORS.filter(m=>m.brand===$('g_mb').value);$('g_m').innerHTML=ms.map(m=>`<option value="${m.id}">${esc(m.model)} · ${m.wll} kg ${m.cls} · ${m.kg} kg</option>`).join('');const ok=ms.find(m=>m.wll>=gNeed)||ms.at(-1);if(ok)$('g_m').value=ok.id;};
-$('g_mb').value='CM Lodestar';fillGM();$('g_m').value=4;$('g_e').value='mot';$('g_mb').addEventListener('input',fillGM);
+const fillGM=()=>{const ms=MOTORS.filter(m=>m.brand===$('g_mb').value);$('g_m').innerHTML=ms.map(m=>`<option value="${m.id}">${esc(m.model)} · ${m.wll} kg ${m.cls} · ${m.kg} kg</option>`).join('');const ok=ms.find(m=>m.wll===1000&&m.wll>=gNeed&&m.cls!=='D8')||ms.find(m=>m.wll===1000&&m.wll>=gNeed)||ms.find(m=>m.wll>=gNeed)||ms.at(-1);if(ok)$('g_m').value=ok.id;};
+$('g_mb').value='CM Lodestar';fillGM();$('g_m').value=5;$('g_e').value='mot';$('g_mb').addEventListener('input',fillGM);
 $('hitch').innerHTML=HITCH.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('');
 document.addEventListener('input',e=>{const t=e.target;
 if(t.dataset.s!==undefined){S.sups[+t.dataset.s][t.dataset.k]=+t.value;calc();return;}
