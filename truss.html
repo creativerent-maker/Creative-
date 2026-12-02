@@ -437,7 +437,7 @@ const SHACKLES=[['3/16"',6,330],['1/4"',8,500],['5/16"',10,750],['3/8"',11,1000]
 const WIRE=[[6,400],[8,700],[10,1100],[12,1600],[14,2100],[16,2800]];
 const HITCH=[['basket45','Cesta 2 cordones, patas ≤45° (×1,4)',1.4],['basket','Cesta, patas paralelas (×2,0)',2],['choke','Ahorcado (×0,8)',0.8],['straight','Directo (×1,0)',1]];
 // equipos: categoría > marca > [modelo, kg por unidad] (pesos aproximados, sin accesorios salvo indicación)
-const FIX={'Iluminación':{'Robe':[['MegaPointe',22],['Spiider',17.5],['BMFL Spot',36],['Esprite',28.2],['Forte',33.4],['T1 Profile',26.5],['LEDBeam 150',7.5],['Pointe',15]],
+const FIX={'Iluminación':{'Meanreal':[['Spot MP600 (≈ por confirmar)',30],['Wash 1925 (≈ por confirmar)',12],['Thunder P40',14.8]],'Robe':[['MegaPointe',22],['Spiider',17.5],['BMFL Spot',36],['Esprite',28.2],['Forte',33.4],['T1 Profile',26.5],['LEDBeam 150',7.5],['Pointe',15]],
 'Martin':[['MAC Aura XB',6.4],['MAC Viper Profile',38],['MAC Encore Performance',28.8],['MAC Ultra Performance',47.6],['MAC Quantum Wash',20.5]],
 'Clay Paky':[['Sharpy',15.6],['Mythos 2',22.5],['Scenius Unico',37],['K20 B-Eye',20.5],['Xtylos',26]],
 'Ayrton':[['Perseo Profile',39],['Diablo',24.5],['Ghibli',36],['MagicBlade-R',13]],
@@ -445,30 +445,30 @@ const FIX={'Iluminación':{'Robe':[['MegaPointe',22],['Spiider',17.5],['BMFL Spo
 'GLP':[['impression X4 Bar 20',10.5],['JDC1',16.3],['impression X4 L',13.8]],
 'ETC':[['Source Four 26°',7.5],['ColorSource PAR',3.4]],'Elation':[['Proteus Maximus',40]],
 'Genérico':[['PAR 64',2.5],['Blinder 2 lite',4],['Fresnel 2 kW',9],['Máquina de haze',10]]},
-'Sonido':{'L-Acoustics':[['K2',56],['K1',106],['Kara II',26],['Kiva II',14],['KS28 (sub)',79],['SB18 (sub)',52],['X12',20],['A15 Focus',32]],
+'Sonido':{'L-Acoustics':[['Kara II',26],['M-BUMP (bumper Kara II)',25],['M-BAR (barra de extensión)',5],['K2',56],['K1',106],['Kiva II',14],['KS28 (sub)',79],['SB18 (sub)',52],['X12',20],['A15 Focus',32]],
 'd&b audiotechnik':[['GSL8',80],['KSL8',60],['J8',60],['V8',38],['Y8',25],['J-SUB',113],['V-SUB',68],['SL-SUB',165]],
 'Meyer Sound':[['LEO-M',118],['LYON-M',93],['LEOPARD',35],['PANTHER',68],['1100-LFC (sub)',113]],
 'Adamson':[['E15',81],['S10',27]],'JBL':[['VTX A12',66]],'Martin Audio':[['MLA',98],['MLA Mini',15],['WPL',54]],
 'RCF':[['HDL 6-A',11.7],['HDL 30-A',29],['HDL 50-A',46]],
 'Genérico':[['Bumper line array grande',50],['Bumper line array mediano',25],['Monitor de cuña',25]]},
 // proyectores: [modelo, kg cuerpo, kg frame de colgado]
-'Proyectores':{'Panasonic':[['PT-RQ35K',112,30],['PT-RZ21K',49,22],['PT-RZ17K',43,22],['PT-REQ15',23,10],['PT-MZ20K',23,10]],
+'Proyectores':{'Epson':[['EB-PU2220',24.4,12.3,'frame Euromet + garra M-Tilt'],['EB-L30000U',61,20]],'Panasonic':[['PT-RQ35K',112,30],['PT-RZ21K',49,22],['PT-RZ17K',43,22],['PT-REQ15',23,10],['PT-MZ20K',23,10]],
 'Barco':[['UDX-4K32',99,30],['UDX-W22',94,30],['G62-W14',23,10]],
 'Christie':[['Griffyn 4K35-RGB',122,30],['M 4K25 RGB',86,25],['D20WU-HS',32,12]],
-'Epson':[['EB-L30000U',61,20],['EB-PU2220',26,10]],'Sony':[['VPL-FHZ90',22,8]],
+'Sony':[['VPL-FHZ90',22,8]],
 'Sharp NEC':[['PX2201UL',60,20],['PA1505UL',25,10]],
 'Genérico':[['Proyector 10.000 lm',25,10],['Proyector 20.000 lm',50,20],['Proyector 30.000 lm o más',100,30]]},
-'Pantallas LED':{'ROE Visual':[['Black Pearl BP2 V2 (500×500)',9.2],['Carbon CB5 (600×1200)',12.5]],
+'Pantallas LED':{'Traulux':[['T-Rent MiniLED 2.6 indoor (500×500, ≈)',7.5],['T-Rent LX 3.9 outdoor (500×500)',7.5],['T-Rent 3.9 outdoor (500×500)',9]],'ROE Visual':[['Black Pearl BP2 V2 (500×500)',9.2],['Carbon CB5 (600×1200)',12.5]],
 'Absen':[['A27 Plus (500×500)',7.5],['PL3.9 Pro (500×500)',8],['Polaris PR2.5 (500×500)',7.3]],'INFiLED':[['ER2.6 (500×500)',7.5],['AR3.9 (500×1000)',13]],
 'Unilumin':[['Upad IV 2.6 (500×500)',7]],
 'Genérico':[['Panel LED 500×500',8],['Panel LED 500×1000',14],['Barra de colgado LED 1 m',10]]},
 'Otro':{}};
-const fx=(x,c,b,m,q)=>{const it=(FIX[c][b]||[]).find(r=>r[0]===m);return {x,cat:c,br:b,mo:m,q:q||1,kg:it?it[1]:0,fk:it&&it[2]||0,fr:it&&it[2]?1:0,n:b+' '+m};};
+const fx=(x,c,b,m,q)=>{const it=(FIX[c][b]||[]).find(r=>r[0]===m);return {x,cat:c,br:b,mo:m,q:q||1,kg:it?it[1]:0,fk:it&&it[2]||0,fl:it&&it[3]||'',fr:it&&it[2]?1:0,n:b+' '+m};};
 const lw=l=>(l.kg+(l.fr&&l.fk?l.fk:0))*(l.q||1);
 const PRE=[
-{truss:4,L:12,udl:5,sups:[[1,4],[11,4]],loads:[fx(2,'Iluminación','Robe','MegaPointe'),fx(4,'Iluminación','Robe','MegaPointe'),fx(6,'Iluminación','Robe','BMFL Spot'),fx(8,'Iluminación','Robe','MegaPointe'),fx(10,'Iluminación','Robe','MegaPointe')]},
-{truss:14,L:16,udl:8,sups:[[1,4],[8,4],[15,4]],loads:[fx(3,'Sonido','L-Acoustics','Kara II',6),fx(3,'Sonido','Genérico','Bumper line array mediano'),fx(6,'Iluminación','Martin','MAC Aura XB',2),fx(10,'Iluminación','Martin','MAC Aura XB',2),fx(13,'Sonido','L-Acoustics','Kara II',6),fx(13,'Sonido','Genérico','Bumper line array mediano')]},
-{truss:13,L:10,udl:4,sups:[[2,1],[8,1]],loads:[fx(0.3,'Iluminación','Robe','Spiider'),fx(5,'Pantallas LED','ROE Visual','Black Pearl BP2 V2 (500×500)',4),fx(9.7,'Iluminación','Robe','Spiider')]}
+{truss:4,L:12,udl:5,sups:[[1,4],[11,4]],loads:[fx(2,'Iluminación','Meanreal','Spot MP600 (≈ por confirmar)'),fx(4,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(6,'Proyectores','Epson','EB-PU2220'),fx(8,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(10,'Iluminación','Meanreal','Spot MP600 (≈ por confirmar)')]},
+{truss:14,L:16,udl:8,sups:[[1,4],[8,4],[15,4]],loads:[fx(3,'Sonido','L-Acoustics','Kara II',6),fx(3,'Sonido','L-Acoustics','M-BUMP (bumper Kara II)'),fx(6,'Iluminación','Meanreal','Thunder P40',2),fx(10,'Iluminación','Meanreal','Thunder P40',2),fx(13,'Sonido','L-Acoustics','Kara II',6),fx(13,'Sonido','L-Acoustics','M-BUMP (bumper Kara II)')]},
+{truss:13,L:10,udl:4,sups:[[2,1],[8,1]],loads:[fx(0.3,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(5,'Pantallas LED','Traulux','T-Rent MiniLED 2.6 indoor (500×500, ≈)',4),fx(9.7,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)')]}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -516,7 +516,7 @@ S.sups.forEach((s,i)=>document.querySelector(`select[data-s="${i}"]`).value=s.m)
 $('loads').innerHTML=S.loads.map((l,i)=>{const c=l.cat||'Otro',brs=Object.keys(FIX[c]),mos=FIX[c][l.br]||[];
 return `<div class="item fx"><input type="number" step="0.1" value="${l.x}" data-l="${i}" data-k="x" aria-label="Posición (m)"><select data-l="${i}" data-k="cat" aria-label="Tipo de carga">${Object.keys(FIX).map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}</select><button class="btn x" data-dl="${i}" aria-label="Quitar">✕</button>
 ${c==='Otro'?`<div class="r" style="grid-template-columns:minmax(0,1fr)"><input value="${esc(l.n||'')}" data-l="${i}" data-k="n" aria-label="Descripción" placeholder="Descripción"></div>`:`<div class="r"><select data-l="${i}" data-k="br" aria-label="Fabricante">${brs.map(b=>`<option${b===l.br?' selected':''}>${esc(b)}</option>`).join('')}</select><select data-l="${i}" data-k="mo" aria-label="Modelo">${mos.map(m=>`<option value="${esc(m[0])}"${m[0]===l.mo?' selected':''}>${esc(m[0])} · ${f1(m[1])} kg</option>`).join('')}</select></div>`}
-${c==='Proyectores'?`<div class="r" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><span class="u">¿Va con frame?</span><select data-l="${i}" data-k="fr" aria-label="¿Va con frame?"><option value="1"${l.fr?' selected':''}>Sí (+${f1(l.fk||0)} kg/ud)</option><option value="0"${l.fr?'':' selected'}>No</option></select></div>`:''}<div class="q"><input type="number" min="1" step="1" value="${l.q||1}" data-l="${i}" data-k="q" aria-label="Unidades"><span class="u">uds ×</span><input type="number" min="0" step="0.1" value="${l.kg}" data-l="${i}" data-k="kg" aria-label="Peso por unidad (kg)"><span class="u">kg =</span><span class="tot" data-tot="${i}">${f1(lw(l))} kg</span></div></div>`;}).join('')+'<p class="small" style="margin:0">Posición (m) · tipo · fabricante y modelo · unidades × kg por unidad = total. En proyectores, el peso por unidad es el del cuerpo y el frame se suma aparte. Pesos de catálogo aproximados: corrígelos si tu ficha dice otra cosa.</p>';
+${c==='Proyectores'?`<div class="r" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><span class="u">¿Va con frame?</span><select data-l="${i}" data-k="fr" aria-label="¿Va con frame?"><option value="1"${l.fr?' selected':''}>Sí${l.fl?', '+esc(l.fl):''} (+${f1(l.fk||0)} kg/ud)</option><option value="0"${l.fr?'':' selected'}>No</option></select></div>`:''}<div class="q"><input type="number" min="1" step="1" value="${l.q||1}" data-l="${i}" data-k="q" aria-label="Unidades"><span class="u">uds ×</span><input type="number" min="0" step="0.1" value="${l.kg}" data-l="${i}" data-k="kg" aria-label="Peso por unidad (kg)"><span class="u">kg =</span><span class="tot" data-tot="${i}">${f1(lw(l))} kg</span></div></div>`;}).join('')+'<p class="small" style="margin:0">Posición (m) · tipo · fabricante y modelo · unidades × kg por unidad = total. En proyectores, el peso por unidad es el del cuerpo y el frame se suma aparte. Pesos de catálogo aproximados: corrígelos si tu ficha dice otra cosa.</p>';
 }
 
 function calc(){
@@ -692,10 +692,10 @@ $('hitch').innerHTML=HITCH.map(h=>`<option value="${h[0]}">${h[1]}</option>`).jo
 document.addEventListener('input',e=>{const t=e.target;
 if(t.dataset.s!==undefined){S.sups[+t.dataset.s][t.dataset.k]=+t.value;calc();return;}
 if(t.dataset.l!==undefined){const i=+t.dataset.l,k=t.dataset.k,l=S.loads[i];
-if(k==='cat'){l.cat=t.value;const b=Object.keys(FIX[l.cat])[0];if(b){const m=FIX[l.cat][b][0];Object.assign(l,{br:b,mo:m[0],kg:m[1],fk:m[2]||0,fr:m[2]?1:0,n:b+' '+m[0]});}else{Object.assign(l,{br:'',mo:'',n:'',fk:0,fr:0});}lists();calc();return;}
-if(k==='br'){const m=FIX[l.cat][t.value][0];Object.assign(l,{br:t.value,mo:m[0],kg:m[1],fk:m[2]||0,n:t.value+' '+m[0]});lists();calc();return;}
+if(k==='cat'){l.cat=t.value;const b=Object.keys(FIX[l.cat])[0];if(b){const m=FIX[l.cat][b][0];Object.assign(l,{br:b,mo:m[0],kg:m[1],fk:m[2]||0,fl:m[3]||'',fr:m[2]?1:0,n:b+' '+m[0]});}else{Object.assign(l,{br:'',mo:'',n:'',fk:0,fr:0});}lists();calc();return;}
+if(k==='br'){const m=FIX[l.cat][t.value][0];Object.assign(l,{br:t.value,mo:m[0],kg:m[1],fk:m[2]||0,fl:m[3]||'',n:t.value+' '+m[0]});lists();calc();return;}
 if(k==='fr'){l.fr=+t.value;lists();calc();return;}
-if(k==='mo'){const m=FIX[l.cat][l.br].find(r=>r[0]===t.value);Object.assign(l,{mo:m[0],kg:m[1],fk:m[2]||0,n:l.br+' '+m[0]});lists();calc();return;}
+if(k==='mo'){const m=FIX[l.cat][l.br].find(r=>r[0]===t.value);Object.assign(l,{mo:m[0],kg:m[1],fk:m[2]||0,fl:m[3]||'',n:l.br+' '+m[0]});lists();calc();return;}
 l[k]=k==='n'?t.value:Math.max(k==='q'?1:-1e9,+t.value||0);const tt=document.querySelector(`[data-tot="${i}"]`);if(tt)tt.textContent=f1(lw(l))+' kg';calc();return;}
 if(['b_p','b_d','b_a','b_b'].includes(t.id))return bridle();
 if(t.id==='qm'||t.id==='qt'||t.id==='qc')return catalogs();
@@ -710,7 +710,7 @@ if(t.dataset.ds!==undefined){S.sups.splice(+t.dataset.ds,1);lists();calc();}
 else if(t.dataset.dl!==undefined){S.loads.splice(+t.dataset.dl,1);lists();calc();}
 else if(t.id==='addS'){S.sups.push({x:Math.round(S.L/2*10)/10,m:4});lists();calc();}
 else if(t.id==='addC'){const P=props();S.loads.push({x:S.L,kg:cornerKg(P),q:1,cat:'Otro',n:'Box corner'});lists();calc();}
-else if(t.id==='addL'){S.loads.push(fx(Math.round(S.L/2*10)/10,'Iluminación','Robe','MegaPointe'));lists();calc();}
+else if(t.id==='addL'){S.loads.push(fx(Math.round(S.L/2*10)/10,'Iluminación','Meanreal','Spot MP600 (≈ por confirmar)'));lists();calc();}
 else if(t.dataset.pre!==undefined)loadPre(+t.dataset.pre);
 else if(t.dataset.t){const tb=document.querySelector(`#tabs [data-t="${t.dataset.t}"]`);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b===tb));if(!t.closest('#tabs'))scrollTo(0,0);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.id!==t.dataset.t);if(t.dataset.t==='brida')bridle();if(t.dataset.t==='circ')circ();if(t.dataset.t==='gs')gs();if(t.dataset.t==='calc'&&last)draw(...last);}});
 refTables();catalogs();loadPre(0);
