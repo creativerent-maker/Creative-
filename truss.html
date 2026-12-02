@@ -312,8 +312,11 @@ footer{color:var(--muted);font-size:13px}
 <div class="row2"><div><label for="g_l">Parrilla: largo (m)</label><input id="g_l" type="number" value="10" step="0.5" min="1"></div>
 <div><label for="g_w">Parrilla: ancho (m)</label><input id="g_w" type="number" value="8" step="0.5" min="1"></div></div>
 <label for="g_t">Truss de la parrilla</label><select id="g_t"></select>
-<div class="row2"><div><label for="g_u">Carga repartida (kg/m)</label><input id="g_u" type="number" value="25" step="1" min="0"></div>
+<div class="row2"><div><label for="g_u">Cableado y otros (kg/m)</label><input id="g_u" type="number" value="5" step="1" min="0"></div>
 <div><label for="g_p">Cargas extra totales (kg)</label><input id="g_p" type="number" value="400" step="10" min="0"></div></div>
+<div class="row2"><div><label for="g_ap">Aparatos por metro</label><input id="g_ap" type="number" value="1" step="0.25" min="0"></div>
+<div><label for="g_ak">Peso por aparato (kg)</label><input id="g_ak" type="number" value="25" step="1" min="0"></div></div>
+<p class="hint" id="g_ah"></p>
 <div class="row2"><div id="g_mw"><label for="g_m">Motor en la torre</label><select id="g_m"></select></div>
 <div id="g_bw"><label for="g_b">Placa base, lado (mm)</label><input id="g_b" type="number" value="800" step="50"></div></div>
 <p class="hint">Las cargas extra se suponen repartidas por la parrilla. Motor fijo en la sección superior, tirando del sleeve block. Factor dinámico, cadena y personas debajo se toman de la pestaña Cálculo.</p>
@@ -593,8 +596,10 @@ function cornerKg(P){const c=CORNERS.find(c=>c[1]===P.model&&c[0]===P.brand);if(
 
 function gs(){const T=TOWERS[+$('g_s').value],P=TRUSS.find(t=>t.model===T.ser)||TRUSS[13],G=TRUSS[+$('g_t').value],N=+$('g_n').value,H=Math.max(1,+$('g_h').value||1),Lg=Math.max(1,+$('g_l').value||1),Wg=Math.max(1,+$('g_w').value||1),ux=Math.max(0,+$('g_u').value||0),px=Math.max(0,+$('g_p').value||0),m=MOTORS[+$('g_m').value],bs=Math.max(100,+$('g_b').value||800)/1000;
 const dyn=Math.max(1,+$('dyn').value||1),chain=Math.max(0,+$('chain').value||0),people=$('people').checked,second=$('second').checked,moving=$('moving').checked;
-const L1=T.lift;$('g_mw').hidden=!!L1;$('g_bw').hidden=!!L1;
-const per=N===2?Lg:2*(Lg+Wg),w=G.kgm+ux+px/per,ck=cornerKg(G),grid=w*per+(N===2?0:4*ck)+(N===6?2*ck:0);
+const L1=T.lift;{const a=Math.max(0,+$('g_ap').value||0),k=Math.max(0,+$('g_ak').value||0),pp=+$('g_n').value===2?Math.max(1,+$('g_l').value||1):2*(Math.max(1,+$('g_l').value||1)+Math.max(1,+$('g_w').value||1));$('g_ah').textContent=a>0?`${f1(a*k)} kg/m de aparatos · 1 cada ${f2(1/a)} m · unos ${f0(a*pp)} aparatos en ${f1(pp)} m de truss (${f0(a*pp*k)} kg).`:'Sin aparatos repartidos.';}
+$('g_mw').hidden=!!L1;$('g_bw').hidden=!!L1;
+const ap=Math.max(0,+$('g_ap').value||0),ak=Math.max(0,+$('g_ak').value||0);
+const per=N===2?Lg:2*(Lg+Wg),w=G.kgm+ux+ap*ak+px/per,ck=cornerKg(G),grid=w*per+(N===2?0:4*ck)+(N===6?2*ck:0);
 let rows=[];if(N===2){rows=[['Torre (×2)',grid/2,2]];}else if(N===4){rows=[['Esquina (×4)',grid/4,4]];}else{const c=3/16*w*Lg+w*Wg/2+ck,mid=10/16*w*Lg+ck;rows=[['Esquina (×4)',c,4],['Centro lado largo (×2)',mid,2]];}
 const top=P.w<=300?15:P.w<=410?25:40,bas=P.w<=300?30:P.w<=410?45:70,tw=L1?L1:P.kgm*H+top+bas;let cap=m.wll,note='';if(people&&m.cls==='D8'&&!second){cap*=.5;note='D8 sobre personas sin seguridad: 50 %'}if(moving&&m.cls!=='C1'){cap=0;note='Necesitas un motor C1'}
 let worst={t:0,s:0,h:0,p:0},html='<thead><tr><th>Torre</th><th>Parrilla</th><th>Uso torre</th><th>Sleeve block</th><th>Motor</th><th>Carga en base</th><th>'+(L1?'Por estabilizador':'Presión suelo')+'</th></tr></thead><tbody>';
