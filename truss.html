@@ -464,7 +464,7 @@ const FIX={'Iluminación':{'Meanreal':[['Spot MP600 (≈ por confirmar)',30],['W
 'Sony':[['VPL-FHZ90',22,8]],
 'Sharp NEC':[['PX2201UL',60,20],['PA1505UL',25,10]],
 'Genérico':[['Proyector 10.000 lm',25,10],['Proyector 20.000 lm',50,20],['Proyector 30.000 lm o más',100,30]]},
-'Pantallas LED':{'Traulux':[['T-Rent MiniLED 2.6 indoor (500×500)',9],['T-Rent LX 3.9 outdoor (500×500)',7.5],['T-Rent 3.9 outdoor (500×500)',9]],'ROE Visual':[['Black Pearl BP2 V2 (500×500)',9.2],['Carbon CB5 (600×1200)',12.5]],
+'Pantallas LED':{'Traulux':[['T-Rent MiniLED 2.6 indoor (500×500)',9],['T-Rent LX 3.9 outdoor (500×500)',7.5],['T-Rent LX 2.9 outdoor (500×500)',7.3],['T-Rent 3.9 outdoor (500×500)',9]],'ROE Visual':[['Black Pearl BP2 V2 (500×500)',9.2],['Carbon CB5 (600×1200)',12.5]],
 'Absen':[['A27 Plus (500×500)',7.5],['PL3.9 Pro (500×500)',8],['Polaris PR2.5 (500×500)',7.3]],'INFiLED':[['ER2.6 (500×500)',7.5],['AR3.9 (500×1000)',13]],
 'Unilumin':[['Upad IV 2.6 (500×500)',7]],
 'Genérico':[['Panel LED 500×500',8],['Panel LED 500×1000',14],['Barra de colgado LED 1 m',10]]},
@@ -472,7 +472,8 @@ const FIX={'Iluminación':{'Meanreal':[['Spot MP600 (≈ por confirmar)',30],['W
 /* Datos de cabinet para el configurador LED. w,h mm · p pitch mm · px resolución · wm/wa potencia máx/media W por cabinet · ok=dato de ficha */
 const LEDS={
 'T-Rent MiniLED 2.6 indoor (500×500)':{w:500,h:500,p:2.6,px:[192,192],wm:180,wa:90,ok:1,src:'Ficha Charmex T-Rent 2.6 Master: 36 kg · 720 W máx · 360 W medio (por m², 4 cabinets)'},
-'T-Rent LX 3.9 outdoor (500×500)':{w:500,h:500,p:3.91,px:[128,128],ok:1,src:'Traulux / Charmex'},
+'T-Rent LX 3.9 outdoor (500×500)':{w:500,h:500,p:3.91,px:[128,128],wm:157.5,wa:55,vm:12,ok:1,src:'Ficha Charmex T-Rent LX Outdoor (jun. 2026): 7,5 kg/cabinet · 630 W máx y 220 W medio por m² · IP65 frontal / IP54 trasero · visión mínima ≥ 12 m'},
+'T-Rent LX 2.9 outdoor (500×500)':{w:500,h:500,p:2.97,px:[168,168],wm:162.5,wa:55,vm:9,ok:1,src:'Ficha Charmex T-Rent LX Outdoor (jun. 2026): 7,3 kg/cabinet · 650 W máx y 220 W medio por m² · IP65 frontal / IP54 trasero · visión mínima ≥ 9 m'},
 'T-Rent 3.9 outdoor (500×500)':{w:500,h:500,p:3.91,px:[128,128],wm:160,wa:64,ok:1,src:'Ficha Charmex T-Rent 3.9 O'},
 'Black Pearl BP2 V2 (500×500)':{w:500,h:500,p:2.84,px:[176,176]},
 'Carbon CB5 (600×1200)':{w:600,h:1200,p:5.77,px:[104,208]},
@@ -501,7 +502,7 @@ return `<div class="led"><div class="lg"><label>Columnas<input type="number" min
 ${d.px?`<dt>Resolución</dt><dd>${I.rx} × ${I.ry} px · ${I.asp}</dd>`:`<dt>Relación</dt><dd>${I.asp}</dd>`}
 <dt>Peso</dt><dd><b>${f1(I.ck)} kg</b> cabinets${I.bn?` + ${f1(I.bk)} kg barras = <b>${f1(I.ck+I.bk)} kg</b>`:''} · ${f1((I.ck+I.bk)/I.m2)} kg/m²</dd>
 <dt>Potencia</dt><dd>${I.wm?`${f0(I.wm)} W máx · ${f0(I.wa)} W media${amp}`:'— (sin dato en ficha)'}</dd>
-${d.p?`<dt>Distancia de visión</dt><dd>mín ≈ ${f1(d.p)} m · cómoda ≈ ${f1(d.p*3.4)} m</dd>`:''}
+${d.p?`<dt>Distancia de visión</dt><dd>mín ${d.vm?'≥ '+d.vm+' m (ficha)':'≈ '+f1(d.p)+' m'} · cómoda ≈ ${f1(d.p*3.4)} m</dd>`:''}
 <dt>Altura</dt><dd>borde inferior ${f2(l.el/100)} m · borde superior ${f2(l.el/100+I.H)} m</dd></dl>
 <p class="small" style="margin:4px 0 0">${d.src?esc(d.src)+'. ':'Datos de cabinet orientativos. '}${l.sp?`El peso se reparte en ${l.cols} puntos, uno por columna, centrados en la posición indicada.`:'Todo el peso se aplica en la posición indicada.'}</p></div>`;}
 const fx=(x,c,b,m,q,o)=>{const it=(FIX[c][b]||[]).find(r=>r[0]===m);return ledInit({...(o||{}),x,cat:c,br:b,mo:m,q:q||1,kg:it?it[1]:0,fk:it&&it[2]||0,fl:it&&it[3]||'',fr:it&&it[2]?1:0,n:b+' '+m});};
