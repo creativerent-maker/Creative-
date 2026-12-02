@@ -51,6 +51,11 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .list{display:grid;gap:8px;margin-top:8px}
 .item{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:6px;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px}
 .item.l{grid-template-columns:70px 74px minmax(0,1fr) auto}
+.item.fx{grid-template-columns:72px minmax(0,1fr) auto}
+.item.fx .r{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.item.fx .q{grid-column:1/-1;display:grid;grid-template-columns:58px auto 74px auto minmax(0,1fr);gap:6px;align-items:center}
+.item.fx .q span.u{font-size:13px;color:var(--muted)}
+.item.fx .tot{font-weight:700;text-align:right;white-space:nowrap}
 .item input,.item select{padding:6px 8px;background:var(--card)}
 .small{font-size:13px;color:var(--muted)}
 .hint{font-size:14px;color:var(--muted);margin:6px 0 0}
@@ -431,16 +436,37 @@ const SLINGS=[[1000,'Violeta','#7b3fa0'],[2000,'Verde','#2e9a48'],[3000,'Amarill
 const SHACKLES=[['3/16"',6,330],['1/4"',8,500],['5/16"',10,750],['3/8"',11,1000],['7/16"',13,1500],['1/2"',16,2000],['5/8"',19,3250],['3/4"',22,4750],['7/8"',25,6500],['1"',28,8500]];
 const WIRE=[[6,400],[8,700],[10,1100],[12,1600],[14,2100],[16,2800]];
 const HITCH=[['basket45','Cesta 2 cordones, patas ≤45° (×1,4)',1.4],['basket','Cesta, patas paralelas (×2,0)',2],['choke','Ahorcado (×0,8)',0.8],['straight','Directo (×1,0)',1]];
+// equipos: categoría > marca > [modelo, kg por unidad] (pesos aproximados, sin accesorios salvo indicación)
+const FIX={'Iluminación':{'Robe':[['MegaPointe',22],['Spiider',17.5],['BMFL Spot',36],['Esprite',28.2],['Forte',33.4],['T1 Profile',26.5],['LEDBeam 150',7.5],['Pointe',15]],
+'Martin':[['MAC Aura XB',6.4],['MAC Viper Profile',38],['MAC Encore Performance',28.8],['MAC Ultra Performance',47.6],['MAC Quantum Wash',20.5]],
+'Clay Paky':[['Sharpy',15.6],['Mythos 2',22.5],['Scenius Unico',37],['K20 B-Eye',20.5],['Xtylos',26]],
+'Ayrton':[['Perseo Profile',39],['Diablo',24.5],['Ghibli',36],['MagicBlade-R',13]],
+'Chauvet Professional':[['Maverick MK2 Spot',30],['Rogue R2 Wash',11],['COLORado 1-Quad Zoom',8],['Strike 4',8.4]],
+'GLP':[['impression X4 Bar 20',10.5],['JDC1',16.3],['impression X4 L',13.8]],
+'ETC':[['Source Four 26°',7.5],['ColorSource PAR',3.4]],'Elation':[['Proteus Maximus',40]],
+'Genérico':[['PAR 64',2.5],['Blinder 2 lite',4],['Fresnel 2 kW',9],['Máquina de haze',10]]},
+'Sonido':{'L-Acoustics':[['K2',56],['K1',106],['Kara II',26],['Kiva II',14],['KS28 (sub)',79],['SB18 (sub)',52],['X12',20],['A15 Focus',32]],
+'d&b audiotechnik':[['GSL8',80],['KSL8',60],['J8',60],['V8',38],['Y8',25],['J-SUB',113],['V-SUB',68],['SL-SUB',165]],
+'Meyer Sound':[['LEO-M',118],['LYON-M',93],['LEOPARD',35],['PANTHER',68],['1100-LFC (sub)',113]],
+'Adamson':[['E15',81],['S10',27]],'JBL':[['VTX A12',66]],'Martin Audio':[['MLA',98],['MLA Mini',15],['WPL',54]],
+'RCF':[['HDL 6-A',11.7],['HDL 30-A',29],['HDL 50-A',46]],
+'Genérico':[['Bumper line array grande',50],['Bumper line array mediano',25],['Monitor de cuña',25]]},
+'Vídeo':{'ROE Visual':[['Black Pearl BP2 V2 (500×500)',9.2],['Carbon CB5 (600×1200)',12.5]],
+'Absen':[['A27 Plus (500×500)',7.5],['PL3.9 Pro (500×500)',8]],'INFiLED':[['ER2.6 (500×500)',7.5],['AR3.9 (500×1000)',13]],
+'Unilumin':[['Upad IV 2.6 (500×500)',7]],'Panasonic':[['PT-RZ21K (proyector)',49]],'Barco':[['UDX-4K32 (proyector)',99]],'Epson':[['EB-PU2220 (proyector)',26]],
+'Genérico':[['Panel LED 500×500',8],['Panel LED 500×1000',14],['Barra de colgado LED 1 m',10]]},
+'Otro':{}};
+const fx=(x,c,b,m,q)=>{const it=(FIX[c][b]||[]).find(r=>r[0]===m);return {x,cat:c,br:b,mo:m,q:q||1,kg:it?it[1]:0,n:b+' '+m};};
 const PRE=[
-{truss:4,L:12,udl:5,sups:[[1,4],[11,4]],loads:[[2,25,'Foco'],[4,25,'Foco'],[6,40,'Proyector'],[8,25,'Foco'],[10,25,'Foco']]},
-{truss:14,L:16,udl:8,sups:[[1,4],[8,4],[15,4]],loads:[[3,60,'Line array'],[6,30,'Foco'],[10,30,'Foco'],[13,60,'Line array']]},
-{truss:13,L:10,udl:4,sups:[[2,1],[8,1]],loads:[[0.3,20,'Foco'],[5,30,'Pantalla LED'],[9.7,20,'Foco']]}
+{truss:4,L:12,udl:5,sups:[[1,4],[11,4]],loads:[fx(2,'Iluminación','Robe','MegaPointe'),fx(4,'Iluminación','Robe','MegaPointe'),fx(6,'Iluminación','Robe','BMFL Spot'),fx(8,'Iluminación','Robe','MegaPointe'),fx(10,'Iluminación','Robe','MegaPointe')]},
+{truss:14,L:16,udl:8,sups:[[1,4],[8,4],[15,4]],loads:[fx(3,'Sonido','L-Acoustics','Kara II',6),fx(3,'Sonido','Genérico','Bumper line array mediano'),fx(6,'Iluminación','Martin','MAC Aura XB',2),fx(10,'Iluminación','Martin','MAC Aura XB',2),fx(13,'Sonido','L-Acoustics','Kara II',6),fx(13,'Sonido','Genérico','Bumper line array mediano')]},
+{truss:13,L:10,udl:4,sups:[[2,1],[8,1]],loads:[fx(0.3,'Iluminación','Robe','Spiider'),fx(5,'Vídeo','ROE Visual','Black Pearl BP2 V2 (500×500)',4),fx(9.7,'Iluminación','Robe','Spiider')]}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f0=n=>Math.round(n).toLocaleString('es-ES'),f1=n=>(Math.round(n*10)/10).toLocaleString('es-ES'),f2=n=>(Math.round(n*100)/100).toLocaleString('es-ES');
 let S={};
-function loadPre(i){const p=PRE[i];S={truss:p.truss,L:p.L,udl:p.udl,sups:p.sups.map(s=>({x:s[0],m:s[1]})),loads:p.loads.map(l=>({x:l[0],kg:l[1],n:l[2]}))};
+function loadPre(i){const p=PRE[i];S={truss:p.truss,L:p.L,udl:p.udl,sups:p.sups.map(s=>({x:s[0],m:s[1]})),loads:p.loads.map(l=>({...l}))};
 $('truss').value=p.truss;$('len').value=p.L;$('udl').value=p.udl;$('custom').hidden=true;lists();calc();}
 
 // propiedades de la sección
@@ -451,7 +477,7 @@ return {...t,A,I:I*1e-12};}
 
 // viga continua por rigidez + estática
 function solve(P){const L=S.L,w=(P.kgm+S.udl)*g;
-const sups=S.sups.filter(s=>s.x>=0&&s.x<=L),ld=S.loads.filter(l=>l.x>=0&&l.x<=L);
+const sups=S.sups.filter(s=>s.x>=0&&s.x<=L),ld=S.loads.filter(l=>l.x>=0&&l.x<=L).map(l=>({...l,kg:l.kg*(l.q||1)}));
 const xs=new Set([0,L]);for(let i=1;i<120;i++)xs.add(+(L*i/120).toFixed(6));sups.forEach(s=>xs.add(+s.x));ld.forEach(l=>xs.add(+l.x));
 const X=[...xs].sort((a,b)=>a-b).filter((x,i,a)=>i===0||x-a[i-1]>1e-6),n=X.length,N=2*n,EI=E*P.I;
 const K=Array.from({length:N},()=>new Float64Array(N)),F=new Float64Array(N);
@@ -479,7 +505,10 @@ function lists(){
 const mopt=MOTORS.map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.model)} · ${m.wll} kg ${m.cls}</option>`).join('');
 $('sups').innerHTML=S.sups.map((s,i)=>`<div class="item"><input type="number" step="0.1" value="${s.x}" data-s="${i}" data-k="x" aria-label="Posición motor ${i+1} (m)"><select data-s="${i}" data-k="m" aria-label="Modelo motor ${i+1}">${mopt}</select><button class="btn x" data-ds="${i}" aria-label="Quitar">✕</button></div>`).join('')+'<p class="small" style="margin:0">Posición (m desde el extremo izquierdo) · modelo</p>';
 S.sups.forEach((s,i)=>document.querySelector(`select[data-s="${i}"]`).value=s.m);
-$('loads').innerHTML=S.loads.map((l,i)=>`<div class="item l"><input type="number" step="0.1" value="${l.x}" data-l="${i}" data-k="x" aria-label="Posición (m)"><input type="number" step="1" value="${l.kg}" data-l="${i}" data-k="kg" aria-label="Peso (kg)"><input value="${esc(l.n)}" data-l="${i}" data-k="n" aria-label="Descripción"><button class="btn x" data-dl="${i}" aria-label="Quitar">✕</button></div>`).join('')+'<p class="small" style="margin:0">Posición (m) · peso (kg) · descripción</p>';
+$('loads').innerHTML=S.loads.map((l,i)=>{const c=l.cat||'Otro',brs=Object.keys(FIX[c]),mos=FIX[c][l.br]||[];
+return `<div class="item fx"><input type="number" step="0.1" value="${l.x}" data-l="${i}" data-k="x" aria-label="Posición (m)"><select data-l="${i}" data-k="cat" aria-label="Tipo de carga">${Object.keys(FIX).map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}</select><button class="btn x" data-dl="${i}" aria-label="Quitar">✕</button>
+${c==='Otro'?`<div class="r" style="grid-template-columns:minmax(0,1fr)"><input value="${esc(l.n||'')}" data-l="${i}" data-k="n" aria-label="Descripción" placeholder="Descripción"></div>`:`<div class="r"><select data-l="${i}" data-k="br" aria-label="Fabricante">${brs.map(b=>`<option${b===l.br?' selected':''}>${esc(b)}</option>`).join('')}</select><select data-l="${i}" data-k="mo" aria-label="Modelo">${mos.map(m=>`<option value="${esc(m[0])}"${m[0]===l.mo?' selected':''}>${esc(m[0])} · ${f1(m[1])} kg</option>`).join('')}</select></div>`}
+<div class="q"><input type="number" min="1" step="1" value="${l.q||1}" data-l="${i}" data-k="q" aria-label="Unidades"><span class="u">uds ×</span><input type="number" min="0" step="0.1" value="${l.kg}" data-l="${i}" data-k="kg" aria-label="Peso por unidad (kg)"><span class="u">kg =</span><span class="tot" data-tot="${i}">${f1(l.kg*(l.q||1))} kg</span></div></div>`;}).join('')+'<p class="small" style="margin:0">Posición (m) · tipo · fabricante y modelo · unidades × kg por unidad = total. Pesos de catálogo aproximados: corrígelos si tu ficha dice otra cosa.</p>';
 }
 
 function calc(){
@@ -537,7 +566,7 @@ S.sups.forEach((m,i)=>{if(m.x<0||m.x>L)return;const x=X(m.x),R=r?r.R.find(q=>q.x
 s+=`<line x1="${x}" x2="${x}" y1="14" y2="${ty-30}" stroke="var(--steel)" stroke-width="2" stroke-dasharray="4 3"/><rect x="${x-11}" y="${ty-32}" width="22" height="26" rx="4" fill="${bad?'var(--bad)':'var(--acc)'}"/><line x1="${x}" x2="${x}" y1="${ty-6}" y2="${ty}" stroke="var(--ink)" stroke-width="2"/>`;
 s+=`<text x="${x}" y="${ty-40}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">M${i+1}${R?' · '+f0(R.R)+' kg':''}</text>`;});
 // cargas
-S.loads.forEach(l=>{if(l.x<0||l.x>L)return;const x=X(l.x),y=ty+th;s+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${y+26}" stroke="var(--ink)" stroke-width="2"/><path d="M${x-5} ${y+20}L${x} ${y+28}L${x+5} ${y+20}" fill="var(--ink)"/><text x="${x}" y="${y+42}" text-anchor="middle" font-size="12" fill="var(--muted)">${f0(l.kg)} kg</text>`;});
+S.loads.forEach(l=>{if(l.x<0||l.x>L)return;const x=X(l.x),y=ty+th;s+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${y+26}" stroke="var(--ink)" stroke-width="2"/><path d="M${x-5} ${y+20}L${x} ${y+28}L${x+5} ${y+20}" fill="var(--ink)"/><text x="${x}" y="${y+42}" text-anchor="middle" font-size="12" fill="var(--muted)">${(l.q||1)>1?(l.q)+'× ':''}${f0(l.kg*(l.q||1))} kg</text>`;});
 // diagrama de momentos
 if(r){const y0=262,hmax=56,Mm=Math.max(r.Mmax,-r.Mmin,1);
 const path='M'+X(0)+' '+y0+r.Md.map(([x,M])=>`L${X(x).toFixed(1)} ${(y0+M/Mm*hmax*.9).toFixed(1)}`).join('')+`L${X(L)} ${y0}Z`;
@@ -654,7 +683,11 @@ $('g_mb').value='CM Lodestar';fillGM();$('g_m').value=5;$('g_e').value='mot';$('
 $('hitch').innerHTML=HITCH.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('');
 document.addEventListener('input',e=>{const t=e.target;
 if(t.dataset.s!==undefined){S.sups[+t.dataset.s][t.dataset.k]=+t.value;calc();return;}
-if(t.dataset.l!==undefined){const k=t.dataset.k;S.loads[+t.dataset.l][k]=k==='n'?t.value:+t.value;calc();return;}
+if(t.dataset.l!==undefined){const i=+t.dataset.l,k=t.dataset.k,l=S.loads[i];
+if(k==='cat'){l.cat=t.value;const b=Object.keys(FIX[l.cat])[0];if(b){const m=FIX[l.cat][b][0];Object.assign(l,{br:b,mo:m[0],kg:m[1],n:b+' '+m[0]});}else{Object.assign(l,{br:'',mo:'',n:''});}lists();calc();return;}
+if(k==='br'){const m=FIX[l.cat][t.value][0];Object.assign(l,{br:t.value,mo:m[0],kg:m[1],n:t.value+' '+m[0]});lists();calc();return;}
+if(k==='mo'){const m=FIX[l.cat][l.br].find(r=>r[0]===t.value);Object.assign(l,{mo:m[0],kg:m[1],n:l.br+' '+m[0]});lists();calc();return;}
+l[k]=k==='n'?t.value:Math.max(k==='q'?1:-1e9,+t.value||0);const tt=document.querySelector(`[data-tot="${i}"]`);if(tt)tt.textContent=f1(l.kg*(l.q||1))+' kg';calc();return;}
 if(['b_p','b_d','b_a','b_b'].includes(t.id))return bridle();
 if(t.id==='qm'||t.id==='qt'||t.id==='qc')return catalogs();
 if(t.closest('#circ'))return circ();
@@ -667,8 +700,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 if(t.dataset.ds!==undefined){S.sups.splice(+t.dataset.ds,1);lists();calc();}
 else if(t.dataset.dl!==undefined){S.loads.splice(+t.dataset.dl,1);lists();calc();}
 else if(t.id==='addS'){S.sups.push({x:Math.round(S.L/2*10)/10,m:4});lists();calc();}
-else if(t.id==='addC'){const P=props();S.loads.push({x:S.L,kg:cornerKg(P),n:'Box corner'});lists();calc();}
-else if(t.id==='addL'){S.loads.push({x:Math.round(S.L/2*10)/10,kg:25,n:'Foco'});lists();calc();}
+else if(t.id==='addC'){const P=props();S.loads.push({x:S.L,kg:cornerKg(P),q:1,cat:'Otro',n:'Box corner'});lists();calc();}
+else if(t.id==='addL'){S.loads.push(fx(Math.round(S.L/2*10)/10,'Iluminación','Robe','MegaPointe'));lists();calc();}
 else if(t.dataset.pre!==undefined)loadPre(+t.dataset.pre);
 else if(t.dataset.t){const tb=document.querySelector(`#tabs [data-t="${t.dataset.t}"]`);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b===tb));if(!t.closest('#tabs'))scrollTo(0,0);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.id!==t.dataset.t);if(t.dataset.t==='brida')bridle();if(t.dataset.t==='circ')circ();if(t.dataset.t==='gs')gs();if(t.dataset.t==='calc'&&last)draw(...last);}});
 refTables();catalogs();loadPre(0);
