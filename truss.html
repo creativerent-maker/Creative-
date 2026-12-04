@@ -1099,17 +1099,27 @@ if(D<1.2)cm.push(['Diámetro por debajo de 1,2 m: fuera del rango de la pantalla
 $('cmsgs').innerHTML=cm.map(([t,c])=>`<p class="alert ${c}">${t}</p>`).join('');
 CREP={P,D,N,ux,fc,m,climb,chain,people,second,moving,hb,hf,dyn,PT,pts,Mx,adm,mu,Vk,vu,hw,cap,note,tot,loadKg,per,body,chW,cm};
 // planta
-const el=$('cfig');el.style.height=Math.max(300,Math.min(460,el.clientWidth*.8))+'px';const W=el.clientWidth,H=el.clientHeight,cx=W/2,cy=H/2,gx=Math.max(1,...CL.filter(isLed).map(l=>l._g?l._g.Rs/(D/2):1)),rr=(Math.min(W,H)/2-56)/gx;
-let sv2=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="var(--steel)" stroke-width="14" stroke-opacity=".35"/><circle cx="${cx}" cy="${cy}" r="${rr+5}" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${rr-5}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
-for(let i=0;i<seg;i++){const a=i/seg*2*Math.PI;sv2+=`<line x1="${cx+(rr-9)*Math.cos(a)}" y1="${cy+(rr-9)*Math.sin(a)}" x2="${cx+(rr+9)*Math.cos(a)}" y2="${cy+(rr+9)*Math.sin(a)}" stroke="var(--muted)" stroke-width="1.5"/>`;}
+const el=$('cfig');el.style.height=Math.max(300,Math.min(460,el.clientWidth*.8))+'px';const W=el.clientWidth,H=el.clientHeight,cx=W/2,cy=H/2,gx=Math.max(1,...CL.filter(isLed).map(l=>l._g?l._g.Rs/(D/2):1)),rr=(Math.min(W/2-(W<560?74:56),H/2-56))/gx;
+// truss en planta como en el libro negro: cordones como tubos, celosía en zigzag, uniones de segmento con conectores
+const PL=(ang,rad)=>{const a=-Math.PI/2+ang/180*Math.PI;return [cx+rad*Math.cos(a),cy+rad*Math.sin(a)];},sc=rr/(D/2),tw=Math.max(12,Math.min(40,P.w/1000*sc)),ro=rr+tw/2,ri=rr-tw/2,cd=Math.max(2.6,Math.min(6,P.d/1000*sc*1.6));
+const ring=(r0,w)=>`<circle cx="${cx}" cy="${cy}" r="${r0}" fill="none" stroke="var(--ink)" stroke-width="${w}"/><circle cx="${cx}" cy="${cy}" r="${r0-w*.18}" fill="none" stroke="var(--card)" stroke-opacity=".55" stroke-width="${Math.max(.8,w*.28)}"/>`;
+let sv2=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="var(--steel)" stroke-opacity=".12" stroke-width="${tw}"/>`;
+const nb=Math.max(seg*4,Math.round(per/(Math.max(.3,P.w/1000)*1.4)));let zz='';
+for(let j=0;j<nb;j++){const a1=j/nb*360,a2=(j+1)/nb*360,[x1,y1]=PL(a1,j%2?ro:ri),[x2,y2]=PL(a2,j%2?ri:ro);zz+=`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;}
+sv2+=`<path d="${zz}" fill="none" stroke="var(--steel)" stroke-width="${Math.max(1.2,cd*.55)}" stroke-linecap="round"/>`;
+if(P.type!=='T')for(let j=0;j<nb;j+=2){const [x1,y1]=PL(j/nb*360,ri),[x2,y2]=PL(j/nb*360,ro);sv2+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--steel)" stroke-width="${Math.max(1,cd*.45)}" stroke-opacity=".7"/>`;}
+sv2+=ring(ro,cd)+ring(ri,cd);
+for(let j=0;j<seg;j++){const a=j/seg*360+180/seg,[x1,y1]=PL(a,ri-cd),[x2,y2]=PL(a,ro+cd),[bx1,by1]=PL(a,ri),[bx2,by2]=PL(a,ro);
+sv2+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--ink)" stroke-width="${cd*1.4}"/>`+[[bx1,by1],[bx2,by2]].map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${cd*1.15}" fill="#c9ccd1" stroke="var(--ink)" stroke-width="1"/>`).join('');}
+sv2+=`<text x="${W-10}" y="${H-10}" text-anchor="end" font-size="11" fill="var(--muted)">${seg} segmentos de ${f2(per/seg)} m (arco) · ${P.w} mm</text>`;
 const P2=(ang,rad)=>{const a=-Math.PI/2+ang/180*Math.PI;return [cx+rad*Math.cos(a),cy+rad*Math.sin(a)];};
 const ic=Math.max(.3,Math.min(.7,rr/300));let rL=rr;
-CL.filter(isLed).forEach(l=>{const G=l._g;if(!G)return;const rS=rr*G.Rs/(D/2)+4;rL=Math.max(rL,rS);const n=l.cols,a0=+l.a||0;
+CL.filter(isLed).forEach(l=>{const G=l._g;if(!G)return;const rS=Math.max(ro+cd+5,rr*G.Rs/(D/2)+4);rL=Math.max(rL,rS);const n=l.cols,a0=+l.a||0;
 for(let j=0;j<n;j++){const c=G.full?a0+(j+.5)*360/n:a0+(j-(n-1)/2)*G.ang,h=G.full?180/n:G.ang/2,[x1,y1]=P2(c-h,rS),[x2,y2]=P2(c+h,rS);
 sv2+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${G.ok?'#1d1f24':'var(--bad)'}" stroke-width="7"/><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#5b606a" stroke-width="1" stroke-dasharray="0 ${(Math.hypot(x2-x1,y2-y1)-.5).toFixed(1)} 1 0"/>`;}});
-pts.filter(p=>!p.led).forEach(p=>{const [x,y]=P2(p.ang,rr),[xi,yi]=P2(p.ang,rr-14-20*ic),t=ftype(p.l);sv2+=`<circle cx="${x}" cy="${y}" r="3" fill="var(--acc)"/><g transform="translate(${xi} ${yi}) scale(${ic}) translate(0 -18)">${ico(t,0,0)}</g>`;});
-PT.forEach(p=>{const ang=p.i*360/N,[x,y]=P2(ang,rr),[lx0,ly0]=P2(ang,rL+30),side=Math.abs(lx0-cx)>rr*.6&&W<560,lx=side?Math.min(Math.max(x,48),W-48):lx0,ly=side?y-20:ly0,bad=p.hu>100;
-sv2+=`<g transform="translate(${x} ${y})"><rect x="-11" y="-10" width="22" height="20" rx="4" fill="${bad?'var(--bad)':'#2c2f35'}" stroke="#4a4f58"/><rect x="-7" y="-6" width="14" height="9" rx="2" fill="#1b1d21"/><rect x="1" y="4" width="6" height="2.5" fill="#d22b2b"/></g><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${bad?'var(--bad)':'var(--ink)'}">M${p.i+1} · ${f0(p.Rk)} kg</text>`;});
+pts.filter(p=>!p.led).forEach(p=>{const [x,y]=P2(p.ang,rr),[xi,yi]=P2(p.ang,ri-8-20*ic),t=ftype(p.l);sv2+=`<circle cx="${x}" cy="${y}" r="3" fill="var(--acc)"/><g transform="translate(${xi} ${yi}) scale(${ic}) translate(0 -18)">${ico(t,0,0)}</g>`;});
+PT.forEach(p=>{const ang=p.i*360/N,[x,y]=P2(ang,rr),[lx0,ly0]=P2(ang,rL+16+Math.abs(Math.cos(ang/180*Math.PI))*12),side=false,lx=side?Math.min(Math.max(x,48),W-48):lx0,ly=side?y-20:ly0,bad=p.hu>100;
+sv2+=`<g transform="translate(${x} ${y})"><rect x="-11" y="-10" width="22" height="20" rx="4" fill="${bad?'var(--bad)':'#2c2f35'}" stroke="#4a4f58"/><rect x="-7" y="-6" width="14" height="9" rx="2" fill="#1b1d21"/><rect x="1" y="4" width="6" height="2.5" fill="#d22b2b"/></g><text x="${lx}" y="${ly+4}" text-anchor="${side?'middle':lx>cx+8?'start':lx<cx-8?'end':'middle'}" font-size="${W<560?11:12.5}" font-weight="700" fill="${bad?'var(--bad)':'var(--ink)'}">M${p.i+1} · ${f0(p.Rk)} kg</text>`;});
 sv2+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">Ø ${f1(D)} m</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="13" fill="var(--muted)">${P.brand} ${P.model} · ${N} motores</text><text x="${cx}" y="${cy+34}" text-anchor="middle" font-size="12" fill="var(--muted)">cargas ${f0(loadKg)} kg</text>`;
 el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vista en planta del círculo con motores y cargas">${sv2}</svg>`;}
 
