@@ -188,8 +188,9 @@ footer{color:var(--muted);font-size:13px}
 <h2>Motores (apoyos)</h2>
 <div class="list" id="sups"></div>
 <button class="btn" id="addS" style="margin-top:8px">+ Añadir motor</button>
-<div class="row2"><div><label for="chain">Cadena colgando (m)</label><input id="chain" type="number" value="8" step="0.5" min="0"></div>
+<div class="row2"><div><label for="chain">Largo de cadena (m)</label><input id="chain" type="number" value="24" step="1" min="0"></div>
 <div><label for="mode">Montaje del motor</label><select id="mode"><option value="climb">Trepador (motor en truss)</option><option value="fixed">Fijo arriba (gancho abajo)</option></select></div></div>
+<p class="hint">Se cuenta toda la cadena (el tramo que cuelga más la que va en la bolsa), del lado de la seguridad. DY Intelift D8 Plus 1000: cadena 8×24 mm, unos 1,4 kg/m.</p>
 </div>
 
 <div class="card">
@@ -422,8 +423,12 @@ const MOTORS=[
 ['Movecat','VMK‑S 500 D8+',500,'D8+',42,1.1,4],['Movecat','VMK‑S 500 C1',500,'C1',55,1.1,4],
 ['EXE Technology','EXE‑Rise 500 D8+',500,'D8+',35,1.1,4],['EXE Technology','EXE‑Rise 1000 D8+',1000,'D8+',52,2.2,4],
 ['Kito','ER2 Stage 500',500,'D8',34,1.1,4],['Donati','DMK2 500',500,'D8',36,1.1,4],
-['Liftket','Star 1000 D8+',1000,'D8+',48,2.2,4],['Verlinde Stagemaker','SR5 D8+ 1000',1000,'D8+',53,2.2,4],['GIS','LPM 1000 D8+',1000,'D8+',50,2.2,4],['Movecat','VMK‑S 1000 D8+',1000,'D8+',58,2.2,4]
+['Liftket','Star 1000 D8+',1000,'D8+',48,2.2,4],['Verlinde Stagemaker','SR5 D8+ 1000',1000,'D8+',53,2.2,4],['GIS','LPM 1000 D8+',1000,'D8+',50,2.2,4],['Movecat','VMK‑S 1000 D8+',1000,'D8+',58,2.2,4],
+// DY Intelift D8 Plus (motores de Creative Rent). Ficha DY: CMU, cadena EN 818-7 (1000 kg: cadena 8×24 mm, 1 ramal), 4 m/min, 2 frenos DC, IP66, FEM 2m/M5, embrague 1,25.
+// Peso del cuerpo NO viene en la ficha: estimado (≈). Cadena: peso por metro de cadena calibrada de ese diámetro.
+['DY Intelift','D8 Plus 1000 (peso ≈)',1000,'D8+',50,1.4,4]
 ].map((r,i)=>({id:i,brand:r[0],model:r[1],wll:r[2],cls:r[3],kg:r[4],ch:r[5],v:r[6]}));
+const DY1=MOTORS.findIndex(m=>m.brand==='DY Intelift'&&m.wll===1000);
 // tablas oficiales Fantek: luz inicial, UDL kg/m, carga puntual centro kg
 const OFFICIAL={'EC-29P':[3,[681,510,348,240,175,133,104,83,68,56,47,40,34,29],[1464,1094,870,721,613,532,468,416,373,337,306,280,256,235],'Manual técnico EC-29P (2024)'],
 'EC-39':[3,[750,580,420,360,300,260,220,190,160,140,110,85,70,55],[750,700,650,600,560,500,480,440,420,400,380,370,360,320],'Certificado del manual EC-39 (edición anterior)'],
@@ -549,9 +554,9 @@ ${d.p?`<dt>Distancia de visión</dt><dd>mín ${d.vm?'≥ '+d.vm+' m (ficha)':'�
 const fx=(x,c,b,m,q,o)=>{const it=(FIX[c][b]||[]).find(r=>r[0]===m);return ledInit({...(o||{}),x,cat:c,br:b,mo:m,q:q||1,kg:it?it[1]:0,fk:it&&it[2]||0,fl:it&&it[3]||'',fr:it&&it[2]?1:0,n:b+' '+m});};
 const lw=l=>(l.kg+(l.fr&&l.fk?l.fk:0))*(l.q||1)+(isLed(l)?ledBars(l)*(l.hk||0):0);
 const PRE=[
-{truss:4,L:12,udl:5,sups:[[1,4],[11,4]],loads:[fx(2,'Iluminación','Meanreal','Spot MP600 (≈ por confirmar)'),fx(4,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(6,'Proyectores','Epson','EB-PU2220'),fx(8,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(10,'Iluminación','Meanreal','Spot MP600 (≈ por confirmar)')]},
-{truss:14,L:16,udl:8,sups:[[1,4],[8,4],[15,4]],loads:[fx(3,'Sonido','L-Acoustics','Kara II',6),fx(3,'Sonido','L-Acoustics','M-BUMP (bumper Kara II)'),fx(6,'Iluminación','Meanreal','Thunder P40',2),fx(10,'Iluminación','Meanreal','Thunder P40',2),fx(13,'Sonido','L-Acoustics','Kara II',6),fx(13,'Sonido','L-Acoustics','M-BUMP (bumper Kara II)')]},
-{truss:13,L:10,udl:4,sups:[[2,1],[8,1]],loads:[fx(0.3,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(5,'Pantallas LED','Traulux','T-Rent MiniLED 2.6 indoor (500×500)',0,{cols:8,rows:4}),fx(9.7,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)')]}
+{truss:4,L:12,udl:5,sups:[[1,DY1],[11,DY1]],loads:[fx(2,'Iluminación','Meanreal','Spot MP600 (≈ por confirmar)'),fx(4,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(6,'Proyectores','Epson','EB-PU2220'),fx(8,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(10,'Iluminación','Meanreal','Spot MP600 (≈ por confirmar)')]},
+{truss:14,L:16,udl:8,sups:[[1,DY1],[8,DY1],[15,DY1]],loads:[fx(3,'Sonido','L-Acoustics','Kara II',6),fx(3,'Sonido','L-Acoustics','M-BUMP (bumper Kara II)'),fx(6,'Iluminación','Meanreal','Thunder P40',2),fx(10,'Iluminación','Meanreal','Thunder P40',2),fx(13,'Sonido','L-Acoustics','Kara II',6),fx(13,'Sonido','L-Acoustics','M-BUMP (bumper Kara II)')]},
+{truss:13,L:10,udl:4,sups:[[2,DY1],[8,DY1]],loads:[fx(0.3,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(5,'Pantallas LED','Traulux','T-Rent MiniLED 2.6 indoor (500×500)',0,{cols:8,rows:4}),fx(9.7,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)')]}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -710,7 +715,7 @@ tbl({body:A([['Momento máximo',f1(R.Mu)+' kNm',f0(R.mu)+' % de '+f1(P.M)+' kNm'
 // datos de la estructura
 head('Estructura y condiciones');
 tbl({body:A([['Truss',`${P.brand||''} ${P.model} · ${TYPES[P.type]} ${P.w} mm · ${f1(P.kgm)} kg/m · M adm ${f1(P.M)} kNm · V adm ${f1(P.V)} kN`],['Longitud',f2(S.L)+' m'],['Carga repartida extra',f1(S.udl)+' kg/m'],
-['Montaje del motor',R.climb?'Trepador (motor en el truss)':'Fijo arriba (gancho abajo)'],['Cadena colgando',f1(R.chain)+' m'],['Atado al truss',R.hz[1]],
+['Montaje del motor',R.climb?'Trepador (motor en el truss)':'Fijo arriba (gancho abajo)'],['Largo de cadena',f1(R.chain)+' m (se cuenta entera: tramo colgando + bolsa)'],['Atado al truss',R.hz[1]],
 ['Personas debajo',R.people?'Sí':'No'],['Cable de seguridad secundario',R.second?'Sí':'No'],['Carga en movimiento con público',R.moving?'Sí (motor C1)':'No'],
 ['Factor dinámico','x '+[...new Set(R.PT.map(p=>f2(p.dyn)))].join(' / ')+' automático (EN 13001-2 según velocidad del motor, mínimo 1,2 DGUV / IGVW SQP2)']]),columnStyles:{0:{cellWidth:50,fontStyle:'bold'}}});
 // cargas
@@ -875,13 +880,13 @@ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vista en plant
 const topt=TRUSS.map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPES[t.type]} ${t.w} mm</option>`).join('');
 $('truss').innerHTML=topt+'<option value="c">Personalizado…</option>';$('truss2').innerHTML=topt;$('truss2').value=4;
 $('ci_t').innerHTML=TRUSS.filter(t=>t.type!=='L').map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPES[t.type]} ${t.w} mm</option>`).join('');$('ci_t').value=TRUSS.find(t=>t.model==='EC-39').id;
-$('ci_m').innerHTML=MOTORS.map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.model)} · ${m.wll} kg ${m.cls}</option>`).join('');$('ci_m').value=4;
+$('ci_m').innerHTML=MOTORS.map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.model)} · ${m.wll} kg ${m.cls}</option>`).join('');$('ci_m').value=DY1;
 $('cfan').innerHTML='<thead><tr><th>Diámetro</th><th>Perímetro</th><th>3 puntos</th><th>4 puntos</th><th>6 puntos</th></tr></thead><tbody>'+[[4,12.566,280,387,500],[6,18.85,200,280,387],[8,25.133,147,200,280]].map(r=>`<tr><td class="n">Ø ${r[0]} m</td><td class="n">${f1(r[1])} m</td><td class="n">${r[2]} kg/m</td><td class="n">${r[3]} kg/m</td><td class="n">${r[4]} kg/m</td></tr>`).join('')+'</tbody>';
 $('g_s').innerHTML=TOWERS.map(t=>`<option value="${t.id}">${t.brand} ${t.sys} · ${t.ser}</option>`).join('');$('g_s').value=TOWERS.length-1;$('g_h').value=7;
 $('g_t').innerHTML=TRUSS.filter(t=>t.type!=='L').map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPES[t.type]} ${t.w} mm</option>`).join('');$('g_t').value=TRUSS.find(t=>t.model==='EC-29P').id;
 const MB=[...new Set(MOTORS.map(m=>m.brand))];$('g_mb').innerHTML=MB.map(b=>`<option>${esc(b)}</option>`).join('');
 const fillGM=()=>{const ms=MOTORS.filter(m=>m.brand===$('g_mb').value);$('g_m').innerHTML=ms.map(m=>`<option value="${m.id}">${esc(m.model)} · ${m.wll} kg ${m.cls} · ${m.kg} kg</option>`).join('');const ok=ms.find(m=>m.wll===1000&&m.wll>=gNeed&&m.cls==='D8+')||ms.find(m=>m.wll===1000&&m.wll>=gNeed&&m.cls!=='D8')||ms.find(m=>m.wll===1000&&m.wll>=gNeed)||ms.find(m=>m.wll>=gNeed)||ms.at(-1);if(ok)$('g_m').value=ok.id;};
-$('g_mb').value='CM Lodestar';fillGM();$('g_m').value=5;$('g_e').value='mot';$('g_mb').addEventListener('input',fillGM);
+$('g_mb').value='DY Intelift';fillGM();$('g_m').value=DY1;$('g_e').value='mot';$('g_mb').addEventListener('input',fillGM);
 $('hitch').innerHTML=HITCH.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('');
 document.addEventListener('input',e=>{const t=e.target;
 if(t.dataset.s!==undefined){S.sups[+t.dataset.s][t.dataset.k]=+t.value;calc();return;}
@@ -904,7 +909,7 @@ if(t.closest('#calc'))calc();});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
 if(t.dataset.ds!==undefined){S.sups.splice(+t.dataset.ds,1);lists();calc();}
 else if(t.dataset.dl!==undefined){S.loads.splice(+t.dataset.dl,1);lists();calc();}
-else if(t.id==='addS'){S.sups.push({x:Math.round(S.L/2*10)/10,m:4});lists();calc();}
+else if(t.id==='addS'){S.sups.push({x:Math.round(S.L/2*10)/10,m:DY1});lists();calc();}
 else if(t.id==='pdf'){makePDF();}
 else if(t.id==='addC'){const P=props();S.loads.push({x:S.L,kg:cornerKg(P),q:1,cat:'Otro',n:'Box corner'});lists();calc();}
 else if(t.id==='addL'){S.loads.push(fx(Math.round(S.L/2*10)/10,'Iluminación','Meanreal','Spot MP600 (≈ por confirmar)'));lists();calc();}
