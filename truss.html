@@ -92,7 +92,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap}
 .tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.w{background:var(--acc-soft);color:var(--warn)}
-.pimg{display:flex;align-items:center;gap:10px}.pimg svg{flex:none;display:block}.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
+.gsmode .gsHide{display:none!important}.pimg{display:flex;align-items:center;gap:10px}.pimg svg{flex:none;display:block}.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
 .alert{border-left:4px solid var(--acc);background:var(--acc-soft);padding:10px 12px;border-radius:6px;font-size:14px;margin:0 0 14px}
 .err{border-left-color:var(--bad);background:var(--bad-soft)}
 .hitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:16px}
@@ -194,7 +194,7 @@ footer{color:var(--muted);font-size:13px}
 <div class="list" id="sups"></div>
 <button class="btn" id="addS" style="margin-top:8px">+ Añadir motor</button>
 <div id="motCtl"><div class="row2"><div><label for="chain">Largo de cadena (m)</label><input id="chain" type="number" value="24" step="1" min="0"></div>
-<div><label for="mode">Montaje del motor</label><select id="mode"><option value="climb">Trepador (motor en truss)</option><option value="fixed">Fijo arriba (gancho abajo)</option></select></div></div>
+<div class="gsHide"><label for="mode">Montaje del motor</label><select id="mode"><option value="climb">Trepador (motor en truss)</option><option value="fixed">Fijo arriba (gancho abajo)</option></select></div></div>
 <p class="hint">Se cuenta toda la cadena (el tramo que cuelga más la que va en la bolsa), del lado de la seguridad. DY Intelift D8 Plus 1000: cadena 8×24 mm, unos 1,4 kg/m.</p></div>
 </div>
 
@@ -208,10 +208,10 @@ footer{color:var(--muted);font-size:13px}
 <div class="card" id="secCard">
 <h2>Seguridad</h2>
 <div class="row2"><div><label>Factor dinámico</label><p class="dynv" id="dynv">Automático</p></div>
-<div><label for="hitch">Atado al truss</label><select id="hitch"></select></div></div>
-<div class="hfig" id="hitchfig"></div>
-<div class="hpick" id="hitchpick" role="group" aria-label="Elegir tipo de atado"></div>
-<p class="hint" id="hitchHint">Atado general. En cada motor puedes elegir otro distinto.</p>
+<div class="gsHide"><label for="hitch">Atado al truss</label><select id="hitch"></select></div></div>
+<div class="hfig gsHide" id="hitchfig"></div>
+<div class="hpick gsHide" id="hitchpick" role="group" aria-label="Elegir tipo de atado"></div>
+<p class="hint gsHide" id="hitchHint">Atado general. En cada motor puedes elegir otro distinto.</p>
 <label class="chk"><input type="checkbox" id="people" checked> Hay personas debajo de la carga</label>
 <label class="chk"><input type="checkbox" id="second" checked> Uso cable de seguridad secundario</label>
 <label class="chk"><input type="checkbox" id="moving"> Muevo la carga con público debajo</label>
@@ -338,14 +338,14 @@ footer{color:var(--muted);font-size:13px}
 
 <section id="gs" data-p hidden>
 <div class="grid">
-<div class="card">
+<div><div class="card">
 <h2>Ground support</h2>
 <label for="g_s">Sistema de torres</label><select id="g_s"></select>
-<div class="row2"><div><label for="g_n">Torres</label><select id="g_n"><option value="2">2 (un truss entre dos torres)</option><option value="4" selected>4 (esquinas)</option><option value="6">6 (esquinas + centro lados largos)</option></select></div>
+<div class="row2"><div><label for="g_n">Torres</label><select id="g_n"><option value="2">2 (un tramo horizontal entre dos torres)</option><option value="4" selected>4 (esquinas)</option><option value="6">6 (esquinas + centro lados largos)</option></select></div>
 <div><label for="g_h">Altura de trabajo (m)</label><input id="g_h" type="number" value="6" step="0.5" min="1"></div></div>
-<div class="row2"><div><label for="g_l">Parrilla: largo (m)</label><input id="g_l" type="number" value="10" step="0.5" min="1"></div>
-<div><label for="g_w">Parrilla: ancho (m)</label><input id="g_w" type="number" value="8" step="0.5" min="1"></div></div>
-<label for="g_t">Truss de la parrilla</label><select id="g_t"></select>
+<div class="row2"><div><label for="g_l">Tramo horizontal: largo (m)</label><input id="g_l" type="number" value="10" step="0.5" min="1"></div>
+<div><label for="g_w">Tramo horizontal: ancho (m)</label><input id="g_w" type="number" value="8" step="0.5" min="1"></div></div>
+<label for="g_t">Truss del tramo horizontal</label><select id="g_t"></select>
 <div class="row2"><div><label for="g_u">Cableado y otros (kg/m)</label><input id="g_u" type="number" value="5" step="1" min="0"></div>
 <div><label for="g_p">Cargas extra totales (kg)</label><input id="g_p" type="number" value="400" step="10" min="0"></div></div>
 <div class="row2"><div><label for="g_ap">Aparatos por metro</label><input id="g_ap" type="number" value="1" step="0.25" min="0"></div>
@@ -354,25 +354,28 @@ footer{color:var(--muted);font-size:13px}
 <div class="row2"><div><label for="g_e">Elevación</label><select id="g_e"><option value="man">Manivela</option><option value="mot">Motor</option></select></div>
 <div id="g_bw"><label for="g_b">Placa base, lado (mm)</label><input id="g_b" type="number" value="800" step="50"></div></div>
 <div class="row2" id="g_mw"><div><label for="g_mb">Fabricante del motor</label><select id="g_mb"></select></div><div><label for="g_m">Modelo</label><select id="g_m"></select></div></div>
-<p class="hint">Las cargas extra se suponen repartidas por la parrilla. Con motor: fijo en la sección superior, tirando del sleeve block (o de la carga en torres elevadoras); se comprueba su CMU y se suma su peso y el de la cadena a la base. Factor dinámico, cadena y personas debajo se toman de la pestaña Cálculo.</p>
+<div id="slotMotG"></div>
+<p class="hint">Las cargas extra se suponen repartidas por el tramo horizontal. Con motor: fijo en la sección superior, tirando del sleeve block (o de la carga en torres elevadoras); se comprueba su CMU y se suma su peso y el de la cadena a la base. Cadena y seguridad son las mismas que en Cálculo: si las cambias aquí, cambian allí.</p>
 </div>
+<div id="slotSecG"></div></div>
 <div>
-<div class="card" style="padding:10px"><div class="fig" id="gfig" style="height:300px"></div></div>
+<div class="card" style="padding:10px"><div class="fig" id="gfig" style="height:420px"></div></div>
 <div id="gmsg"></div>
 <div class="kpis" id="gkpi"></div>
 <div class="card"><h3>Cargas por torre</h3><div class="scroll"><table class="stack" id="gtab"></table></div></div>
+<div class="card"><h2>Informe PDF</h2><div id="slotPdfG"></div><button class="btn" id="gpdf" style="margin-top:10px">Descargar PDF del ground support</button><p class="hint" id="gpdfmsg">Incluye el alzado y la planta, las cargas por torre, el material y el resumen de pesos.</p></div>
 </div>
 </div>
 <div class="cols2">
 <div class="card"><h2>Torres y sleeve blocks por fabricante</h2><div class="scroll"><table class="stack" id="gcat"></table></div><p class="hint">CMU por torre a su altura máxima y CMU del sleeve block: valores aproximados salvo indicación. Cada sistema tiene su propia tabla de carga según altura, viento y arriostramiento: manda el manual del fabricante. Fantek T-110: datos del manual del fabricante (V.3, 12/2019).</p></div>
 <div class="card"><h2>Montaje seguro</h2><ul>
 <li><b>Base</b>: placa base nivelada con husillos y estabilizadores (outriggers) desplegados antes de subir nada.</li>
-<li><b>Sleeve block</b>: sube por la torre con rodillos; la parrilla se une al sleeve con sus conectores. Nunca subas la parrilla sin el sleeve correctamente encajado.</li>
+<li><b>Sleeve block</b>: sube por la torre con rodillos; el tramo horizontal se une al sleeve con sus conectores. Nunca subas el tramo horizontal sin el sleeve correctamente encajado.</li>
 <li><b>Sección superior</b> (top section): aloja la polea o el motor. Motor fijo arriba con gancho hacia abajo, o polea con motor trepador según el sistema.</li>
-<li><b>Subir por igual</b>: eleva todas las torres a la vez (control de motores agrupado) para no torcer la parrilla.</li>
+<li><b>Subir por igual</b>: eleva todas las torres a la vez (control de motores agrupado) para no torcer el tramo horizontal.</li>
 <li><b>Bloqueo</b>: a la altura de trabajo, asegura el sleeve con el pasador o la eslinga de seguridad que indique el fabricante y descarga el motor si el sistema lo pide.</li>
 <li><b>Vientos</b>: arriostra cada torre con vientos (cables tensados a lastres o anclajes) cuando el manual lo exija, sobre todo al aire libre o con lonas, pantallas y PA que hacen vela.</li>
-<li><b>Límite de viento</b>: define antes del montaje la velocidad de vigilancia y la de evacuación (bajar la parrilla o retirar lonas) según el manual del sistema, y mide el viento con anemómetro.</li>
+<li><b>Límite de viento</b>: define antes del montaje la velocidad de vigilancia y la de evacuación (bajar el tramo horizontal o retirar lonas) según el manual del sistema, y mide el viento con anemómetro.</li>
 <li><b>Suelo</b>: comprueba la presión que transmite la base; en césped o tierra usa tablones o placas de reparto.</li>
 </ul></div>
 </div>
@@ -834,6 +837,51 @@ const blob=doc.output('blob');
 if(DL){try{await DL.save({filename:fn,data:blob});msg.textContent='PDF guardado: '+fn;}catch(e){const c=e&&e.code;msg.textContent=c==='declined'?'Descarga cancelada.':c==='rate_limited'?'Hay otra descarga pendiente; inténtalo en unos segundos.':c==='host_unavailable'?'Esta app no puede guardar archivos: abre la calculadora en un navegador o en el ordenador.':'No se pudo guardar el PDF ('+(c||'error')+').';}}
 else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);msg.textContent='PDF generado: '+fn;}
 }catch(e){msg.textContent=e.message||'No se pudo generar el PDF.';}finally{btn.disabled=false;}}
+/* Cabecera, tablas y pie comunes a los PDF de círculo y ground support */
+async function pdfKit(title){await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),PW=210,M=14,ACC=[217,74,40],INK=[20,21,24],MUT=[91,96,106],K={doc,PW,M,ACC,INK,MUT,y:0};
+doc.setFillColor(20,21,24);doc.rect(0,0,PW,26,'F');try{const lg=await svgPNG(document.querySelector('header .logo, .logo'),4);doc.addImage(lg.url,'PNG',M,7.5,11*lg.w/lg.h,11);}catch(e){}
+doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(asc(title),PW-M,12,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);K.now=new Date();
+doc.text(asc(K.now.toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'})+' · '+K.now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})),PW-M,18,{align:'right'});
+K.y=34;doc.setTextColor(...INK);K.pj=$('proj').value.trim();const rs=$('resp').value.trim(),lu=$('lugar').value.trim();
+doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(asc(K.pj||'Proyecto sin nombre'),M,K.y);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...MUT);
+const sub=[lu&&('Lugar: '+lu),rs&&('Responsable: '+rs)].filter(Boolean).join('   ·   ');if(sub){K.y+=5;doc.text(asc(sub),M,K.y);}K.y+=4;
+K.img=async(svg,maxH)=>{try{const im=await svgPNG(svg,2);let h=maxH,w=h*im.w/im.h;if(w>PW-2*M){w=PW-2*M;h=w*im.h/im.w;}doc.addImage(im.url,'PNG',(PW-w)/2,K.y,w,h);K.y+=h+8;}catch(e){}};
+K.head=t=>{if(K.y>262){doc.addPage();K.y=18;}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...ACC);doc.text(asc(t),M,K.y);K.y+=2;};
+K.tbl=o=>{doc.autoTable(Object.assign({startY:K.y,margin:{left:M,right:M,top:16,bottom:18},styles:{font:'helvetica',fontSize:8.5,cellPadding:1.6,textColor:INK,lineColor:[211,214,219],lineWidth:.1,overflow:'linebreak'},headStyles:{fillColor:[236,237,239],textColor:INK,fontStyle:'bold'},alternateRowStyles:{fillColor:[250,250,251]},theme:'grid'},o));K.y=doc.lastAutoTable.finalY+7;};
+K.A=a=>a.map(r=>r.map(asc));
+K.notes=t=>{K.head('Notas');doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text(doc.splitTextToSize(asc(t),PW-2*M),M,K.y+2);};
+K.save=async(foot,pre,msg)=>{const np=doc.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.setDrawColor(211,214,219);doc.line(M,284,PW-M,284);doc.text(asc('Creative Rent · '+foot+(K.pj?' · '+K.pj:'')),M,288.5);doc.text(`${i} / ${np}`,PW-M,288.5,{align:'right'});}
+const slug=(K.pj||pre).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||pre,fn=`${pre}-${slug}-${K.now.toISOString().slice(0,10)}.pdf`,blob=doc.output('blob');
+if(DL){try{await DL.save({filename:fn,data:blob});msg.textContent='PDF guardado: '+fn;}catch(e){const c=e&&e.code;msg.textContent=c==='declined'?'Descarga cancelada.':c==='rate_limited'?'Hay otra descarga pendiente; inténtalo en unos segundos.':c==='host_unavailable'?'Esta app no puede guardar archivos: abre la calculadora en un navegador o en el ordenador.':'No se pudo guardar el PDF ('+(c||'error')+').';}}
+else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);msg.textContent='PDF generado: '+fn;}};
+return K;}
+/* PDF del ground support */
+async function makeGPDF(){const msg=$('gpdfmsg'),btn=$('gpdf');btn.disabled=true;msg.textContent='Generando PDF…';
+try{gs();const R=GREP;if(!R)throw new Error('Corrige el cálculo antes de exportar.');const K=await pdfKit('Cálculo de cargas · ground support'),{T,P,G}=R,u=v=>v>=999?'NO':f0(v)+' %',col=v=>v>100?[180,35,24]:v>85?[161,92,0]:[29,122,58];
+await K.img(document.querySelector('#gfig svg'),95);
+K.head('Resultados');
+const res=[['Torre más cargada',u(R.worst.t),'CMU '+f0(T.wll)+' kg por torre',R.worst.t]];if(!R.L1)res.push(['Sleeve block',u(R.worst.s),'CMU '+f0(T.slwll)+' kg',R.worst.s]);
+res.push(R.man?['Elevación','Manivela',R.L1?'torre elevadora manual':'cabrestante manual',0]:['Motor',u(R.worst.h),R.note||R.m.brand+' '+R.m.model+' · CMU efectiva '+f0(R.cap)+' kg',R.worst.h]);
+res.push(['Peso del tramo horizontal',f0(R.grid)+' kg','perímetro '+f1(R.per)+' m · '+f1(R.w)+' kg/m con aparatos y cargas',0]);
+K.tbl({body:K.A(res.map(r=>r.slice(0,3))),didParseCell:d=>{if(d.section==='body'&&d.column.index===1){d.cell.styles.fontStyle='bold';d.cell.styles.textColor=col(res[d.row.index][3]);}},columnStyles:{0:{cellWidth:50},1:{cellWidth:30}}});
+K.head('Estructura y condiciones');
+K.tbl({body:K.A([['Sistema de torres',`${T.brand} ${T.sys} · ${T.ser} · altura máx. ${f1(T.H)} m · CMU ${f0(T.wll)} kg`+(R.L1?'':` · ${T.sl} (${f0(T.slkg)} kg, CMU ${f0(T.slwll)} kg)`)],['Torres',R.N+(R.N===2?' (un tramo horizontal entre dos torres)':R.N===4?' (esquinas)':' (esquinas + centro de los lados largos)')],['Altura de trabajo',f1(R.H)+' m'],
+['Tramo horizontal',`${G.brand} ${G.model} · ${f1(R.Lg)}${R.N>2?' × '+f1(R.Wg):''} m · ${f1(G.kgm)} kg/m`+(R.N>2?` · box corners ${f1(R.ck)} kg`:'')],['Cableado y otros',f1(R.ux)+' kg/m'],['Cargas extra totales',f0(R.px)+' kg (repartidas)'],['Aparatos',R.ap>0?`${f2(R.ap)} por metro × ${f1(R.ak)} kg (${f1(R.ap*R.ak)} kg/m)`:'Ninguno'],
+['Elevación',R.man?'Manivela':`${R.m.brand} ${R.m.model} · ${R.m.wll} kg ${R.m.cls} · cadena ${f1(R.chain)} m`],R.L1?['Estabilizadores','Huella 2,84 m desplegados']:['Placa base',f0(R.bs*1000)+' mm de lado'],
+['Personas debajo',R.people?'Sí':'No'],['Cable de seguridad secundario',R.second?'Sí':'No'],['Factor dinámico','x '+f2(R.dyn)+' automático']]),columnStyles:{0:{cellWidth:50,fontStyle:'bold'}}});
+K.head('Cargas por torre');
+K.tbl({head:[['Torre','Tramo horizontal','Uso torre','Sleeve block','Motor','Carga en base',R.L1?'Por estabilizador':'Presión suelo']],body:K.A(R.RW.map(r=>[r.name,f0(r.Rk)+' kg',u(r.ut)+'\n'+f0(r.Rk*R.dyn)+'/'+f0(T.wll)+' kg',R.L1?'no lleva':u(r.us),R.man?'manivela':u(r.uh)+'\n'+f0(r.hoist)+'/'+f0(R.cap)+' kg',f0(r.base)+' kg',R.L1?f0(r.pr)+' kg':f0(r.pr)+' kN/m²'])),
+didParseCell:d=>{if(d.section!=='body')return;const r=R.RW[d.row.index],v=[0,0,r.ut,R.L1?0:r.us,R.man?0:r.uh][d.column.index];if(v)d.cell.styles.textColor=col(v);}});
+const MT=[[R.N,`Torre ${T.brand} ${T.sys} (${T.ser})`]];if(!R.L1)MT.push([R.N,`${T.sl}`],[R.N,'Placa base con husillos y estabilizadores']);if(!R.man)MT.push([R.N,`Motor ${R.m.brand} ${R.m.model} · ${R.m.wll} kg ${R.m.cls}`]);
+MT.push([f1(R.per)+' m',`Tramo horizontal ${G.brand} ${G.model}`]);if(R.N>2)MT.push([R.N===6?6:4,`Box corner / pieza de unión ${G.model}`]);
+K.head('Lista de material');K.tbl({head:[['Cant.','Material']],body:K.A(MT.map(r=>[String(r[0]),r[1]])),columnStyles:{0:{cellWidth:18,halign:'right',fontStyle:'bold'}}});
+const ex=R.RW.reduce((a,r)=>a+r.n*(r.base-r.Rk),0);
+K.head('Resumen de pesos');K.tbl({body:K.A([['Tramo horizontal (truss, uniones, aparatos y cargas)',f0(R.grid)+' kg'],['Torres, sleeve blocks y motores',f0(ex)+' kg'],['Total sobre el suelo',f0(R.grid+ex)+' kg']]),columnStyles:{1:{halign:'right',cellWidth:40}},didParseCell:d=>{if(d.row.index===2)d.cell.styles.fontStyle='bold';}});
+if(R.ms.length){K.head('Avisos');K.tbl({body:K.A(R.ms.map(m=>[m[0]])),styles:{font:'helvetica',fontSize:8.5,textColor:[161,92,0],cellPadding:1.6}});}
+K.notes('Cálculo orientativo con valores de catálogo. Cada sistema de torres tiene su propia tabla de carga según altura, viento y arriostramiento: manda el manual del fabricante. Monta con estabilizadores desplegados, sube todas las torres a la vez y haz que lo revise una persona competente.');
+await K.save('Ground support','ground-support',msg);
+}catch(e){msg.textContent=e.message||'No se pudo generar el PDF.';}finally{btn.disabled=false;}}
 /* PDF del truss circular: mismo formato que el del cálculo */
 async function makeCPDF(){const msg=$('cpdfmsg'),btn=$('cpdf');btn.disabled=true;msg.textContent='Generando PDF…';
 try{await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
@@ -1034,7 +1082,7 @@ $('cct').innerHTML='<thead><tr><th>Marca</th><th>Series</th><th>Diámetros</th><
 $('gcat').innerHTML='<thead><tr><th>Marca</th><th>Sistema</th><th>Serie</th><th>Altura máx.</th><th>CMU torre</th><th>Sleeve block</th><th>Peso sleeve</th><th>CMU sleeve</th></tr></thead><tbody>'+TOWERS.map(t=>`<tr><td data-l="Marca">${t.brand}</td><td data-l="Sistema"><b>${t.sys}</b></td><td data-l="Serie">${t.ser}</td><td data-l="Altura máx." class="n">${f1(t.H)} m</td><td data-l="CMU torre" class="n">${t.src==='f'?'':'≈ '}${f0(t.wll)} kg${t.src==='f'?' <span class="tag ok">Ficha</span>':''}</td><td data-l="Sleeve block">${t.sl}</td><td data-l="Peso sleeve" class="n">${t.lift?'—':(t.src==='w'?'':'≈ ')+f1(t.slkg)+' kg'}</td><td data-l="CMU sleeve" class="n">${t.lift?'—':(t.src==='s'?'':'≈ ')+f0(t.slwll)+' kg'}${t.src==='s'?' <span class="small">(500 kg/lado)</span>':''}</td></tr>`).join('')+'</tbody>';}
 function cornerKg(P){const c=CORNERS.find(c=>c[1]===P.model&&c[0]===P.brand);if(c)return c[3];return P.w<=230?2.3:P.w<=300?4.5:P.w<=410?7.5:P.w<=530?14:25;}
 
-let gNeed=0;
+let gNeed=0,GREP=null;
 function gs(){const T=TOWERS[+$('g_s').value],P=TRUSS.find(t=>t.model===T.ser)||TRUSS[13],G=TRUSS[+$('g_t').value],N=+$('g_n').value,H=Math.max(1,+$('g_h').value||1),Lg=Math.max(1,+$('g_l').value||1),Wg=Math.max(1,+$('g_w').value||1),ux=Math.max(0,+$('g_u').value||0),px=Math.max(0,+$('g_p').value||0),m=MOTORS[+$('g_m').value],bs=Math.max(100,+$('g_b').value||800)/1000;
 const chain=Math.max(0,+$('chain').value||0),people=$('people').checked,second=$('second').checked,moving=$('moving').checked,dyn=dynOf($('g_e').value==='man'?null:MOTORS[+$('g_m').value],moving);
 const L1=T.lift;{const a=Math.max(0,+$('g_ap').value||0),k=Math.max(0,+$('g_ak').value||0),pp=+$('g_n').value===2?Math.max(1,+$('g_l').value||1):2*(Math.max(1,+$('g_l').value||1)+Math.max(1,+$('g_w').value||1));$('g_ah').textContent=a>0?`${f1(a*k)} kg/m de aparatos · 1 cada ${f2(1/a)} m · unos ${f0(a*pp)} aparatos en ${f1(pp)} m de truss (${f0(a*pp*k)} kg).`:'Sin aparatos repartidos.';}
@@ -1043,24 +1091,69 @@ const ap=Math.max(0,+$('g_ap').value||0),ak=Math.max(0,+$('g_ak').value||0);
 const per=N===2?Lg:2*(Lg+Wg),w=G.kgm+ux+ap*ak+px/per,ck=cornerKg(G),grid=w*per+(N===2?0:4*ck)+(N===6?2*ck:0);
 let rows=[];if(N===2){rows=[['Torre (×2)',grid/2,2]];}else if(N===4){rows=[['Esquina (×4)',grid/4,4]];}else{const c=3/16*w*Lg+w*Wg/2+ck,mid=10/16*w*Lg+ck;rows=[['Esquina (×4)',c,4],['Centro lado largo (×2)',mid,2]];}
 const top=P.w<=300?15:P.w<=410?25:40,bas=P.w<=300?30:P.w<=410?45:70,tw=L1?L1:P.kgm*H+top+bas;let cap=m.wll,note='';if(people&&m.cls==='D8'&&!second){cap*=.5;note='D8 sobre personas sin seguridad: 50 %'}if(moving&&m.cls!=='C1'){cap=0;note='Necesitas un motor C1'}
-let worst={t:0,s:0,h:0,p:0},html='<thead><tr><th>Torre</th><th>Parrilla</th><th>Uso torre</th><th>Sleeve block</th><th>Motor</th><th>Carga en base</th><th>'+(L1?'Por estabilizador':'Presión suelo')+'</th></tr></thead><tbody>';
+let RW=[],worst={t:0,s:0,h:0,p:0},html='<thead><tr><th>Torre</th><th>Tramo horizontal</th><th>Uso torre</th><th>Sleeve block</th><th>Motor</th><th>Carga en base</th><th>'+(L1?'Por estabilizador':'Presión suelo')+'</th></tr></thead><tbody>';
 rows.forEach(r=>{const Rk=r[1],ut=Rk*dyn/T.wll*100,us=L1?0:Rk*dyn/T.slwll*100,hoist=(Rk+T.slkg)*dyn,uh=man?0:cap?hoist/cap*100:999,base=Rk+T.slkg+(man?0:m.kg+m.ch*chain)+tw,pr=L1?base/4:base*g/(bs*bs)/1000;
-worst={t:Math.max(worst.t,ut),s:Math.max(worst.s,us),h:Math.max(worst.h,uh),p:Math.max(worst.p,pr)};const tg=u=>`<span class="tag ${u<=100?'ok':'bad'}">${u>=999?'NO':f0(u)+' %'}</span>`;
-html+=`<tr><td data-l="Torre"><b>${r[0]}</b></td><td data-l="Parrilla" class="n">${f0(Rk)} kg</td><td data-l="Uso torre">${tg(ut)} <span class="small">${f0(Rk*dyn)}/${f0(T.wll)} kg</span></td><td data-l="Sleeve block">${L1?'<span class="small">no lleva</span>':tg(us)}</td><td data-l="Motor">${man?'<span class="small">manivela</span>':tg(uh)+` <span class="small">${f0(hoist)}/${f0(cap)} kg</span>`}</td><td data-l="Carga en base" class="n">${f0(base)} kg</td><td data-l="${L1?'Por estabilizador':'Presión suelo'}" class="n">${L1?f0(pr)+' kg':f0(pr)+' kN/m²'}</td></tr>`;});
+RW.push({name:r[0],n:r[2],Rk,ut,us,hoist,uh,base,pr});worst={t:Math.max(worst.t,ut),s:Math.max(worst.s,us),h:Math.max(worst.h,uh),p:Math.max(worst.p,pr)};const tg=u=>`<span class="tag ${u<=100?'ok':'bad'}">${u>=999?'NO':f0(u)+' %'}</span>`;
+html+=`<tr><td data-l="Torre"><b>${r[0]}</b></td><td data-l="Tramo horizontal" class="n">${f0(Rk)} kg</td><td data-l="Uso torre">${tg(ut)} <span class="small">${f0(Rk*dyn)}/${f0(T.wll)} kg</span></td><td data-l="Sleeve block">${L1?'<span class="small">no lleva</span>':tg(us)}</td><td data-l="Motor">${man?'<span class="small">manivela</span>':tg(uh)+` <span class="small">${f0(hoist)}/${f0(cap)} kg</span>`}</td><td data-l="Carga en base" class="n">${f0(base)} kg</td><td data-l="${L1?'Por estabilizador':'Presión suelo'}" class="n">${L1?f0(pr)+' kg':f0(pr)+' kN/m²'}</td></tr>`;});
 $('gtab').innerHTML=html+'</tbody>';gNeed=Math.max(...rows.map(r=>(r[1]+T.slkg)*dyn));
 const k=(t,v,u,l)=>`<div class="kpi ${u>100?'bad':'ok'}"><span>${t}</span><b>${v}</b><span>${l}</span><div class="bar"><i style="width:${Math.min(100,u)}%"></i></div></div>`;
-$('gkpi').innerHTML=k('Torre más cargada',f0(worst.t)+' %',worst.t,`CMU ${f0(T.wll)} kg por torre`)+(L1?'':k('Sleeve block',f0(worst.s)+' %',worst.s,`CMU ${f0(T.slwll)} kg`))+(man?`<div class="kpi"><span>Elevación</span><b>Manivela</b><span>${L1?'sin sleeve block ni motor':'cabrestante manual'}</span></div>`:k('Motor',worst.h>=999?'NO':f0(worst.h)+' %',worst.h,note||m.brand+' '+m.model))+(L1?`<div class="kpi"><span>Huella con estabilizadores</span><b>2,84 m</b><span>cerrada 0,72 × 0,64 m</span></div>`:'')+`<div class="kpi"><span>Peso parrilla</span><b>${f0(grid)} kg</b><span>perímetro ${f1(per)} m · torre ${f0(tw)} kg</span></div>`;
+$('gkpi').innerHTML=k('Torre más cargada',f0(worst.t)+' %',worst.t,`CMU ${f0(T.wll)} kg por torre`)+(L1?'':k('Sleeve block',f0(worst.s)+' %',worst.s,`CMU ${f0(T.slwll)} kg`))+(man?`<div class="kpi"><span>Elevación</span><b>Manivela</b><span>${L1?'sin sleeve block ni motor':'cabrestante manual'}</span></div>`:k('Motor',worst.h>=999?'NO':f0(worst.h)+' %',worst.h,note||m.brand+' '+m.model))+(L1?`<div class="kpi"><span>Huella con estabilizadores</span><b>2,84 m</b><span>cerrada 0,72 × 0,64 m</span></div>`:'')+`<div class="kpi"><span>Peso tramo horizontal</span><b>${f0(grid)} kg</b><span>perímetro ${f1(per)} m · torre ${f0(tw)} kg</span></div>`;
 const ms=[];if(H>T.H)ms.push([`La altura (${f1(H)} m) supera la máxima del sistema (${f1(T.H)} m).`,'err']);if(T.H>0&&H>0.8*T.H)ms.push(['Cerca de la altura máxima: la CMU real suele bajar con la altura y el viento; revisa la tabla del fabricante.','']);
-if(L1){ms.push(['Fantek T-110: 750 kg a la altura máxima de 7 m, 85 kg de peso propio. Es una torre elevadora de carga superior, no un ground support con sleeve block.','']);if(!man)ms.push(['T-110 motorizada con el accesorio de Fantek y la polea superior cambiada. La carga máxima de la torre sigue siendo 750 kg: comprueba también la carga máxima del kit y de la polea, y usa el motor que indique Fantek para el kit.','']);ms.push(['Con varias torres: súbelas todas a la vez y a la misma velocidad, con la carga centrada en el adaptador superior y los estabilizadores siempre desplegados. Con 4 torres y una parrilla rígida, una torre más alta que otra se lleva más carga: deja margen. No cuelgues lonas ni pancartas con viento.','']);if(N===4||N===6)ms.push(['Confirma con Fantek que la T-110 admite parrilla de 4 o más torres y con qué adaptador.','err']);}
+if(L1){ms.push(['Fantek T-110: 750 kg a la altura máxima de 7 m, 85 kg de peso propio. Es una torre elevadora de carga superior, no un ground support con sleeve block.','']);if(!man)ms.push(['T-110 motorizada con el accesorio de Fantek y la polea superior cambiada. La carga máxima de la torre sigue siendo 750 kg: comprueba también la carga máxima del kit y de la polea, y usa el motor que indique Fantek para el kit.','']);ms.push(['Con varias torres: súbelas todas a la vez y a la misma velocidad, con la carga centrada en el adaptador superior y los estabilizadores siempre desplegados. Con 4 torres y un tramo horizontal rígido, una torre más alta que otra se lleva más carga: deja margen. No cuelgues lonas ni pancartas con viento.','']);if(N===4||N===6)ms.push(['Confirma con Fantek que la T-110 admite un tramo horizontal de 4 o más torres y con qué adaptador.','err']);}
 else ms.push([`Presión en el suelo hasta ${f0(worst.p)} kN/m² con placa de ${f0(bs*1000)} mm. Orientativo admisible: hormigón > 200, asfalto 100–200, grava compacta 100–150, césped o tierra 50–100 kN/m².`,worst.p>100?'':'ok']);
 $('gmsg').innerHTML=ms.map(x=>`<p class="alert ${x[1]==='err'?'err':''}">${x[0]}</p>`).join('');
-const el=$('gfig'),W=el.clientWidth,Hh=el.clientHeight,yb=Hh-30,yt=26,x1=W*.18,x2=W*.82,yg=yt+(yb-yt)*(1-Math.min(H,T.H)/Math.max(H,T.H))+18;let sv='';
-[x1,x2].forEach(x=>{sv+=`<rect x="${x-9}" y="${yt}" width="18" height="${yb-yt}" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="${Array.from({length:Math.floor((yb-yt)/18)},(_,i)=>`M${x-9} ${yt+i*18}L${x+9} ${yt+i*18+18}`).join('')}" stroke="var(--steel)" stroke-width="1"/>
-<path d="M${x-60} ${yb+8}L${x} ${yb-22}L${x+60} ${yb+8}" stroke="var(--steel)" stroke-width="3" fill="none"/><rect x="${x-24}" y="${yb}" width="48" height="8" fill="var(--steel)"/>${man?'':`<rect x="${x-15}" y="${yt-14}" width="30" height="14" rx="3" fill="var(--acc)"/>`}
-<line x1="${x}" x2="${x}" y1="${yt}" y2="${yg-12}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 3"/><rect x="${x-17}" y="${yg-12}" width="34" height="28" rx="3" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2"/>`;});
-sv+=`<rect x="${x1+17}" y="${yg-6}" width="${x2-x1-34}" height="16" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="${W/2}" y="${yg-14}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Parrilla ${f1(Lg)}×${f1(Wg)} m · ${f0(grid)} kg</text>
-<text x="${x1+24}" y="${(yg+yb)/2}" font-size="12" fill="var(--muted)">${f1(H)} m</text><text x="${W/2}" y="${yb+4}" text-anchor="middle" font-size="12" fill="var(--muted)">${T.brand} ${T.sys} · ${N} torres · ${f0(Math.max(...rows.map(r=>r[1])))} kg máx. por torre</text>`;
-el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Alzado de las torres de ground support">${sv}</svg>`;}
+$('dynv').innerHTML=`<b>× ${f2(dyn)}</b> <span class="small">automático${man?' · manivela':' · motor a '+m.v+' m/min'}${moving?', carga en movimiento':''}</span>`;
+GREP={T,P,G,N,H,Lg,Wg,ux,px,ap,ak,m,man,dyn,RW,worst,grid,per,tw,ms,cap,note,bs,L1,ck,chain,people,second,moving,w};
+gsDraw(GREP);}
+/* Alzado del lado largo (torres de celosía, base con estabilizadores, sleeve block, sección superior con motor, tramo horizontal con aparatos) y planta */
+function gsDraw(R){const {T,P,G,N,H,Lg,Wg,m,man,L1,RW,ap,grid}=R,el=$('gfig');el.style.height=Math.max(380,Math.min(520,el.clientWidth*.62))+'px';
+const W=el.clientWidth,Hh=el.clientHeight,narrow=W<560,ml=narrow?40:64,mr=narrow?24:(N>2?190:40),yb=Hh-46,topExtra=L1?.35:1.1,Htw=H+topExtra;
+const sc=Math.min((W-ml-mr)/(Lg+1.6),(yb-40)/(Htw+.4)),X=x=>ml+(x+.8)*sc,Y=h=>yb-h*sc;
+const tw=Math.max(10,P.w/1000*sc),gd=Math.max(8,G.w/1000*sc),cd=Math.max(2,Math.min(4.5,P.d/1000*sc*1.5));
+const tube=(x1,y1,x2,y2,w,c)=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c||'var(--ink)'}" stroke-width="${w}" stroke-linecap="round"/><line x1="${x1.toFixed(1)}" y1="${(y1-w*.18).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${(y2-w*.18).toFixed(1)}" stroke="var(--card)" stroke-opacity=".5" stroke-width="${Math.max(.7,w*.28)}" stroke-linecap="round"/>`;
+let s='';
+// suelo
+s+=`<line x1="10" x2="${W-10}" y1="${yb}" y2="${yb}" stroke="var(--ink)" stroke-width="1.6"/>`;for(let x=14;x<W-10;x+=12)s+=`<line x1="${x}" y1="${yb}" x2="${x-7}" y2="${yb+7}" stroke="var(--muted)" stroke-width=".8"/>`;
+const tx=N===6?[0,Lg/2,Lg]:[0,Lg],yG=Y(H),yTop=Y(Htw);
+// tramo horizontal (por delante de las torres en el dibujo se ve entre ellas)
+const gx1=X(0),gx2=X(Lg),gyT=L1?yTop-gd:yG-gd/2,gyB=gyT+gd;
+let zz='';const bay=Math.max(.5,G.w/1000)*sc;for(let x=gx1,k=0;x<gx2-1;x+=bay,k++){const xn=Math.min(gx2,x+bay);zz+=`M${x.toFixed(1)} ${(k%2?gyT:gyB).toFixed(1)}L${xn.toFixed(1)} ${(k%2?gyB:gyT).toFixed(1)}`;}
+const horiz=`<path d="${zz}" stroke="var(--steel)" stroke-width="${Math.max(1,cd*.5)}" fill="none"/>`+tube(gx1,gyT,gx2,gyT,cd)+tube(gx1,gyB,gx2,gyB,cd);
+// torres
+tx.forEach((xm,k)=>{const x=X(xm),xl=x-tw/2,xr=x+tw/2,y0=Y(L1?.55:.25),y1=yTop;
+// base y estabilizadores
+if(L1){s+=`<path d="M${x-1.42*sc} ${yb} L${x} ${y0+4} L${x+1.42*sc} ${yb}" stroke="var(--ink)" stroke-width="${cd*1.1}" fill="none"/><rect x="${x-1.48*sc}" y="${yb-4}" width="12" height="4" fill="var(--ink)"/><rect x="${x+1.42*sc-6}" y="${yb-4}" width="12" height="4" fill="var(--ink)"/><rect x="${x-tw*.8}" y="${y0}" width="${tw*1.6}" height="${yb-y0}" rx="2" fill="#3a3d44" stroke="var(--ink)"/><circle cx="${x+tw}" cy="${(y0+yb)/2}" r="5" fill="none" stroke="var(--acc)" stroke-width="2"/>`;}
+else{const bw=Math.max(tw*2.4,R.bs*sc);s+=`<rect x="${x-bw/2}" y="${yb-6}" width="${bw}" height="6" fill="#4a4f58" stroke="var(--ink)"/><path d="M${x-bw/2-sc*.9} ${yb-2} L${xl} ${Y(.9)} M${x+bw/2+sc*.9} ${yb-2} L${xr} ${Y(.9)}" stroke="var(--ink)" stroke-width="${cd}"/>${[-1,1].map(d=>`<rect x="${x+d*(bw/2+sc*.9)-5}" y="${yb-5}" width="10" height="5" fill="#4a4f58"/>`).join('')}`;}
+// fuste: celosía en torres de truss; tubos telescópicos en la torre elevadora
+if(L1){const nS=4,hs=(y0-y1)/nS;for(let q=0;q<nS;q++){const wq=tw*(1.25-q*.16),ya=y0-q*hs,yb2=q===nS-1?y1:ya-hs-6;s+=`<rect x="${(x-wq/2).toFixed(1)}" y="${yb2.toFixed(1)}" width="${wq.toFixed(1)}" height="${(ya-yb2).toFixed(1)}" fill="#c9ccd1" stroke="var(--ink)" stroke-width="1.2"/><rect x="${(x-wq/2+wq*.15).toFixed(1)}" y="${yb2.toFixed(1)}" width="${(wq*.2).toFixed(1)}" height="${(ya-yb2).toFixed(1)}" fill="#fff" opacity=".45"/><rect x="${(x-wq/2-1).toFixed(1)}" y="${(ya-5).toFixed(1)}" width="${(wq+2).toFixed(1)}" height="5" fill="#4a4f58"/>`;}}
+else{let lz='';const st=Math.max(6,tw*1.2);for(let y=y0,j=0;y>y1+1;y-=st,j++){const yn=Math.max(y1,y-st);lz+=`M${(j%2?xr:xl).toFixed(1)} ${y.toFixed(1)}L${(j%2?xl:xr).toFixed(1)} ${yn.toFixed(1)}`;}
+s+=`<path d="${lz}" stroke="var(--steel)" stroke-width="${Math.max(1,cd*.5)}" fill="none"/>`+tube(xl,y0,xl,y1,cd)+tube(xr,y0,xr,y1,cd);
+// uniones de tramos de torre cada 2 m
+for(let h=2;h<Htw-.3;h+=2){const y=Y(h);s+=`<line x1="${xl-2}" x2="${xr+2}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="2"/>`;}}
+// sección superior + motor / polea
+if(!L1){s+=`<rect x="${xl-4}" y="${y1-8}" width="${tw+8}" height="8" rx="2" fill="#2c2f35"/><circle cx="${x}" cy="${y1-12}" r="${Math.max(4,tw*.28)}" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6"/>`;
+if(!man){const bw=Math.max(16,.4*sc),bh=bw*.9,mx=x+tw/2+bw/2+4,my=y1+8;s+=`<rect x="${mx-bw/2}" y="${my}" width="${bw}" height="${bh}" rx="${bw*.12}" fill="#2c2f35" stroke="#4a4f58"/><rect x="${mx-bw*.36}" y="${my+bh*.18}" width="${bw*.72}" height="${bh*.5}" rx="2" fill="#1b1d21"/><rect x="${mx+bw*.1}" y="${my+bh*.74}" width="${bw*.26}" height="${bh*.12}" fill="#d22b2b"/>
+<line x1="${mx}" x2="${mx}" y1="${my+bh}" y2="${yG-gd/2-6}" stroke="#6d737d" stroke-width="2.4" stroke-dasharray="3 1.5"/>`;}
+else s+=`<rect x="${x-tw/2-14}" y="${Y(1.1)}" width="12" height="16" rx="2" fill="#4a4f58" stroke="var(--ink)"/><circle cx="${x-tw/2-8}" cy="${Y(1.1)+8}" r="3" fill="var(--card)"/>`;
+// sleeve block
+s+=`<rect x="${xl-6}" y="${yG-gd/2-6}" width="${tw+12}" height="${gd+12}" rx="3" fill="var(--acc)" stroke="var(--ink)" stroke-width="1.2"/>${[0,1].map(q=>`<circle cx="${xl-2+q*(tw+4)}" cy="${yG}" r="2.4" fill="var(--card)"/>`).join('')}`;}
+else s+=`<rect x="${x-tw}" y="${y1-3}" width="${tw*2}" height="6" rx="2" fill="var(--acc)" stroke="var(--ink)"/>`;
+const r=RW[N===6&&k===1?1:0];s+=`<text x="${Math.min(Math.max(x,46),W-46)}" y="${yTop-(L1?gd+10:22)}" text-anchor="middle" font-size="${narrow?11:12.5}" font-weight="700" fill="${r&&r.ut>100?'var(--bad)':'var(--ink)'}">T${k+1}${r?' · '+f0(r.Rk)+' kg':''}</text>`;});
+s+=horiz;
+// aparatos colgados del tramo horizontal
+const nA=Math.min(24,Math.round(ap*Lg));if(nA>0){const icS=Math.max(.38,Math.min(.75,sc/90));for(let j=0;j<nA;j++){const x=gx1+(j+.5)*(gx2-gx1)/nA;s+=`<g transform="translate(${x.toFixed(1)} ${gyB}) scale(${icS})">${ico('mh',0,0)}</g>`;}}
+// cotas
+const cx0=ml-26;s+=`<path d="M${cx0} ${yb} V${yG}" stroke="var(--muted)" stroke-width="1"/><path d="M${cx0-4} ${yG+6} L${cx0} ${yG} L${cx0+4} ${yG+6} M${cx0-4} ${yb-6} L${cx0} ${yb} L${cx0+4} ${yb-6}" stroke="var(--muted)" fill="none"/><text x="${cx0-4}" y="${(yG+yb)/2}" text-anchor="middle" font-size="11" fill="var(--muted)" transform="rotate(-90 ${cx0-4} ${(yG+yb)/2})">${f1(H)} m</text>`;
+const yd=yb+20;s+=`<path d="M${gx1} ${yd} H${gx2}" stroke="var(--muted)"/><path d="M${gx1} ${yd-4} V${yd+4} M${gx2} ${yd-4} V${yd+4}" stroke="var(--muted)"/><text x="${(gx1+gx2)/2}" y="${yd+14}" text-anchor="middle" font-size="11" fill="var(--muted)">${f1(Lg)} m · ${G.brand} ${G.model}</text>`;
+s+=`<text x="${N===6?(gx1+X(Lg/2))/2:(gx1+gx2)/2}" y="${gyT-8-(L1?0:4)}" text-anchor="middle" font-size="${narrow?11:12.5}" font-weight="700" fill="var(--ink)">Tramo horizontal · ${f0(grid)} kg</text>`;
+// planta
+if(N>2&&!narrow){const pw=narrow?86:150,ph=pw*Wg/Lg>pw*1.1?pw*1.1:pw*Wg/Lg,px0=W-pw-(narrow?10:24),py0=narrow?10:30;
+s+=`<text x="${px0}" y="${py0-8}" font-size="11" font-weight="700" fill="var(--muted)">PLANTA</text><rect x="${px0}" y="${py0}" width="${pw}" height="${ph}" fill="none" stroke="var(--ink)" stroke-width="${narrow?3:5}" stroke-opacity=".8"/><rect x="${px0}" y="${py0}" width="${pw}" height="${ph}" fill="none" stroke="var(--card)" stroke-width="1"/>`;
+const pts=[[0,0],[1,0],[1,1],[0,1]].concat(N===6?[[.5,0],[.5,1]]:[]);pts.forEach(([a,b])=>{s+=`<rect x="${px0+a*pw-6}" y="${py0+b*ph-6}" width="12" height="12" fill="var(--acc)" stroke="var(--ink)"/>`;});
+s+=`<text x="${px0+pw/2}" y="${py0+ph+16}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${f1(Lg)} × ${f1(Wg)} m · ${N} torres</text>`;
+if(narrow)s=s;}
+if(!narrow)s+=`<text x="${W-10}" y="${Hh-6}" text-anchor="end" font-size="11" fill="var(--muted)">${T.brand} ${T.sys}${man?' · manivela':' · '+m.brand+' '+m.model}</text>`;
+el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Alzado y planta del ground support">${s}</svg>`;}
 
 let CL=null,CREP=null;
 /* Pantalla LED flexible por el exterior del círculo: un punto de carga por bumper (una columna), repartidos por el arco */
@@ -1073,9 +1166,10 @@ function circPts(per){const out=[];CL.forEach(l=>{if(isLed(l)){const G=ledCirc(l
 const q=l.q||1,u=lw(l)/q,a0=((+l.a||0)%360+360)%360;
 if(l.rp)for(let j=0;j<q;j++)out.push({l,kg:u,ang:(a0+j*360/q)%360});else out.push({l,kg:lw(l),ang:a0});});return out.map(o=>({...o,s:o.ang/360*per}));}
 /* Montaje, seguridad e informe son los mismos controles en Cálculo y en Truss circular: se mueven a la pestaña que está abierta */
-function shareTo(c){if(!shareTo.h){shareTo.h={};['motCtl','secCard','pdfFields'].forEach(id=>{const m=document.createElement('i');m.hidden=true;$(id).parentNode.insertBefore(m,$(id));shareTo.h[id]=m;});}
-const H=shareTo.h;[['motCtl','slotMot'],['secCard','slotSec'],['pdfFields','slotPdf']].forEach(([id,sl])=>{const e=$(id);if(c)$(sl).appendChild(e);else H[id].after(e);});
-$('hitchHint').textContent=c?'Atado de todos los puntos del círculo.':'Atado general. En cada motor puedes elegir otro distinto.';}
+function shareTo(c){const SL={circ:['slotMot','slotSec','slotPdf'],gs:['slotMotG','slotSecG','slotPdfG']}[c];
+if(!shareTo.h){shareTo.h={};['motCtl','secCard','pdfFields'].forEach(id=>{const m=document.createElement('i');m.hidden=true;$(id).parentNode.insertBefore(m,$(id));shareTo.h[id]=m;});}
+['motCtl','secCard','pdfFields'].forEach((id,k)=>{const e=$(id);if(SL)$(SL[k]).appendChild(e);else shareTo.h[id].after(e);e.classList.toggle('gsmode',c==='gs');});
+$('hitchHint').textContent=c==='circ'?'Atado de todos los puntos del círculo.':'Atado general. En cada motor puedes elegir otro distinto.';}
 function circ(){if(!CL){CL=[fx(0,'Iluminación','Meanreal','Spot MP600',8,{a:0,rp:1}),fx(22.5,'Iluminación','Meanreal','Wash 1925',8,{rp:1})];CL[1].a=22.5;CL[0].x=CL[1].x=0;clists();}
 const P0=TRUSS[+$('ci_t').value],P={...P0,...(()=>{const A=Math.PI/4*(P0.d**2-(P0.d-2*P0.t)**2),sq=P0.w-P0.d,sh=P0.h-P0.d;return {A,I:({L:A*sq*sq/2,T:A*(sq*Math.sqrt(3)/2)**2*2/3,S:A*sq*sq,R:A*sh*sh}[P0.type])*1e-12};})()},
 D=Math.max(1,+$('ci_d').value||1),N=+$('ci_n').value,ux=Math.max(0,+$('ci_u').value||0),fc=Math.min(1,Math.max(.3,+$('ci_f').value||.8)),mi=+$('ci_m').value,m=MOTORS[mi];
@@ -1167,13 +1261,14 @@ if(t.dataset.ds!==undefined){S.sups.splice(+t.dataset.ds,1);lists();calc();}
 else if(t.dataset.dl!==undefined&&t.dataset.a==='c'){CL.splice(+t.dataset.dl,1);clists();circ();}
 else if(t.dataset.dl!==undefined){S.loads.splice(+t.dataset.dl,1);lists();calc();}
 else if(t.id==='cpdf'){makeCPDF();}
+else if(t.id==='gpdf'){makeGPDF();}
 else if(t.id==='addCL'){CL.push(fx(0,'Iluminación','Meanreal','Spot MP600',1,{a:0,rp:0}));clists();circ();}
 else if(t.id==='addS'){S.sups.push({x:Math.round(S.L/2*10)/10,m:DY1});lists();calc();}
 else if(t.id==='pdf'){makePDF();}
 else if(t.id==='addC'){const P=props();S.loads.push({x:S.L,kg:cornerKg(P),q:1,cat:'Otro',n:'Box corner'});lists();calc();}
 else if(t.id==='addL'){S.loads.push(fx(Math.round(S.L/2*10)/10,'Iluminación','Meanreal','Spot MP600'));lists();calc();}
 else if(t.dataset.pre!==undefined)loadPre(+t.dataset.pre);
-else if(t.dataset.t){const tb=document.querySelector(`#tabs [data-t="${t.dataset.t}"]`);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b===tb));if(!t.closest('#tabs'))scrollTo(0,0);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.id!==t.dataset.t);if(t.dataset.t==='brida')bridle();if(t.dataset.t==='circ'){shareTo(true);circ();}if(t.dataset.t==='calc'){shareTo(false);calc();}if(t.dataset.t==='gs')gs();if(t.dataset.t==='calc'&&last)draw(...last);}});
+else if(t.dataset.t){const tb=document.querySelector(`#tabs [data-t="${t.dataset.t}"]`);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b===tb));if(!t.closest('#tabs'))scrollTo(0,0);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.id!==t.dataset.t);if(t.dataset.t==='brida')bridle();if(t.dataset.t==='circ'){shareTo('circ');circ();}if(t.dataset.t==='calc'){shareTo('');calc();}if(t.dataset.t==='gs'){shareTo('gs');gs();}if(t.dataset.t==='calc'&&last)draw(...last);}});
 refTables();catalogs();loadPre(0);
 }
 </script>
