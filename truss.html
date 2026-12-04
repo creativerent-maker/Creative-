@@ -425,8 +425,8 @@ const MOTORS=[
 ['Kito','ER2 Stage 500',500,'D8',34,1.1,4],['Donati','DMK2 500',500,'D8',36,1.1,4],
 ['Liftket','Star 1000 D8+',1000,'D8+',48,2.2,4],['Verlinde Stagemaker','SR5 D8+ 1000',1000,'D8+',53,2.2,4],['GIS','LPM 1000 D8+',1000,'D8+',50,2.2,4],['Movecat','VMK‑S 1000 D8+',1000,'D8+',58,2.2,4],
 // DY Intelift D8 Plus (motores de Creative Rent). Ficha DY: CMU, cadena EN 818-7 (1000 kg: cadena 8×24 mm, 1 ramal), 4 m/min, 2 frenos DC, IP66, FEM 2m/M5, embrague 1,25.
-// Peso del cuerpo NO viene en la ficha: estimado (≈). Cadena: peso por metro de cadena calibrada de ese diámetro.
-['DY Intelift','D8 Plus 1000 (peso ≈)',1000,'D8+',50,1.4,4]
+// Peso sin cadena 42 kg (dyhoist.com/d8-hoist.html, tabla "No chain weight"; medidas 406×380×135 mm). Cadena 8 mm ≈ 1,4 kg/m (estimado).
+['DY Intelift','D8 Plus 1000',1000,'D8+',42,1.4,4]
 ].map((r,i)=>({id:i,brand:r[0],model:r[1],wll:r[2],cls:r[3],kg:r[4],ch:r[5],v:r[6]}));
 const DY1=MOTORS.findIndex(m=>m.brand==='DY Intelift'&&m.wll===1000);
 // tablas oficiales Fantek: luz inicial, UDL kg/m, carga puntual centro kg
