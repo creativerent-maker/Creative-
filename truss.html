@@ -63,6 +63,11 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .item.fx .ctr{font-size:12px;line-height:1.2;color:var(--muted);text-align:center;align-self:center}
 .hfig{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin:10px 0 6px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
 .hfig svg{width:100%;height:auto;display:block}
+.hpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px;margin:4px 0}
+.hp{display:flex;flex-direction:column;align-items:center;gap:0;padding:3px 2px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;color:var(--ink);font:600 11px/1.2 inherit}
+.hp:hover{border-color:var(--acc)}.hp.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft);background:var(--acc-soft)}
+.hpt{display:flex;gap:8px;align-items:flex-start;min-width:230px}.hpt svg{flex:none}
+.item.mo{grid-template-columns:70px minmax(0,1fr) auto}.item.mo .hsel{grid-column:1/-1}
 .dynv{margin:4px 0 0;font-size:15px;line-height:1.3}
 .item.fx .qn{text-align:center;font-weight:700}
 .item.fx .tot{font-weight:700;text-align:right;white-space:nowrap}
@@ -205,6 +210,8 @@ footer{color:var(--muted);font-size:13px}
 <div class="row2"><div><label>Factor dinámico</label><p class="dynv" id="dynv">Automático</p></div>
 <div><label for="hitch">Atado al truss</label><select id="hitch"></select></div></div>
 <div class="hfig" id="hitchfig"></div>
+<div class="hpick" id="hitchpick" role="group" aria-label="Elegir tipo de atado"></div>
+<p class="hint">Atado general. En cada motor puedes elegir otro distinto.</p>
 <label class="chk"><input type="checkbox" id="people" checked> Hay personas debajo de la carga</label>
 <label class="chk"><input type="checkbox" id="second" checked> Uso cable de seguridad secundario</label>
 <label class="chk"><input type="checkbox" id="moving"> Muevo la carga con público debajo</label>
@@ -456,7 +463,54 @@ const TOWERS=[['Prolyte','MPT Tower','H30V',7.5,1000,'Sleeve block MPT',20,1500,
 const SLINGS=[[1000,'Violeta','#7b3fa0'],[2000,'Verde','#2e9a48'],[3000,'Amarilla','#f2c614'],[4000,'Gris','#8d9298'],[5000,'Roja','#d22b2b'],[6000,'Marrón','#7a4b2a'],[8000,'Azul','#2c62c7'],[10000,'Naranja','#f07b16']];
 const SHACKLES=[['3/16"',6,330],['1/4"',8,500],['5/16"',10,750],['3/8"',11,1000],['7/16"',13,1500],['1/2"',16,2000],['5/8"',19,3250],['3/4"',22,4750],['7/8"',25,6500],['1"',28,8500]];
 const WIRE=[[6,400],[8,700],[10,1100],[12,1600],[14,2100],[16,2800]];
-const HITCH=[['basket45','Cesta 2 cordones, patas ≤45° (×1,4)',1.4],['basket','Cesta, patas paralelas (×2,0)',2],['choke','Ahorcado (×0,8)',0.8],['straight','Directo (×1,0)',1]];
+// Tipos de atado de truss cuadrado (codificación B / Bu). w = cordones abrazados, p = tramos de eslinga, n = eslingas, x = se cruzan
+const HB=[
+{id:'B1',w:['BL','BR'],p:[[50,26,17,57],[17,57,17,110],[25,118,75,118],[83,110,83,57],[83,57,50,26]],d:'Una eslinga rodeando toda la sección por fuera; carga en los cordones inferiores.'},
+{id:'B11',w:['BL','BR'],p:[[50,26,17,108],[25,118,75,118],[83,108,50,26]],d:'Cesta bajo los cordones inferiores, pasando por dentro de los superiores.'},
+{id:'B14',w:['TL','TR','BL','BR'],p:[[50,26,31,53],[17,63,17,110],[25,118,75,118],[83,110,83,63],[69,53,50,26]],d:'Vuelta a los dos cordones superiores y cesta bajo los inferiores.'},
+{id:'B24',w:['BL','BR'],x:1,p:[[50,26,18,55],[19,64,72,104],[81,64,28,104],[25,118,75,118],[82,55,50,26]],d:'Por fuera de los superiores, cruzada en la sección y cesta bajo los inferiores.'},
+{id:'B34',w:['TL','TR','BL','BR'],x:1,p:[[50,26,31,53],[31,67,72,104],[69,53,50,26],[69,67,28,104],[25,118,75,118]],d:'Vuelta a los superiores, cruzada y cesta bajo los inferiores.'},
+{id:'B45',w:['TL','TR','BL','BR'],p:[[50,26,31,53],[33,64,33,103],[67,64,67,103],[69,53,50,26],[25,102,75,102]],d:'Vuelta a los superiores, bajada vertical por dentro y unión entre los inferiores.'},
+{id:'B55',w:['BL','BR'],p:[[50,26,33,104],[67,104,50,26],[25,102,75,102]],d:'Patas casi verticales por dentro, abrazando los cordones inferiores.'},
+{id:'B58',w:['BL','BR'],p:[[50,26,17,57],[17,63,19,104],[83,57,50,26],[83,63,81,104],[25,102,75,102]],d:'Por fuera de los superiores y abrazando los inferiores.'},
+{id:'B68',w:['BL','BR'],x:1,p:[[50,26,17,57],[83,57,50,26],[19,64,70,104],[81,64,30,104],[25,102,75,102]],d:'Por fuera de los superiores, cruzada, abrazando los inferiores.'},
+{id:'B78',w:['TL','TR','BL','BR'],x:1,p:[[50,26,31,53],[69,53,50,26],[31,67,70,104],[69,67,30,104],[25,102,75,102]],d:'Vuelta a los superiores, cruzada, abrazando los inferiores.'},
+{id:'B88',w:['BL','BR'],p:[[17,52,83,52],[17,52,17,118],[83,52,83,118],[17,118,83,118],[50,26,33,104],[50,26,67,104]],d:'Lazo alrededor de toda la sección y patas por dentro hasta los inferiores.'},
+{id:'B98',w:['BL','BR'],x:1,p:[[17,52,83,52],[17,56,31,104],[83,56,69,104],[50,26,21,106],[50,26,79,106]],d:'Lazo sobre los superiores y patas cruzadas hasta los inferiores.'},
+{id:'B107',w:['TL','TR','BL','BR'],x:1,p:[[17,52,83,52],[25,68,75,68],[33,64,33,104],[67,64,67,104],[50,26,22,106],[50,26,78,106]],d:'Lazo a los superiores, bajadas verticales y patas cruzadas a los inferiores.'},
+{id:'B189',w:['BL','BR'],x:1,p:[[17,52,83,52],[17,56,72,106],[83,56,28,106],[50,26,25,104],[50,26,75,104]],d:'Lazo sobre los superiores y doble cruce hasta los inferiores.'},
+{id:'B117',w:['TL','TR'],p:[[50,26,17,57],[83,57,50,26],[25,68,75,68]],d:'Solo los dos cordones superiores. La carga de los inferiores pasa por las diagonales.'},
+{id:'Bu123',n:2,w:['BL','BR'],p:[[50,30,17,57],[17,57,17,110],[50,30,31,104],[50,30,83,57],[83,57,83,110],[50,30,69,104]],d:'Dos eslingas, cada una abrazando un cordón inferior por fuera de la sección.'},
+{id:'Bu133',n:2,w:['BL','BR'],p:[[50,30,17,108],[50,30,33,104],[50,30,83,108],[50,30,67,104]],d:'Dos eslingas, una a cada cordón inferior, pasando por dentro de los superiores.'},
+{id:'Bu136',n:2,w:['TL','TR','BL','BR'],p:[[50,30,33,56],[17,63,19,106],[50,30,33,104],[50,30,67,56],[83,63,81,106],[50,30,67,104]],d:'Dos eslingas con vuelta a los superiores y abrazando los inferiores.'},
+{id:'Bu146',n:2,w:['BL','BR'],x:1,p:[[50,30,17,57],[19,64,70,104],[50,30,33,104],[50,30,83,57],[81,64,30,104],[50,30,67,104]],d:'Dos eslingas cruzadas hasta los cordones inferiores.'},
+{id:'Bu156',n:2,w:['TL','TR','BL','BR'],p:[[50,30,31,53],[17,62,17,110],[50,30,33,104],[50,30,69,53],[83,62,83,110],[50,30,67,104]],d:'Dos eslingas con vuelta a los superiores y bajada por fuera a los inferiores.'},
+{id:'Bu166',n:2,w:['BL','BR'],p:[[50,30,20,106],[50,30,31,103],[50,30,80,106],[50,30,69,103]],d:'Dos eslingas estrechas por dentro hasta los cordones inferiores.'}
+].map(h=>({n:1,x:0,...h,bot:h.w.includes('BL')&&h.w.includes('BR')}));
+const hbF=h=>h.n*1.4;
+const HITCH=HB.map(h=>[h.id,`${h.id}${h.n>1?' (2 eslingas)':''} · ×${String(hbF(h)).replace('.',',')}`,hbF(h)]);
+const CH={TL:[25,60],TR:[75,60],BL:[25,110],BR:[75,110]};
+function hbSVG(h,o){o=o||{};const G=o.col||'#2e8b3a',sw=o.small?3.2:2.6;let g='';
+// sección: cordones, travesaños y diagonal
+g+=`<path d="M25 60 H75 M25 110 H75 M25 60 V110 M75 60 V110" stroke="var(--steel)" stroke-width="4" fill="none"/><path d="M25 60 H75 M25 110 H75 M25 60 V110 M75 60 V110" stroke="var(--card)" stroke-width="1.6" fill="none"/><path d="M29 106 L71 64" stroke="var(--steel)" stroke-width="3"/>`;
+if(o.second)g+=`<rect x="9" y="44" width="82" height="82" rx="14" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+g+=h.p.map(q=>`<line x1="${q[0]}" y1="${q[1]}" x2="${q[2]}" y2="${q[3]}" stroke="${G}" stroke-width="${sw}" stroke-linecap="round"/>`).join('');
+Object.entries(CH).forEach(([k,c])=>{const wr=h.w.includes(k);g+=`<circle cx="${c[0]}" cy="${c[1]}" r="7.5" fill="${wr?'#c9ccd1':'var(--card)'}" stroke="var(--ink)" stroke-width="1.3"/>`+(wr?`<circle cx="${c[0]}" cy="${c[1]}" r="9.3" fill="none" stroke="${G}" stroke-width="${sw}"/>`:'');});
+const sy=h.n>1?30:26;if(h.n>1)g+=`<rect x="42" y="${sy-6}" width="16" height="9" fill="none" stroke="#2f6bd8" stroke-width="1.3"/>`;
+g+=`<path d="M44 ${sy-2} C42 ${sy-14},46 ${sy-20},50 ${sy-20} C54 ${sy-20},58 ${sy-14},56 ${sy-2}" stroke="#d22b2b" stroke-width="3" fill="none"/><path d="M42 ${sy-19} H58" stroke="#d22b2b" stroke-width="3"/><circle cx="59" cy="${sy-19}" r="1.8" fill="#d22b2b"/>`;
+if(!o.small)g+=`<text x="50" y="124" text-anchor="middle" font-size="9" font-weight="700" fill="#2f6bd8">${h.id}</text>`;
+return `<svg viewBox="4 2 92 ${o.small?120:126}" ${o.small?'width="38" height="50"':''} role="img" aria-label="Atado ${h.id}">${g}</svg>`;}
+// Longitud útil de cada eslinga redonda (mitad de su perímetro) para este atado y este truss
+function hbLen(h,P){const u=Math.max(150,(P.w-P.d))/50,seg=h.p.reduce((a,q)=>a+Math.hypot(q[2]-q[0],q[3]-q[1]),0)*u,wrap=h.w.length*Math.PI*(P.d+10)*.75,per=(seg+wrap+160*h.n)/h.n;
+return [0.5,1,1.5,2,2.5,3,4,5,6].find(v=>v*1000>=per/2*1.1)||6;}
+// Comprobación del atado en un punto: devuelve [ok, motivos]
+function hbCheck(h,P,Rd,sl){const bad=[],info=[];
+if(!['S','R'].includes(P.type))bad.push(`Estos atados son para truss cuadrado o rectangular, y el elegido es ${TYPES[P.type].toLowerCase()}.`);
+if(!sl)bad.push('Ninguna eslinga de la lista llega a la carga necesaria con este atado.');
+const lim=.5*P.V*1000/g;if(!h.bot&&Rd>lim)bad.push(`Solo abraza los cordones superiores: con ${f0(Rd)} kg la carga de los inferiores pasa por las diagonales (límite orientativo ${f0(lim)} kg). Usa un atado que abrace los inferiores.`);
+if(h.x)info.push('Las eslingas se cruzan: que no rocen entre sí ni con las diagonales.');
+if(h.n>1)info.push('Dos eslingas unidas en un grillete de unión.');
+return [bad.length===0,bad,info];}
 // equipos: categoría > marca > [modelo, kg por unidad] (pesos aproximados, sin accesorios salvo indicación)
 const FIX={'Iluminación':{'Meanreal':[['Spot MP600',23.5],['Wash 1925',10],['Thunder P40',14.8]],'Robe':[['MegaPointe',22],['Spiider',17.5],['BMFL Spot',36],['Esprite',28.2],['Forte',33.4],['T1 Profile',26.5],['LEDBeam 150',7.5],['Pointe',15]],
 'Martin':[['MAC Aura XB',6.4],['MAC Viper Profile',38],['MAC Encore Performance',28.8],['MAC Ultra Performance',47.6],['MAC Quantum Wash',20.5]],
@@ -621,24 +675,9 @@ const sx=sups.map(s=>s.x).sort((a,b)=>a-b);let span=0;for(let i=1;i<sx.length;i+
 return {R:R.map(r=>({...r,R:r.R/g})),Md,Mmax,Mmin,Vmax,dmax,xd,xm,span,w,ld};}
 
 /* Ilustración del atado elegido: sección del truss (4 cordones), eslinga, grillete, gancho y cable de seguridad */
-const HTXT={basket45:'Eslinga redonda en cesta abrazando los dos cordones superiores junto a un nudo, con una vuelta. Las dos gazas se unen con el grillete al gancho del motor. Patas a 45° o menos: CMU × 1,4.',
-basket:'Cesta con las dos patas verticales y paralelas (por ejemplo, con una barra separadora o dos ganchos). Es el atado que más carga admite: CMU × 2.',
-choke:'Ahorcado: la eslinga rodea el cordón y pasa por su propia gaza. Baja la CMU al 80 %. Solo para cargas ligeras; no estrangules un único cordón con cargas grandes.',
-straight:'Directo: la eslinga trabaja en tiro recto entre el grillete y un punto de enganche. CMU × 1.'};
-function hitchFig(hz,second){const id=hz[0],A='var(--acc)';
-let g=`<rect x="60" y="78" width="80" height="80" fill="none" stroke="var(--steel)" stroke-width="2"/><path d="M60 78 L140 158 M140 78 L60 158" stroke="var(--steel)" stroke-width="1.5"/>`;
-const hook=(x,y)=>`<path d="M${x} ${y-12} V${y} a7 7 0 1 0 7 7" stroke="var(--ink)" stroke-width="3.5" fill="none"/><rect x="${x-9}" y="${y-30}" width="18" height="18" rx="3" fill="var(--acc)"/>`;
-const shk=(x,y)=>`<path d="M${x-6} ${y} v8 a6 6 0 0 0 12 0 v-8" stroke="var(--ink)" stroke-width="3" fill="none"/><path d="M${x-9} ${y} H${x+9}" stroke="var(--ink)" stroke-width="3"/>`;
-let sl='',top='',lbl='';
-if(id==='basket45'){sl=`<path d="M100 42 L56 70 M100 42 L144 70" stroke="${A}" stroke-width="5" fill="none"/><circle cx="60" cy="78" r="15" stroke="${A}" stroke-width="5" fill="none"/><circle cx="140" cy="78" r="15" stroke="${A}" stroke-width="5" fill="none"/>`;top=shk(100,34)+hook(100,26);
-lbl=`<path d="M100 58 V72" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 2"/><path d="M88 62 A16 16 0 0 0 112 62" stroke="var(--muted)" fill="none"/><text x="150" y="50" font-size="13" fill="var(--muted)">≤ 45°</text>`;}
-else if(id==='basket'){sl=`<path d="M60 63 V30 M140 63 V30" stroke="${A}" stroke-width="5" fill="none"/><circle cx="60" cy="78" r="15" stroke="${A}" stroke-width="5" fill="none"/><circle cx="140" cy="78" r="15" stroke="${A}" stroke-width="5" fill="none"/>`;
-top=`<rect x="48" y="22" width="104" height="8" rx="2" fill="var(--steel)"/>`+shk(60,30).replace(/^/,'')+shk(140,30)+`<path d="M60 22 L100 4 L140 22" stroke="var(--ink)" stroke-width="2" fill="none"/>`;lbl=``;}
-else if(id==='choke'){sl=`<path d="M100 42 L100 52 L70 68" stroke="${A}" stroke-width="5" fill="none"/><circle cx="60" cy="78" r="15" stroke="${A}" stroke-width="5" fill="none"/><circle cx="72" cy="66" r="5" fill="${A}"/>`;top=shk(100,34)+hook(100,26);lbl=`<text x="118" y="50" font-size="13" fill="var(--muted)">80 %</text>`;}
-else{sl=`<path d="M100 42 V66" stroke="${A}" stroke-width="6"/><rect x="92" y="64" width="16" height="6" rx="2" fill="${A}"/><path d="M60 78 H140" stroke="var(--ink)" stroke-width="0"/>`;top=shk(100,34)+hook(100,26);lbl=``;}
-const ch=[[60,78],[140,78],[60,158],[140,158]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="9" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>`).join('');
-const sf=second?`<rect x="40" y="58" width="120" height="120" rx="24" fill="none" stroke="var(--steel)" stroke-width="3" stroke-dasharray="7 4"/><path d="M40 118 C 20 100, 22 30, 70 6" stroke="var(--steel)" stroke-width="3" stroke-dasharray="7 4" fill="none"/>`:'';
-$('hitchfig').innerHTML=`<svg viewBox="0 0 200 184" role="img" aria-label="Ilustración del atado: ${esc(hz[1])}">${g}${sf}${sl}${ch}${top}${lbl}</svg><div><b>${esc(hz[1])}</b><p class="small" style="margin:4px 0 0">${HTXT[id]||''}</p>${second?'<p class="small" style="margin:6px 0 0">Discontinuo: cable de seguridad rodeando toda la sección.</p>':''}</div>`;}
+function hitchFig(hz,second){const h=HB.find(x=>x.id===hz[0])||HB[0];
+$('hitchfig').innerHTML=`${hbSVG(h,{second})}<div><b>${h.id}${h.n>1?' · 2 eslingas':''}</b> <span class="small">× ${String(hbF(h)).replace('.',',')} CMU</span><p class="small" style="margin:4px 0 0">${h.d}</p>${!h.bot?'<p class="small" style="margin:6px 0 0;color:var(--warn)">No abraza los cordones inferiores.</p>':''}${second?'<p class="small" style="margin:6px 0 0">Discontinuo: cable de seguridad rodeando toda la sección.</p>':''}</div>`;
+$('hitchpick').innerHTML=HB.map(x=>`<button type="button" class="hp${x.id===h.id?' on':''}" data-hb="${x.id}" title="${x.id}: ${esc(x.d)}">${hbSVG(x,{small:1})}<span>${x.id}</span></button>`).join('');}
 function pick(list,need,key){return list.find(r=>r[key]>=need);}
 /* Factor dinámico automático según el motor: EN 13001-2, phi2 = phi2min + beta2·v (v en m/s).
    Uso normal HC2 (1,10 + 0,34·v); carga en movimiento con público HC3 (1,15 + 0,51·v).
@@ -648,8 +687,8 @@ let REP=null;
 
 function lists(){
 const mopt=MOTORS.map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.model)} · ${m.wll} kg ${m.cls}</option>`).join('');
-$('sups').innerHTML=S.sups.map((s,i)=>`<div class="item"><input type="number" step="0.1" value="${s.x}" data-s="${i}" data-k="x" aria-label="Posición motor ${i+1} (m)"><select data-s="${i}" data-k="m" aria-label="Modelo motor ${i+1}">${mopt}</select><button class="btn x" data-ds="${i}" aria-label="Quitar">✕</button></div>`).join('')+'<p class="small" style="margin:0">Posición (m desde el extremo izquierdo) · modelo</p>';
-S.sups.forEach((s,i)=>document.querySelector(`select[data-s="${i}"]`).value=s.m);
+$('sups').innerHTML=S.sups.map((s,i)=>`<div class="item mo"><input type="number" step="0.1" value="${s.x}" data-s="${i}" data-k="x" aria-label="Posición motor ${i+1} (m)"><select data-s="${i}" data-k="m" aria-label="Modelo motor ${i+1}">${mopt}</select><button class="btn x" data-ds="${i}" aria-label="Quitar">✕</button><select class="hsel" data-s="${i}" data-k="h" aria-label="Atado motor ${i+1}"><option value="">Atado: el general</option>${HB.map(h=>`<option value="${h.id}"${s.h===h.id?' selected':''}>Atado ${h.id}${h.n>1?' · 2 eslingas':''} — ${esc(h.d)}</option>`).join('')}</select></div>`).join('')+'<p class="small" style="margin:0">Posición (m desde el extremo izquierdo) · modelo · atado</p>';
+S.sups.forEach((s,i)=>document.querySelector(`select[data-s="${i}"][data-k="m"]`).value=s.m);
 $('loads').innerHTML=S.loads.map((l,i)=>{const c=l.cat||'Otro',brs=Object.keys(FIX[c]),mos=FIX[c][l.br]||[];
 return `<div class="item fx">${isLed(l)?`<span class="ctr" title="Centrada en el truss">Centro<br>${f2(S.L/2)} m</span>`:`<input type="number" step="0.1" value="${l.x}" data-l="${i}" data-k="x" aria-label="Posición (m)">`}<select data-l="${i}" data-k="cat" aria-label="Tipo de carga">${Object.keys(FIX).map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}</select><button class="btn x" data-dl="${i}" aria-label="Quitar">✕</button>
 ${c==='Otro'?`<div class="r" style="grid-template-columns:minmax(0,1fr)"><input value="${esc(l.n||'')}" data-l="${i}" data-k="n" aria-label="Descripción" placeholder="Descripción"></div>`:`<div class="r"><select data-l="${i}" data-k="br" aria-label="Fabricante">${brs.map(b=>`<option${b===l.br?' selected':''}>${esc(b)}</option>`).join('')}</select><select data-l="${i}" data-k="mo" aria-label="Modelo">${mos.map(m=>`<option value="${esc(m[0])}"${m[0]===l.mo?' selected':''}>${esc(m[0])} · ${f1(m[1])} kg</option>`).join('')}</select></div>`}
@@ -673,17 +712,17 @@ const hoist=(s.R+(climb?body+chW:0))*dyn;let cap=m.wll,note='';
 if(people&&m.cls==='D8'&&!second){cap*=.5;note='D8 sobre personas sin seguridad: 50 %'}
 if(moving&&m.cls!=='C1'){note='Necesitas un motor C1';cap=0}
 const u=cap?hoist/cap*100:999;worstMotor=Math.max(worstMotor,u);
-const slingNeed=Math.max(s.R*dyn,m.wll)/hz[2],sl=pick(SLINGS,slingNeed,0);
+const hb=HB.find(x=>x.id===(S.sups.find(q=>q.x===s.x&&q.m===s.m)||{}).h)||HB.find(x=>x.id===hz[0])||HB[0],hf=hbF(hb),slingNeed=Math.max(s.R*dyn,m.wll)/hf,sl=pick(SLINGS,slingNeed,0);const [hok,hbad,hinfo]=hbCheck(hb,P,s.R*dyn,sl);
 const roof=s.R+body+chW,shTruss=pick(SHACKLES,Math.max(s.R*dyn,m.wll),2),shRoof=pick(SHACKLES,Math.max(roof*dyn,m.wll+body+chW),2);
 const safeNeed=Math.max((s.R+(climb?body:0))*dyn,m.wll),wr=pick(WIRE,safeNeed,1);
-const slen=[1,1.5,2,3].find(v=>v>=(2*P.w/1000+0.5))||3;
+const slen=hbLen(hb,P);
 const ok=u<=100;
 const slT=sl?`${sl[1]} ${sl[0]/1000} t · ${String(slen).replace('.',',')} m`:'—',shT=shTruss?shTruss[0]+' · '+f2(shTruss[2]/1000)+' t':'—',shR=shRoof?shRoof[0]+' · '+f2(shRoof[2]/1000)+' t':'—',wrT=second?(wr?'Ø'+wr[0]+' mm · '+f1(wr[1]/1000)+' t':'—'):'no usado';
-PT.push({n:'M'+(i+1),x:s.x,R:s.R,dyn,Rd:s.R*dyn,mo:m.brand+' '+m.model+' ('+m.wll+' kg '+m.cls+')',use:cap?f0(u)+' %':'NO',ok,hoist,cap,note,sl:slT,slNeed:slingNeed,shT,shR,wr:wrT,roof,roofd:roof*dyn});
-addM(`Motor ${m.brand} ${m.model} · ${m.wll} kg ${m.cls}`);if(sl)addM(`Eslinga redonda ${slT} (${hz[1].replace(/ \(.*\)/,'').toLowerCase()})`);if(shTruss)addM(`Grillete de lira ${shT} (truss)`);if(shRoof)addM(`Grillete de lira ${shR} (techo / punto)`);if(second&&wr)addM(`Cable de seguridad ${wrT} · ${String(slen).replace('.',',')} m`);
+PT.push({hb:hb.id,hok,hbad,hn:hb.n,n:'M'+(i+1),x:s.x,R:s.R,dyn,Rd:s.R*dyn,mo:m.brand+' '+m.model+' ('+m.wll+' kg '+m.cls+')',use:cap?f0(u)+' %':'NO',ok,hoist,cap,note,sl:slT,slNeed:slingNeed,shT,shR,wr:wrT,roof,roofd:roof*dyn});
+addM(`Motor ${m.brand} ${m.model} · ${m.wll} kg ${m.cls}`);if(sl)addM(`Eslinga redonda ${slT} (atado ${hb.id})`,hb.n);if(hb.n>1)addM('Grillete de unión para 2 eslingas (≥ '+f2(Math.max(s.R*dyn,m.wll)/1000)+' t)');if(shTruss)addM(`Grillete de lira ${shT} (truss)`);if(shRoof)addM(`Grillete de lira ${shR} (techo / punto)`);if(second&&wr)addM(`Cable de seguridad ${wrT} · ${String(slen).replace('.',',')} m`);
 rows+=`<tr><td data-l="Punto" class="n"><b>M${i+1}</b> · ${f2(s.x)} m</td><td data-l="Reacción" class="n">${f0(s.R)} kg<br><span class="small">× ${f2(dyn)} = ${f0(s.R*dyn)} kg</span></td>
 <td data-l="Motor" ><span class="tag ${ok?'ok':'bad'}">${cap?f0(u)+' %':'NO'}</span> <span class="small">${f0(hoist)}/${f0(cap)} kg</span>${note?`<br><span class="small">${note}</span>`:''}</td>
-<td data-l="Eslinga">${sl?`<span class="sw" style="background:${sl[2]}"></span><b>${slT}</b>`:'—'}<br><span class="small">${hz[1].replace(/ \(.*\)/,'')} · mín. ${f0(slingNeed)} kg</span></td>
+<td data-l="Atado"><div class="hpt">${hbSVG(hb,{small:1,col:hok?'#2e8b3a':'#c0281c'})}<div><b>${hb.id}</b> <span class="tag ${hok?'ok':'bad'}">${hok?'Correcto':'No válido'}</span>${hbad.map(t=>`<br><span class="small" style="color:var(--bad)">${t}</span>`).join('')}${hinfo.map(t=>`<br><span class="small">${t}</span>`).join('')}</div></div></td><td data-l="Eslinga">${sl?`<span class="sw" style="background:${sl[2]}"></span><b>${hb.n>1?'2 × ':''}${slT}</b>`:'—'}<br><span class="small">× ${String(hf).replace('.',',')} · mín. ${f0(slingNeed)} kg por eslinga</span></td>
 <td data-l="Grillete truss" class="n"><b>${shT}</b></td>
 <td data-l="Grillete techo" class="n"><b>${shR}</b></td>
 <td data-l="Cable seguridad" class="n">${second?(wr?'Ø'+wr[0]+' mm · '+f1(wr[1]/1000)+' t':'—'):'<span class="small">no usado</span>'}</td>
@@ -691,7 +730,8 @@ rows+=`<tr><td data-l="Punto" class="n"><b>M${i+1}</b> · ${f2(s.x)} m</td><td d
 {const ds=[...new Set(PT.map(p=>p.dyn))],vs=[...new Set(r.R.map(s=>MOTORS[s.m].v))];$('dynv').innerHTML=`<b>× ${ds.map(f2).join(' / ')}</b> <span class="small">automático · motor a ${vs.join('/')} m/min${moving?', carga en movimiento':''}</span>`;}
 $('mat').innerHTML='<tbody>'+[...MAT].map(([k,n])=>`<tr><td class="n"><b>${n}</b></td><td>${esc(k)}</td></tr>`).join('')+'</tbody>';
 REP={P,PT,MAT:[...MAT],climb,chain,second,people,moving,hz,Mu,Vu,mu,vu,defl,lim,worstMotor,span:r.span};
-$('pts').innerHTML=`<thead><tr><th>Punto</th><th>Reacción</th><th>Uso motor</th><th>Eslinga redonda</th><th>Grillete truss</th><th>Grillete techo</th><th>Cable seguridad</th><th>Carga en techo</th></tr></thead><tbody>${rows}</tbody>`;
+$('pts').innerHTML=`<thead><tr><th>Punto</th><th>Reacción</th><th>Uso motor</th><th>Atado</th><th>Eslinga redonda</th><th>Grillete truss</th><th>Grillete techo</th><th>Cable seguridad</th><th>Carga en techo</th></tr></thead><tbody>${rows}</tbody>`;
+if(PT.some(p=>!p.hok))msgs.push([`Atado no válido en ${PT.filter(p=>!p.hok).map(p=>p.n).join(', ')}: revisa la columna Atado.`,'err']);
 if(r.R.some(s=>s.R<0))msgs.push(['Algún motor tiene reacción negativa (levanta): el truss bascula. Mueve ese motor o añade contrapeso.','err']);
 if(defl>lim)msgs.push([`Flecha ${f0(defl)} mm supera L/200 (${f0(lim)} mm) del vano mayor.`,'']);
 if(OFFICIAL[P.model]&&P.brand==='Fantek')msgs.push([`Fantek ${P.model} tiene tabla oficial: compárala en la pestaña Tabla de carga.`,'']);
@@ -740,7 +780,7 @@ tbl({body:A([['Momento máximo',f1(R.Mu)+' kNm',f0(R.mu)+' % de '+f1(P.M)+' kNm'
 // datos de la estructura
 head('Estructura y condiciones');
 tbl({body:A([['Truss',`${P.brand||''} ${P.model} · ${TYPES[P.type]} ${P.w} mm · ${f1(P.kgm)} kg/m · M adm ${f1(P.M)} kNm · V adm ${f1(P.V)} kN`],['Longitud',f2(S.L)+' m'],['Carga repartida extra',f1(S.udl)+' kg/m'],
-['Montaje del motor',R.climb?'Trepador (motor en el truss)':'Fijo arriba (gancho abajo)'],['Largo de cadena',f1(R.chain)+' m (se cuenta entera: tramo colgando + bolsa)'],['Atado al truss',R.hz[1]],
+['Montaje del motor',R.climb?'Trepador (motor en el truss)':'Fijo arriba (gancho abajo)'],['Largo de cadena',f1(R.chain)+' m (se cuenta entera: tramo colgando + bolsa)'],['Atado general',R.hz[1]+' · '+((HB.find(h=>h.id===R.hz[0])||{}).d||'')],
 ['Personas debajo',R.people?'Sí':'No'],['Cable de seguridad secundario',R.second?'Sí':'No'],['Carga en movimiento con público',R.moving?'Sí (motor C1)':'No'],
 ['Factor dinámico','x '+[...new Set(R.PT.map(p=>f2(p.dyn)))].join(' / ')+' automático (EN 13001-2 según velocidad del motor, mínimo 1,2 DGUV / IGVW SQP2)']]),columnStyles:{0:{cellWidth:50,fontStyle:'bold'}}});
 // cargas
@@ -752,9 +792,9 @@ const tot=S.loads.reduce((a,l)=>a+((isLed(l)||(l.x>=0&&l.x<=S.L))?lw(l):0),0);
 tbl({head:[['Pos. (m)','Tipo','Equipo','Uds','kg/ud','Total kg']],body:A(LB),foot:[['','','Total cargas puntuales','','',f1(tot)]],footStyles:{fillColor:[255,232,220],textColor:INK,fontStyle:'bold'},columnStyles:{0:{cellWidth:20},1:{cellWidth:28},3:{cellWidth:12,halign:'right'},4:{cellWidth:16,halign:'right'},5:{cellWidth:20,halign:'right'}}});
 // material por punto
 head('Material por punto de colgado');
-tbl({head:[['Punto','Reacción','x din.','Motor / uso','Eslinga redonda','Grillete truss','Grillete techo','Cable seg.','Carga techo']],
-body:A(R.PT.map(p=>[p.n+'\n'+f2(p.x)+' m',f0(p.R)+' kg',f2(p.dyn)+'\n'+f0(p.Rd)+' kg',p.mo+'\n'+p.use+' ('+f0(p.hoist)+'/'+f0(p.cap)+' kg)'+(p.note?'\n'+p.note:''),p.sl+'\nmín. '+f0(p.slNeed)+' kg',p.shT,p.shR,p.wr,f0(p.roof)+' kg\n'+f0(p.roofd)+' kg din.'])),
-styles:{font:'helvetica',fontSize:7.5,cellPadding:1.3,textColor:INK,lineColor:[211,214,219],lineWidth:.1},didParseCell:d=>{if(d.section==='body'&&d.column.index===3&&!R.PT[d.row.index].ok)d.cell.styles.textColor=[180,35,24];}});
+tbl({head:[['Punto','Reacción','x din.','Motor / uso','Atado','Eslinga redonda','Grillete truss','Grillete techo','Cable seg.','Carga techo']],
+body:A(R.PT.map(p=>[p.n+'\n'+f2(p.x)+' m',f0(p.R)+' kg',f2(p.dyn)+'\n'+f0(p.Rd)+' kg',p.mo+'\n'+p.use+' ('+f0(p.hoist)+'/'+f0(p.cap)+' kg)'+(p.note?'\n'+p.note:''),p.hb+'\n'+(p.hok?'Correcto':'NO VÁLIDO')+(p.hbad.length?'\n'+p.hbad.join(' '):''),(p.hn>1?'2 x ':'')+p.sl+'\nmín. '+f0(p.slNeed)+' kg',p.shT,p.shR,p.wr,f0(p.roof)+' kg\n'+f0(p.roofd)+' kg din.'])),
+styles:{font:'helvetica',fontSize:7.5,cellPadding:1.3,textColor:INK,lineColor:[211,214,219],lineWidth:.1},didParseCell:d=>{if(d.section!=='body')return;const q=R.PT[d.row.index];if(d.column.index===3&&!q.ok)d.cell.styles.textColor=[180,35,24];if(d.column.index===4){d.cell.styles.textColor=q.hok?[29,122,58]:[180,35,24];d.cell.styles.fontStyle='bold';}}});
 // lista de material
 head('Lista de material');
 tbl({head:[['Cant.','Material']],body:A(R.MAT.map(([k,n])=>[String(n),k])),columnStyles:{0:{cellWidth:16,halign:'right',fontStyle:'bold'}}});
@@ -798,11 +838,21 @@ front+=tube(X(0),ty,X(L),ty,tw)+tube(X(0),ty+th,X(L),ty+th,tw);
 x0=0;const jx=[0];segs.forEach(sg=>{x0+=sg;jx.push(x0);});
 jx.forEach((jj,k)=>{const x=X(jj),cw=Math.max(5,tw*1.6),off=k===0?0:k===jx.length-1?-cw:-cw/2;[ty,ty+th].forEach(yy=>{conn+=`<rect x="${(x+off).toFixed(1)}" y="${(yy-tw*.9).toFixed(1)}" width="${cw}" height="${(tw*1.8).toFixed(1)}" rx="1.5" fill="var(--steel)" stroke="var(--ink)" stroke-width="1"/><circle cx="${(x+off+cw/2).toFixed(1)}" cy="${yy}" r="1.3" fill="var(--ink)"/>`;});});
 s+=`<g>${back}${front}${conn}</g>`;
-s+=`<text x="${ml}" y="32" font-size="11" fill="var(--muted)">Tramos: ${segs.map(q=>f1(q)).join(' + ')} m</text>`;}
+s+=`<text x="${W-mr}" y="${262+ext-8}" text-anchor="end" font-size="11" fill="var(--muted)">Tramos: ${segs.map(q=>f1(q)).join(' + ')} m</text>`;}
 // motores
-S.sups.forEach((m,i)=>{if(m.x<0||m.x>L)return;const x=X(m.x),R=r?r.R.find(q=>q.x===m.x&&q.m===m.m):null,bad=R&&R.R<0;
-s+=`<line x1="${x}" x2="${x}" y1="14" y2="${ty-30}" stroke="var(--steel)" stroke-width="2" stroke-dasharray="4 3"/><rect x="${x-11}" y="${ty-32}" width="22" height="26" rx="4" fill="${bad?'var(--bad)':'var(--acc)'}"/><line x1="${x}" x2="${x}" y1="${ty-6}" y2="${ty}" stroke="var(--ink)" stroke-width="2"/>`;
-s+=`<text x="${x}" y="${ty-40}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">M${i+1}${R?' · '+f0(R.R)+' kg':''}</text>`;});
+S.sups.forEach((m,i)=>{if(m.x<0||m.x>L)return;const x=X(m.x),R=r?r.R.find(q=>q.x===m.x&&q.m===m.m):null,bad=R&&R.R<0,M=MOTORS[m.m],climb=$('mode').value==='climb';
+// motor de cadena a escala (DY D8 Plus 1000: 406 × 380 mm); otros con proporción parecida
+const km=Math.max(.06,Math.min(.12,sx/1000)),bw=Math.max(20,(M.brand==='DY Intelift'?406:380)*km),bh=bw*.93,top=ty-(P.type==='L'?0:Math.min(9,th*.34));
+const yb=climb?top-6:24+bh,yt=yb-bh,col=bad?'var(--bad)':'#2c2f35';
+const body=`<rect x="${x-bw/2}" y="${yt}" width="${bw}" height="${bh}" rx="${bw*.12}" fill="${col}" stroke="#4a4f58"/><rect x="${x-bw*.36}" y="${yt+bh*.18}" width="${bw*.72}" height="${bh*.5}" rx="${bw*.06}" fill="#1b1d21"/><rect x="${x-bw*.5-3}" y="${yt+bh*.3}" width="4" height="${bh*.32}" rx="1.5" fill="#1b1d21"/><rect x="${x+bw*.5-1}" y="${yt+bh*.3}" width="4" height="${bh*.32}" rx="1.5" fill="#1b1d21"/>`+
+(bw>26?`<text x="${x}" y="${yt+bh*.52}" text-anchor="middle" font-size="${Math.max(7,bw*.22)}" font-weight="800" fill="#fff">${M.brand==='DY Intelift'?'DY':'D8'}</text><rect x="${x+bw*.12}" y="${yt+bh*.74}" width="${bw*.24}" height="${bh*.12}" fill="#d22b2b"/>`:'');
+const chainL=(y1,y2)=>`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="#6d737d" stroke-width="3" stroke-dasharray="3 1.5"/><line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="#1b1d21" stroke-width="1" stroke-dasharray="1.5 3"/>`;
+const hook=(yy)=>`<path d="M${x} ${yy-6} v4 a4 4 0 1 0 4 4" stroke="var(--ink)" stroke-width="2" fill="none"/>`;
+const bag=`<path d="M${x+bw*.5} ${yt+bh*.55} h${bw*.42} l2 ${bh*1.05} h-${bw*.42+4} z" fill="#16181b" stroke="#4a4f58"/>`;
+if(climb){s+=`<line x1="${x}" x2="${x}" y1="14" y2="18" stroke="var(--steel)" stroke-width="2"/>${hook(24)}`+chainL(24,yt)+bag+body+`<line x1="${x}" x2="${x}" y1="${yb}" y2="${top}" stroke="#2e8b3a" stroke-width="3"/>`;}
+else{s+=`<line x1="${x}" x2="${x}" y1="14" y2="${yt}" stroke="var(--steel)" stroke-width="2"/>`+bag+body+chainL(yb,top-8)+hook(top-2)+`<line x1="${x}" x2="${x}" y1="${top-2}" y2="${top}" stroke="#2e8b3a" stroke-width="3"/>`;}
+const lft=x-bw/2-8>70,lx=climb?Math.min(Math.max(x,46),W-46):lft?x-bw/2-8:x+bw*.95+6,ly=climb?Math.max(12,yt-6):yt+bh*.6;
+s+=`<text x="${lx}" y="${ly}" text-anchor="${climb?'middle':lft?'end':'start'}" font-size="13" font-weight="700" fill="${bad?'var(--bad)':'var(--ink)'}" stroke="var(--card)" stroke-width="3" paint-order="stroke">M${i+1}${R?' · '+f0(R.R)+' kg':''}</text>`;});
 // cargas
 leds.forEach(l=>{const y=ty+th,P=ledPts(l,L),I=ledInfo(l),d=I.d,cw=d.w/1000*sx,gh=lh(l),ch=gh/l.rows,x0=X(L/2-I.W/2),bw=(I.bn?I.W/I.bn:d.w/1000)*sx,gy=y+14;
 for(let c=0;c<l.cols;c++)for(let q=0;q<l.rows;q++){const cx=x0+c*cw;if(cx+cw<X(0)-1||cx>X(L)+1)continue;s+=`<rect x="${cx.toFixed(1)}" y="${(gy+q*ch).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="#1d1f24" stroke="#5b606a" stroke-width="${cw>6&&ch>6?1:0}"/>`;}
@@ -930,9 +980,9 @@ $('g_t').innerHTML=TRUSS.filter(t=>t.type!=='L').map(t=>`<option value="${t.id}"
 const MB=[...new Set(MOTORS.map(m=>m.brand))];$('g_mb').innerHTML=MB.map(b=>`<option>${esc(b)}</option>`).join('');
 const fillGM=()=>{const ms=MOTORS.filter(m=>m.brand===$('g_mb').value);$('g_m').innerHTML=ms.map(m=>`<option value="${m.id}">${esc(m.model)} · ${m.wll} kg ${m.cls} · ${m.kg} kg</option>`).join('');const ok=ms.find(m=>m.wll===1000&&m.wll>=gNeed&&m.cls==='D8+')||ms.find(m=>m.wll===1000&&m.wll>=gNeed&&m.cls!=='D8')||ms.find(m=>m.wll===1000&&m.wll>=gNeed)||ms.find(m=>m.wll>=gNeed)||ms.at(-1);if(ok)$('g_m').value=ok.id;};
 $('g_mb').value='DY Intelift';fillGM();$('g_m').value=DY1;$('g_e').value='mot';$('g_mb').addEventListener('input',fillGM);
-$('hitch').innerHTML=HITCH.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('');
+$('hitch').innerHTML=HITCH.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('');$('hitch').value='B1';
 document.addEventListener('input',e=>{const t=e.target;
-if(t.dataset.s!==undefined){S.sups[+t.dataset.s][t.dataset.k]=+t.value;calc();return;}
+if(t.dataset.s!==undefined){S.sups[+t.dataset.s][t.dataset.k]=t.dataset.k==='h'?t.value:+t.value;calc();return;}
 if(t.dataset.l!==undefined){const i=+t.dataset.l,k=t.dataset.k,l=S.loads[i];
 if(k==='cat'){l.cat=t.value;const b=Object.keys(FIX[l.cat])[0];if(b){const m=FIX[l.cat][b][0];Object.assign(l,{br:b,mo:m[0],kg:m[1],fk:m[2]||0,fl:m[3]||'',fr:m[2]?1:0,n:b+' '+m[0]});ledInit(l);}else{Object.assign(l,{br:'',mo:'',n:'',fk:0,fr:0});}lists();calc();return;}
 if(k==='br'){const m=FIX[l.cat][t.value][0];Object.assign(l,{br:t.value,mo:m[0],kg:m[1],fk:m[2]||0,fl:m[3]||'',n:t.value+' '+m[0]});ledInit(l);lists();calc();return;}
@@ -950,6 +1000,7 @@ if(t.id==='truss2')return ltab();
 if(t.id==='truss')$('custom').hidden=t.value!=='c';
 if(t.closest('#calc'))calc();});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+if(t.dataset.hb){$('hitch').value=t.dataset.hb;lists();calc();return;}
 if(t.dataset.ds!==undefined){S.sups.splice(+t.dataset.ds,1);lists();calc();}
 else if(t.dataset.dl!==undefined){S.loads.splice(+t.dataset.dl,1);lists();calc();}
 else if(t.id==='addS'){S.sups.push({x:Math.round(S.L/2*10)/10,m:DY1});lists();calc();}
