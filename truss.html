@@ -92,7 +92,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap}
 .tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.w{background:var(--acc-soft);color:var(--warn)}
-.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
+.pimg{display:flex;align-items:center;gap:10px}.pimg svg{flex:none;display:block}.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
 .alert{border-left:4px solid var(--acc);background:var(--acc-soft);padding:10px 12px;border-radius:6px;font-size:14px;margin:0 0 14px}
 .err{border-left-color:var(--bad);background:var(--bad-soft)}
 .hitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:16px}
@@ -914,11 +914,37 @@ const st=inc>120?['bad','Peligroso (>120°)']:inc>90?['w','Aceptable, mejor ≤9
 out.innerHTML=`<div class="kpis"><div class="kpi"><span>Ángulo entre patas</span><b>${f0(inc)}°</b><span class="tag ${st[0]}">${st[1]}</span></div><div class="kpi"><span>Pata más cargada</span><b>${f0(mx)} kg</b><span>${f0(mx/P*100||0)} % de la carga</span></div></div>
 <p class="hint">Grillete mínimo en cada pata: ${(pick(SHACKLES,mx,2)||['—'])[0]} · en el punto de unión: ${(pick(SHACKLES,P,2)||['—'])[0]}. Eslinga recta mínima por pata: ${f0(mx)} kg (${(pick(SLINGS,mx,0)||[0,'—'])[1]}).</p>`;}
 
+// Ilustraciones realistas de material (dibujadas a partir del aspecto real del producto)
+function shade(h,k){const n=parseInt(h.slice(1),16),f=c=>Math.max(0,Math.min(255,Math.round(c*k)));return '#'+[n>>16,n>>8&255,n&255].map(c=>f(c).toString(16).padStart(2,'0')).join('');}
+function slImg(s){const id='sl'+s[0],c=s[2],t=s[0]/1000,W=120,H=44;
+// eslinga redonda: lazo tubular con funda de poliéster, una raya negra por tonelada y etiqueta cosida
+let st='';for(let i=0;i<Math.min(t,10);i++){const x=40+i*7.5;st+=`<path d="M${x} 10 v36" stroke="${shade(c,.55)}" stroke-width="1.6" opacity=".85"/>`;}
+return `<svg width="${W}" height="${H}" viewBox="0 0 150 56" role="img" aria-label="Eslinga redonda ${s[1]} ${t} t"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,1.25)}"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,.6)}"/></linearGradient></defs>
+<path d="M22 8 H128 a20 20 0 0 1 0 40 H22 a20 20 0 0 1 0 -40 Z M24 18 H126 a10 10 0 0 1 0 20 H24 a10 10 0 0 1 0 -20 Z" fill="url(#${id})" fill-rule="evenodd" stroke="${shade(c,.45)}" stroke-width="1"/>
+<path d="M22 11 H128" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>${st}
+<rect x="96" y="6" width="24" height="16" rx="2" fill="${c}" stroke="${shade(c,.45)}"/><rect x="98" y="8" width="20" height="12" rx="1" fill="#fff" opacity=".92"/><text x="108" y="16.5" text-anchor="middle" font-size="7" font-weight="800" fill="#141518">${t} t</text></svg>`;}
+function shImg(s){const id='sh'+s[1],d=s[1],k=.42+d/28*.58,W=64,H=66;
+// grillete de lira galvanizado con perno roscado de cabeza; dibujado a escala relativa según la medida
+const bow='M19 54 C19 40,8 30,10 18 C12 6,20 2,30 2 C40 2,48 6,50 18 C52 30,41 40,41 54';
+const g=`<path d="${bow}" fill="none" stroke="#4d535b" stroke-width="9.6" stroke-linecap="round"/><path d="${bow}" fill="none" stroke="url(#${id})" stroke-width="8" stroke-linecap="round"/>
+<circle cx="19" cy="56" r="6.2" fill="url(#${id})" stroke="#4d535b"/><circle cx="41" cy="56" r="6.2" fill="url(#${id})" stroke="#4d535b"/>
+<rect x="11" y="52.5" width="39" height="7" rx="3.5" fill="url(#${id})" stroke="#4d535b"/><path d="M44 53 v6 M46.5 53 v6 M49 53 v6" stroke="#6a7078" stroke-width=".6"/>
+<rect x="5" y="50" width="7" height="12" rx="2" fill="url(#${id})" stroke="#4d535b"/><circle cx="8.5" cy="56" r="1.6" fill="#4d535b"/>
+<text x="30" y="24" text-anchor="middle" font-size="7.5" font-weight="700" fill="#3a3f46">${s[0]}</text>`;
+return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grillete ${s[0]}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f858d"/><stop offset=".4" stop-color="#eef0f2"/><stop offset=".7" stop-color="#b3b8be"/><stop offset="1" stop-color="#6a7078"/></linearGradient></defs><g transform="translate(${32-30*k+2} ${64-63*k}) scale(${k})">${g}</g></svg>`;}
+function wrImg(w){const id='wr'+w[0],d=w[0],tw=1.2+d*.38,W=150,H=56,y=28;
+// cable de seguridad: cable trenzado 6×19 galvanizado, ojales con guardacabos, casquillos prensados y mosquetón con seguro
+let tw2='';for(let x=40;x<110;x+=tw*1.1)tw2+=`<path d="M${x} ${y-tw/2} l${tw*.9} ${tw}" stroke="#6a7078" stroke-width=".7"/>`;
+const eye=(x,dir)=>`<path d="M${x} ${y} c${dir*-10} ${-12},${dir*-26} ${-12},${dir*-26} 0 c0 12,${dir*16} 12,${dir*26} 0" fill="none" stroke="url(#${id})" stroke-width="${tw}"/><path d="M${x} ${y} c${dir*-10} ${-12},${dir*-26} ${-12},${dir*-26} 0 c0 12,${dir*16} 12,${dir*26} 0" fill="none" stroke="#5c626a" stroke-width=".6"/>`;
+const sleeve=(x)=>`<rect x="${x-7}" y="${y-tw*.9-1.5}" width="14" height="${tw*1.8+3}" rx="2" fill="#d9dde1" stroke="#7f858d"/><path d="M${x-3} ${y-tw*.9-1.5} v${tw*1.8+3} M${x+3} ${y-tw*.9-1.5} v${tw*1.8+3}" stroke="#a3a9b0" stroke-width=".8"/>`;
+return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cable de seguridad Ø${d} mm"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f2"/><stop offset=".5" stop-color="#9aa0a7"/><stop offset="1" stop-color="#5c626a"/></linearGradient></defs>
+${eye(30,1)}${eye(120,-1)}<path d="M30 ${y} H120" stroke="url(#${id})" stroke-width="${tw}"/>${tw2}${sleeve(34)}${sleeve(116)}
+<path d="M5 ${y-9} a6 9 0 0 1 12 0 v18 a6 9 0 0 1 -12 0 Z" fill="none" stroke="#3a3f46" stroke-width="2.4"/><rect x="14" y="${y-4}" width="5" height="9" rx="1" fill="#d22b2b"/></svg>`;}
 function refTables(){
 $('ctt').innerHTML='<thead><tr><th>Esquina</th><th>Uso</th></tr></thead><tbody>'+CTYPES.map(c=>`<tr><td><b>${c[0]}</b></td><td>${c[1]}</td></tr>`).join('')+'</tbody>';
-$('slt').innerHTML='<thead><tr><th>Color</th><th>Recto</th><th>Ahorcado</th><th>Cesta ∥</th><th>Cesta ≤45°</th><th>45–60°</th></tr></thead><tbody>'+SLINGS.map(s=>`<tr><td><span class="sw" style="background:${s[2]}"></span>${s[1]}</td>${[1,.8,2,1.4,1].map(f=>`<td class="n">${f0(s[0]*f)}</td>`).join('')}</tr>`).join('')+'</tbody>';
-$('sht').innerHTML='<thead><tr><th>Medida</th><th>Perno</th><th>CMU</th><th>A 45°</th><th>A 90°</th></tr></thead><tbody>'+SHACKLES.map(s=>`<tr><td>${s[0]}</td><td class="n">${s[1]} mm</td><td class="n">${f0(s[2])} kg</td><td class="n">${f0(s[2]*.7)} kg</td><td class="n">${f0(s[2]*.5)} kg</td></tr>`).join('')+'</tbody>';
-$('wrt').innerHTML='<thead><tr><th>Diámetro</th><th>CMU ramal</th><th>Uso típico</th></tr></thead><tbody>'+WIRE.map(w=>`<tr><td class="n">Ø ${w[0]} mm</td><td class="n">${f0(w[1])} kg</td><td>${w[1]<=400?'Focos y cargas ligeras':w[1]<=1100?'Motores de 250–500 kg':'Motores de 1 t o más'}</td></tr>`).join('')+'</tbody>';
+$('slt').innerHTML='<thead><tr><th>Color</th><th>Recto</th><th>Ahorcado</th><th>Cesta ∥</th><th>Cesta ≤45°</th><th>45–60°</th></tr></thead><tbody>'+SLINGS.map(s=>`<tr><td><div class="pimg">${slImg(s)}<span><b>${s[1]}</b><br><span class="small">${f0(s[0]/1000)} t</span></span></div></td>${[1,.8,2,1.4,1].map(f=>`<td class="n">${f0(s[0]*f)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+$('sht').innerHTML='<thead><tr><th>Medida</th><th>Perno</th><th>CMU</th><th>A 45°</th><th>A 90°</th></tr></thead><tbody>'+SHACKLES.map(s=>`<tr><td><div class="pimg">${shImg(s)}<b>${s[0]}</b></div></td><td class="n">${s[1]} mm</td><td class="n">${f0(s[2])} kg</td><td class="n">${f0(s[2]*.7)} kg</td><td class="n">${f0(s[2]*.5)} kg</td></tr>`).join('')+'</tbody>';
+$('wrt').innerHTML='<thead><tr><th>Diámetro</th><th>CMU ramal</th><th>Uso típico</th></tr></thead><tbody>'+WIRE.map(w=>`<tr><td><div class="pimg">${wrImg(w)}<b style="white-space:nowrap">Ø ${w[0]} mm</b></div></td><td class="n">${f0(w[1])} kg</td><td>${w[1]<=400?'Focos y cargas ligeras':w[1]<=1100?'Motores de 250–500 kg':'Motores de 1 t o más'}</td></tr>`).join('')+'</tbody>';
 const H=[
 ['Cesta sobre dos cordones (recomendado)','Eslinga redonda alrededor de los dos cordones superiores junto a un nudo, con una vuelta, y las dos gazas unidas con un grillete al gancho del motor.','<path d="M100 12 L50 62 M100 12 L150 62" stroke="var(--acc)" stroke-width="5" fill="none"/><circle cx="60" cy="70" r="15" stroke="var(--acc)" stroke-width="5" fill="none"/><circle cx="140" cy="70" r="15" stroke="var(--acc)" stroke-width="5" fill="none"/><circle cx="100" cy="12" r="5" fill="var(--ink)"/>'],
 ['Ahorcado (choke)','La eslinga pasa por su propia gaza. Reduce la CMU al 80 %. Útil para cargas ligeras; evita estrangular un solo cordón con cargas grandes.','<path d="M100 12 L100 40 L66 57" stroke="var(--acc)" stroke-width="5" fill="none"/><circle cx="60" cy="70" r="15" stroke="var(--acc)" stroke-width="5" fill="none"/>'],
