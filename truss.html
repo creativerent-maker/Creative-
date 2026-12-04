@@ -323,7 +323,8 @@ footer{color:var(--muted);font-size:13px}
 <div>
 <div class="card" style="padding:10px"><div class="fig" id="cfig" style="height:300px"></div></div>
 <div class="kpis" id="ckpi"></div>
-<div class="card"><h3>Material por punto</h3><div class="scroll"><table class="stack" id="cpts"></table></div></div>
+<div id="cmsgs"></div>
+<div class="card"><h3>Material por punto</h3><div class="scroll"><table class="stack" id="cpts"></table></div><button class="btn" id="cpdf" style="margin-top:10px">Descargar PDF del círculo</button><p class="hint" id="cpdfmsg">Usa el proyecto, el responsable y el lugar de la pestaña Cálculo.</p></div>
 </div>
 </div>
 <div class="cols2">
@@ -534,13 +535,14 @@ const FIX={'Iluminación':{'Meanreal':[['Spot MP600',23.5],['Wash 1925',10],['Th
 'Sony':[['VPL-FHZ90',22,8]],
 'Sharp NEC':[['PX2201UL',60,20],['PA1505UL',25,10]],
 'Genérico':[['Proyector 10.000 lm',25,10],['Proyector 20.000 lm',50,20],['Proyector 30.000 lm o más',100,30]]},
-'Pantallas LED':{'Traulux':[['T-Rent MiniLED 2.6 indoor (500×500)',9],['T-Rent LX 3.9 outdoor (500×500)',7.5],['T-Rent LX 2.9 outdoor (500×500)',7.3],['T-Rent 3.9 outdoor (500×500)',9]],'ROE Visual':[['Black Pearl BP2 V2 (500×500)',9.2],['Carbon CB5 (600×1200)',12.5]],
+'Pantallas LED':{'Traulux':[['T-Rent MiniLED 2.6 indoor (500×500)',9],['T-Rent 2.6 ML Flex (500×500)',7.8],['T-Rent LX 3.9 outdoor (500×500)',7.5],['T-Rent LX 2.9 outdoor (500×500)',7.3],['T-Rent 3.9 outdoor (500×500)',9]],'ROE Visual':[['Black Pearl BP2 V2 (500×500)',9.2],['Carbon CB5 (600×1200)',12.5]],
 'Absen':[['A27 Plus (500×500)',7.5],['PL3.9 Pro (500×500)',8],['Polaris PR2.5 (500×500)',7.3]],'INFiLED':[['ER2.6 (500×500)',7.5],['AR3.9 (500×1000)',13]],
 'Unilumin':[['Upad IV 2.6 (500×500)',7]],
 'Genérico':[['Panel LED 500×500',8],['Panel LED 500×1000',14],['Barra de colgado LED 1 m',10]]},
 'Otro':{}};
 /* Datos de cabinet para el configurador LED. w,h mm · p pitch mm · px resolución · wm/wa potencia máx/media W por cabinet · ok=dato de ficha */
 const LEDS={
+'T-Rent 2.6 ML Flex (500×500)':{w:500,h:500,bw:500,bk:8,p:2.6,px:[192,192],wm:135,wa:40.5,flex:45,ok:1,src:'Ficha Traulux T-Rent Flex (Charmex): 7,8 kg/cabinet de 500×500×80 mm · 540 W máx y 162 W medio por m² · curva hasta 45° por cabinet (22,5° por mitad) · Ø mínimo 1,2 m · IP20 interior'},
 'T-Rent MiniLED 2.6 indoor (500×500)':{w:500,h:500,bw:500,bk:8,p:2.6,px:[192,192],wm:180,wa:90,ok:1,src:'Ficha Charmex T-Rent 2.6 Master: 36 kg · 720 W máx · 360 W medio (por m², 4 cabinets)'},
 'T-Rent LX 3.9 outdoor (500×500)':{w:500,h:500,bw:500,bk:8,p:3.91,px:[128,128],wm:157.5,wa:55,vm:12,ok:1,src:'Ficha Charmex T-Rent LX Outdoor (jun. 2026): 7,5 kg/cabinet · 630 W máx y 220 W medio por m² · IP65 frontal / IP54 trasero · visión mínima ≥ 12 m'},
 'T-Rent LX 2.9 outdoor (500×500)':{w:500,h:500,bw:500,bk:8,p:2.97,px:[168,168],wm:162.5,wa:55,vm:9,ok:1,src:'Ficha Charmex T-Rent LX Outdoor (jun. 2026): 7,3 kg/cabinet · 650 W máx y 220 W medio por m² · IP65 frontal / IP54 trasero · visión mínima ≥ 9 m'},
@@ -617,12 +619,12 @@ return null;}
 const ASP=[['16:9',16/9],['16:10',1.6],['4:3',4/3],['1:1',1],['21:9',21/9],['2:1',2],['3:1',3],['3:2',1.5],['9:16',9/16],['4:1',4]];
 function ledInfo(l){const d=LEDS[l.mo],W=l.cols*d.w/1000,H=l.rows*d.h/1000,r=W/H,a=ASP.find(x=>Math.abs(x[1]-r)/x[1]<.02);
 return {d,W,H,m2:W*H,n:l.cols*l.rows,rx:d.px?l.cols*d.px[0]:0,ry:d.px?l.rows*d.px[1]:0,asp:(a?a[0]+' ':'')+'('+r.toFixed(2)+':1)',ck:l.kg*l.cols*l.rows,bn:ledBars(l),bk:ledBars(l)*(l.hk||0),wm:d.wm?d.wm*l.cols*l.rows:0,wa:d.wa?d.wa*l.cols*l.rows:0};}
-function ledHTML(l,i){const I=ledInfo(l),d=I.d,mx=260,sc=Math.min(mx/I.W,120/I.H),gw=I.W*sc,gh=I.H*sc,cw=gw/l.cols,ch=gh/l.rows;
+function ledHTML(l,i,ta){ta=ta||'';const I=ledInfo(l),d=I.d,mx=260,sc=Math.min(mx/I.W,120/I.H),gw=I.W*sc,gh=I.H*sc,cw=gw/l.cols,ch=gh/l.rows;
 let g='';for(let c=0;c<l.cols;c++)for(let r=0;r<l.rows;r++)g+=`<rect x="${(4+c*cw).toFixed(1)}" y="${(14+r*ch).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="#1d1f24" stroke="#5b606a" stroke-width="1"/>`;
 const bar=l.hb?`<rect x="4" y="6" width="${gw.toFixed(1)}" height="6" rx="1" fill="var(--acc)"/>`:'';
 const amp=I.wm?` · ${f1(I.wm/230)} A a 230 V`:'';
-return `<div class="led"><div class="lg"><label>Columnas<input type="number" min="1" max="60" step="1" value="${l.cols}" data-l="${i}" data-k="cols"></label><label>Filas<input type="number" min="1" max="40" step="1" value="${l.rows}" data-l="${i}" data-k="rows"></label><label>Elevación (cm)<input type="number" min="0" step="10" value="${l.el}" data-l="${i}" data-k="el"></label>
-<label>Cuelgue<select data-l="${i}" data-k="hb"><option value="1"${l.hb?' selected':''}>${ledBn(l)} (${ledBars({...l,hb:1})} uds)</option><option value="0"${l.hb?'':' selected'}>Sin ${ledBw(l)<1000?'bumper':'barra'}</option></select></label>${l.hb?`<label>kg por ${ledBw(l)<1000?'bumper':'barra'}<input type="number" min="0" step="0.5" value="${l.hk}" data-l="${i}" data-k="hk"></label>`:''}</div>
+return `<div class="led"><div class="lg"><label>Columnas<input type="number" min="1" max="60" step="1" value="${l.cols}" data-l="${i}"${ta} data-k="cols"></label><label>Filas<input type="number" min="1" max="40" step="1" value="${l.rows}" data-l="${i}"${ta} data-k="rows"></label><label>Elevación (cm)<input type="number" min="0" step="10" value="${l.el}" data-l="${i}"${ta} data-k="el"></label>
+<label>Cuelgue<select data-l="${i}"${ta} data-k="hb"><option value="1"${l.hb?' selected':''}>${ledBn(l)} (${ledBars({...l,hb:1})} uds)</option><option value="0"${l.hb?'':' selected'}>Sin ${ledBw(l)<1000?'bumper':'barra'}</option></select></label>${l.hb?`<label>kg por ${ledBw(l)<1000?'bumper':'barra'}<input type="number" min="0" step="0.5" value="${l.hk}" data-l="${i}"${ta} data-k="hk"></label>`:''}</div>
 <svg viewBox="0 0 ${(gw+8).toFixed(0)} ${(gh+20).toFixed(0)}" style="max-width:${(gw+8).toFixed(0)}px;width:100%;display:block;margin:8px 0" role="img" aria-label="Pantalla ${l.cols} × ${l.rows} cabinets">${bar}${g}</svg>
 <dl class="ls"><dt>Tamaño</dt><dd>${f2(I.W)} × ${f2(I.H)} m · ${f2(I.m2)} m²</dd><dt>Cabinets</dt><dd>${I.n} (${l.cols} × ${l.rows}) de ${d.w}×${d.h} mm</dd>
 ${d.px?`<dt>Resolución</dt><dd>${I.rx} × ${I.ry} px · ${I.asp}</dd>`:`<dt>Relación</dt><dd>${I.asp}</dd>`}
@@ -630,7 +632,7 @@ ${d.px?`<dt>Resolución</dt><dd>${I.rx} × ${I.ry} px · ${I.asp}</dd>`:`<dt>Rel
 <dt>Potencia</dt><dd>${I.wm?`${f0(I.wm)} W máx · ${f0(I.wa)} W media${amp}`:'— (sin dato en ficha)'}</dd>
 ${d.p?`<dt>Distancia de visión</dt><dd>mín ${d.vm?'≥ '+d.vm+' m (ficha)':'≈ '+f1(d.p)+' m'} · cómoda ≈ ${f1(d.p*3.4)} m</dd>`:''}
 <dt>Altura</dt><dd>borde inferior ${f2(l.el/100)} m · borde superior ${f2(l.el/100+I.H)} m</dd></dl>
-<p class="small" style="margin:4px 0 0">${d.src?esc(d.src)+'. ':'Datos de cabinet orientativos. '}Pantalla centrada en el truss. ${I.bn?`La carga se aplica en ${I.bn} puntos, uno por ${ledBw(l)<1000?'bumper':'barra'}, de ${f1((I.ck+I.bk)/I.bn)} kg cada uno (cabinets de su columna + ${ledBw(l)<1000?'bumper':'barra'}).`:`Sin ${ledBw(l)<1000?'bumper':'barra'}: la carga se aplica en ${l.cols} puntos, uno por columna, de ${f1(I.ck/l.cols)} kg.`}</p></div>`;}
+<p class="small" style="margin:4px 0 0">${d.src?esc(d.src)+'. ':'Datos de cabinet orientativos. '}${ta?'Pantalla por el exterior del círculo, colgada de bumpers. '+(l._cx||''):'Pantalla centrada en el truss. '}${I.bn?`La carga se aplica en ${I.bn} puntos, uno por ${ledBw(l)<1000?'bumper':'barra'}, de ${f1((I.ck+I.bk)/I.bn)} kg cada uno (cabinets de su columna + ${ledBw(l)<1000?'bumper':'barra'}).`:`Sin ${ledBw(l)<1000?'bumper':'barra'}: la carga se aplica en ${l.cols} puntos, uno por columna, de ${f1(I.ck/l.cols)} kg.`}</p></div>`;}
 const fx=(x,c,b,m,q,o)=>{const it=(FIX[c][b]||[]).find(r=>r[0]===m);return ledInit({...(o||{}),x,cat:c,br:b,mo:m,q:q||1,kg:it?it[1]:0,fk:it&&it[2]||0,fl:it&&it[3]||'',fr:it&&it[2]?1:0,n:b+' '+m});};
 const lw=l=>(l.kg+(l.fr&&l.fk?l.fk:0))*(l.q||1)+(isLed(l)?ledBars(l)*(l.hk||0):0);
 const PRE=[
@@ -686,11 +688,11 @@ function pick(list,need,key){return list.find(r=>r[key]>=need);}
 const dynOf=(m,moving)=>{const v=((m&&m.v)||4)/60,c=moving?[1.15,0.51]:[1.10,0.34];return Math.max(1.2,Math.ceil((c[0]+c[1]*v)*100)/100);};
 let REP=null;
 
-function loadItems(A,ta){return A.map((l,i)=>{const c=l.cat||'Otro',brs=Object.keys(FIX[c]),mos=FIX[c][l.br]||[];
-return `<div class="item fx">${ta?`<input type="number" step="5" value="${l.a||0}" data-l="${i}"${ta} data-k="a" aria-label="Ángulo (°)" title="Ángulo en grados desde M1">`:isLed(l)?`<span class="ctr" title="Centrada en el truss">Centro<br>${f2(S.L/2)} m</span>`:`<input type="number" step="0.1" value="${l.x}" data-l="${i}"${ta} data-k="x" aria-label="Posición (m)">`}<select data-l="${i}"${ta} data-k="cat" aria-label="Tipo de carga">${Object.keys(FIX).filter(k=>!ta||k!=='Pantallas LED').map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}</select><button class="btn x" data-dl="${i}"${ta} aria-label="Quitar">✕</button>${ta?`<div class="r" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><span class="u">Colocación</span><select data-l="${i}"${ta} data-k="rp" aria-label="Colocación"><option value="0"${l.rp?'':' selected'}>En el ángulo indicado</option><option value="1"${l.rp?' selected':''}>Repartidas en el círculo</option></select></div>`:''}
+function loadItems(A,ta){return A.map((l,i)=>{const c=l.cat||'Otro',brs=Object.keys(FIX[c]).filter(b=>!(ta&&c==='Pantallas LED')||FIX[c][b].some(m=>LEDS[m[0]]&&LEDS[m[0]].flex)),mos=(FIX[c][l.br]||[]).filter(m=>!(ta&&c==='Pantallas LED')||(LEDS[m[0]]&&LEDS[m[0]].flex));
+return `<div class="item fx">${ta?`<input type="number" step="5" value="${l.a||0}" data-l="${i}"${ta} data-k="a" aria-label="Ángulo (°)" title="Ángulo en grados desde M1">`:isLed(l)?`<span class="ctr" title="Centrada en el truss">Centro<br>${f2(S.L/2)} m</span>`:`<input type="number" step="0.1" value="${l.x}" data-l="${i}"${ta} data-k="x" aria-label="Posición (m)">`}<select data-l="${i}"${ta} data-k="cat" aria-label="Tipo de carga">${Object.keys(FIX).map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}</select><button class="btn x" data-dl="${i}"${ta} aria-label="Quitar">✕</button>${ta?`<div class="r" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><span class="u">Colocación</span><select data-l="${i}"${ta} data-k="rp" aria-label="Colocación"><option value="0"${l.rp?'':' selected'}>${isLed(l)?'Centrada en el ángulo (columnas)':'En el ángulo indicado'}</option><option value="1"${l.rp?' selected':''}>${isLed(l)?'Círculo completo (360°)':'Repartidas en el círculo'}</option></select></div>`:''}
 ${c==='Otro'?`<div class="r" style="grid-template-columns:minmax(0,1fr)"><input value="${esc(l.n||'')}" data-l="${i}"${ta} data-k="n" aria-label="Descripción" placeholder="Descripción"></div>`:`<div class="r"><select data-l="${i}"${ta} data-k="br" aria-label="Fabricante">${brs.map(b=>`<option${b===l.br?' selected':''}>${esc(b)}</option>`).join('')}</select><select data-l="${i}"${ta} data-k="mo" aria-label="Modelo">${mos.map(m=>`<option value="${esc(m[0])}"${m[0]===l.mo?' selected':''}>${esc(m[0])} · ${f1(m[1])} kg</option>`).join('')}</select></div>`}
-${c==='Proyectores'?`<div class="r" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><span class="u">¿Va con frame?</span><select data-l="${i}"${ta} data-k="fr" aria-label="¿Va con frame?"><option value="1"${l.fr?' selected':''}>Sí${l.fl?', '+esc(l.fl):''} (+${f1(l.fk||0)} kg/ud)</option><option value="0"${l.fr?'':' selected'}>No</option></select></div>`:''}${isLed(l)?ledHTML(l,i):''}<div class="q">${isLed(l)?`<span class="qn">${l.q}</span>`:`<input type="number" min="1" step="1" value="${l.q||1}" data-l="${i}"${ta} data-k="q" aria-label="Unidades">`}<span class="u">uds ×</span><input type="number" min="0" step="0.1" value="${l.kg}" data-l="${i}"${ta} data-k="kg" aria-label="Peso por unidad (kg)"><span class="u">kg =</span><span class="tot" data-tot="${ta?'c':''}${i}">${f1(lw(l))} kg${isLed(l)&&ledBars(l)?' <small>(con '+(ledBw(l)<1000?'bumpers':'barras')+')</small>':''}</span></div></div>`;}).join('');}
-function clists(){$('cloads').innerHTML=loadItems(CL,' data-a="c"')+'<p class="small" style="margin:0">Ángulo en grados medido desde M1 (arriba) en sentido horario · tipo · fabricante y modelo · unidades × kg. "Repartidas" coloca las unidades a la misma distancia empezando en ese ángulo.</p>';}
+${c==='Proyectores'?`<div class="r" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><span class="u">¿Va con frame?</span><select data-l="${i}"${ta} data-k="fr" aria-label="¿Va con frame?"><option value="1"${l.fr?' selected':''}>Sí${l.fl?', '+esc(l.fl):''} (+${f1(l.fk||0)} kg/ud)</option><option value="0"${l.fr?'':' selected'}>No</option></select></div>`:''}${isLed(l)?ledHTML(l,i,ta):''}<div class="q">${isLed(l)?`<span class="qn">${l.q}</span>`:`<input type="number" min="1" step="1" value="${l.q||1}" data-l="${i}"${ta} data-k="q" aria-label="Unidades">`}<span class="u">uds ×</span><input type="number" min="0" step="0.1" value="${l.kg}" data-l="${i}"${ta} data-k="kg" aria-label="Peso por unidad (kg)"><span class="u">kg =</span><span class="tot" data-tot="${ta?'c':''}${i}">${f1(lw(l))} kg${isLed(l)&&ledBars(l)?' <small>(con '+(ledBw(l)<1000?'bumpers':'barras')+')</small>':''}</span></div></div>`;}).join('');}
+function clists(){CL.forEach(l=>{if(l.cat==='Pantallas LED'&&!(LEDS[l.mo]&&LEDS[l.mo].flex)){const b='Traulux',m=FIX['Pantallas LED'][b].find(r=>LEDS[r[0]]&&LEDS[r[0]].flex);Object.assign(l,{br:b,mo:m[0],kg:m[1],n:b+' '+m[0]});ledInit(l);}if(isLed(l))ledCirc(l);});$('cloads').innerHTML=loadItems(CL,' data-a="c"')+'<p class="small" style="margin:0">Ángulo en grados medido desde M1 (arriba) en sentido horario · tipo · fabricante y modelo · unidades × kg. "Repartidas" coloca las unidades a la misma distancia empezando en ese ángulo.</p>';}
 function lists(){
 const mopt=MOTORS.map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.model)} · ${m.wll} kg ${m.cls}</option>`).join('');
 $('sups').innerHTML=S.sups.map((s,i)=>`<div class="item mo"><input type="number" step="0.1" value="${s.x}" data-s="${i}" data-k="x" aria-label="Posición motor ${i+1} (m)"><select data-s="${i}" data-k="m" aria-label="Modelo motor ${i+1}">${mopt}</select><button class="btn x" data-ds="${i}" aria-label="Quitar">✕</button><select class="hsel" data-s="${i}" data-k="h" aria-label="Atado motor ${i+1}"><option value="">Atado: el general</option>${HB.map(h=>`<option value="${h.id}"${s.h===h.id?' selected':''}>Atado ${h.id}${h.n>1?' · 2 eslingas':''} — ${esc(h.d)}</option>`).join('')}</select></div>`).join('')+'<p class="small" style="margin:0">Posición (m desde el extremo izquierdo) · modelo · atado</p>';
@@ -825,6 +827,57 @@ const nt=doc.splitTextToSize(asc('Cálculo orientativo basado en un modelo de vi
 // pie
 const np=doc.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.setDrawColor(211,214,219);doc.line(M,284,PW-M,284);doc.text(asc('Creative Rent · Calculadora de carga truss y rigging'+(pj?' · '+pj:'')),M,288.5);doc.text(`${i} / ${np}`,PW-M,288.5,{align:'right'});}
 const slug=(pj||'calculo').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'calculo',fn=`calculo-truss-${slug}-${now.toISOString().slice(0,10)}.pdf`;
+const blob=doc.output('blob');
+if(DL){try{await DL.save({filename:fn,data:blob});msg.textContent='PDF guardado: '+fn;}catch(e){const c=e&&e.code;msg.textContent=c==='declined'?'Descarga cancelada.':c==='rate_limited'?'Hay otra descarga pendiente; inténtalo en unos segundos.':c==='host_unavailable'?'Esta app no puede guardar archivos: abre la calculadora en un navegador o en el ordenador.':'No se pudo guardar el PDF ('+(c||'error')+').';}}
+else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);msg.textContent='PDF generado: '+fn;}
+}catch(e){msg.textContent=e.message||'No se pudo generar el PDF.';}finally{btn.disabled=false;}}
+/* PDF del truss circular: mismo formato que el del cálculo */
+async function makeCPDF(){const msg=$('cpdfmsg'),btn=$('cpdf');btn.disabled=true;msg.textContent='Generando PDF…';
+try{await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+circ();const R=CREP;if(!R)throw new Error('Corrige el cálculo del círculo antes de exportar.');
+const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),PW=210,M=14,P=R.P;let y;const ACC=[217,74,40],INK=[20,21,24],MUT=[91,96,106];
+doc.setFillColor(20,21,24);doc.rect(0,0,PW,26,'F');
+try{const lg=await svgPNG(document.querySelector('header .logo, .logo'),4);const lh=11;doc.addImage(lg.url,'PNG',M,7.5,lh*lg.w/lg.h,lh);}catch(e){}
+doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(asc('Cálculo de cargas · truss circular'),PW-M,12,{align:'right'});
+doc.setFont('helvetica','normal');doc.setFontSize(9);const now=new Date();doc.text(asc(now.toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'})+' · '+now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})),PW-M,18,{align:'right'});
+y=34;doc.setTextColor(...INK);const pj=$('proj').value.trim(),rs=$('resp').value.trim(),lu=$('lugar').value.trim();
+doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(asc(pj||'Proyecto sin nombre'),M,y);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...MUT);
+const sub=[lu&&('Lugar: '+lu),rs&&('Responsable: '+rs)].filter(Boolean).join('   ·   ');if(sub){y+=5;doc.text(asc(sub),M,y);}y+=4;
+try{const im=await svgPNG(document.querySelector('#cfig svg'),2);let h=110,w=h*im.w/im.h;if(w>PW-2*M){w=PW-2*M;h=w*im.h/im.w;}doc.addImage(im.url,'PNG',(PW-w)/2,y,w,h);y+=h+8;}catch(e){}
+const head=(t)=>{if(y>262){doc.addPage();y=18;}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...ACC);doc.text(asc(t),M,y);y+=2;};
+const tbl=(o)=>{doc.autoTable(Object.assign({startY:y,margin:{left:M,right:M,top:16,bottom:18},styles:{font:'helvetica',fontSize:8.5,cellPadding:1.6,textColor:INK,lineColor:[211,214,219],lineWidth:.1,overflow:'linebreak'},headStyles:{fillColor:[236,237,239],textColor:INK,fontStyle:'bold'},alternateRowStyles:{fillColor:[250,250,251]},theme:'grid'},o));y=doc.lastAutoTable.finalY+7;};
+const A=a=>a.map(r=>r.map(asc));
+head('Resultados');
+tbl({body:A([['Momento máximo',f1(R.Mx)+' kNm',f0(R.mu)+' % de '+f1(R.adm)+' kNm (M adm '+f1(P.M)+' × '+f2(R.fc)+' por curvatura)'],['Cortante máximo',f1(R.Vk)+' kN',f0(R.vu)+' % de '+f1(P.V)+' kN'],['Motor más cargado',R.cap?f0(R.hw)+' %':'NO',R.note||'de su CMU efectiva'],['Peso total',f0(R.tot)+' kg','truss '+f0(P.kgm*R.per)+' kg · cargas '+f0(R.loadKg)+' kg']]),
+ didParseCell:d=>{if(d.section==='body'&&d.column.index===1){d.cell.styles.fontStyle='bold';const v=[R.mu,R.vu,R.hw,0][d.row.index];d.cell.styles.textColor=v>100?[180,35,24]:v>85?[161,92,0]:[29,122,58];}},columnStyles:{0:{cellWidth:50},1:{cellWidth:35}}});
+head('Estructura y condiciones');
+tbl({body:A([['Truss',`${P.brand||''} ${P.model} · ${TYPES[P.type]} ${P.w} mm · ${f1(P.kgm)} kg/m · M adm ${f1(P.M)} kNm · V adm ${f1(P.V)} kN`],['Círculo','Ø '+f1(R.D)+' m · perímetro '+f2(R.per)+' m · '+R.N+' puntos equidistantes (M1 arriba, sentido horario)'],['Carga repartida extra',f1(R.ux)+' kg/m'],['Motor',R.m.brand+' '+R.m.model+' · '+R.m.wll+' kg '+R.m.cls],
+['Montaje del motor',R.climb?'Trepador (motor en el truss)':'Fijo arriba (gancho abajo)'],['Largo de cadena',f1(R.chain)+' m'],['Atado general',R.hb.id+' (x '+f1(R.hf)+') · '+R.hb.d],
+['Personas debajo',R.people?'Sí':'No'],['Cable de seguridad secundario',R.second?'Sí':'No'],['Factor dinámico','x '+f2(R.dyn)+' automático (EN 13001-2 según velocidad del motor, mínimo 1,2)']]),columnStyles:{0:{cellWidth:50,fontStyle:'bold'}}});
+head('Cargas');
+const LB=CL.map(l=>{const led=isLed(l);let ex='';if(led){const I=ledInfo(l),G=l._g||{};ex=`${l.cols}x${l.rows} cabinets · ${f2(I.W)}x${f2(I.H)} m · ${I.n} x ${f1(l.kg)} kg`+(I.bn?` + ${I.bn} bumpers x ${f1(l.hk)} kg`:'')+(G.Rs?` · radio ${f2(G.Rs)} m · ${f1(G.ang)}°/cabinet`:'')+(I.wm?` · ${f0(I.wm)} W máx`:'');}
+else if(l.cat==='Proyectores'&&l.fr&&l.fk)ex=`con frame (+${f1(l.fk)} kg/ud)`;
+return [led?(l.rp?'360°':f0(l.a||0)+'° (centro)'):f0(l.a||0)+'°'+(l.rp?' repartidas':''),TNAME[ftype(l)]||l.cat,(l.cat==='Otro'?(l.n||'—'):l.br+' '+l.mo)+(ex?'\n'+ex:''),String(l.q||1),led?'—':f1(l.kg+(l.fr&&l.fk?l.fk:0)),f1(lw(l))];});
+tbl({head:[['Posición','Tipo','Equipo','Uds','kg/ud','Total kg']],body:A(LB),foot:[['','','Total cargas','','',f1(R.loadKg)]],footStyles:{fillColor:[255,232,220],textColor:INK,fontStyle:'bold'},columnStyles:{0:{cellWidth:24},1:{cellWidth:26},3:{cellWidth:12,halign:'right'},4:{cellWidth:16,halign:'right'},5:{cellWidth:20,halign:'right'}}});
+const hbEl=str=>new DOMParser().parseFromString(str.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml').documentElement;
+let HI=null;try{HI=await svgPNG(hbEl(hbSVG(R.hb,{second:R.second})),4);}catch(e){}
+head('Material por punto de colgado');
+tbl({head:[['Punto','Reacción','x din.','Uso motor','Atado','Eslinga redonda','Grillete truss','Grillete techo','Cable seg.','Carga techo']],
+body:A(R.PT.map(p=>['M'+(p.i+1)+'\n'+f0(p.i*360/R.N)+'°',f0(p.Rk)+' kg',f2(R.dyn)+'\n'+f0(p.Rk*R.dyn)+' kg',R.cap?f0(p.hu)+' %\n('+f0(p.hoist)+'/'+f0(R.cap)+' kg)':'NO',R.hb.id,p.sl?(R.hb.n>1?'2 x ':'')+p.sl[1]+' '+p.sl[0]/1000+' t':'—',p.sh1?p.sh1[0]+' · '+f2(p.sh1[2]/1000)+' t':'—',p.sh2?p.sh2[0]+' · '+f2(p.sh2[2]/1000)+' t':'—',R.second?(p.wr?'Ø'+p.wr[0]+' mm':'—'):'no',f0(p.roof)+' kg'])),
+styles:{font:'helvetica',fontSize:7.5,cellPadding:1.3,textColor:INK,lineColor:[211,214,219],lineWidth:.1},columnStyles:{4:{cellWidth:22,cellPadding:{top:1.3,bottom:1.3,right:1.3,left:12},minCellHeight:15}},
+didDrawCell:d=>{if(d.section==='body'&&d.column.index===4&&HI)doc.addImage(HI.url,'PNG',d.cell.x+1,d.cell.y+1,10,10*HI.h/HI.w);},didParseCell:d=>{if(d.section==='body'&&d.column.index===3&&R.PT[d.row.index].hu>100)d.cell.styles.textColor=[180,35,24];}});
+// lista de material
+const MT=new Map(),add=(k,n)=>MT.set(k,(MT.get(k)||0)+n);add(`Motor ${R.m.brand} ${R.m.model} · ${R.m.wll} kg ${R.m.cls}`,R.N);
+R.PT.forEach(p=>{if(p.sl)add(`Eslinga redonda ${p.sl[1]} ${p.sl[0]/1000} t (atado ${R.hb.id})`,R.hb.n);if(p.sh1)add(`Grillete de lira ${p.sh1[0]} · ${f2(p.sh1[2]/1000)} t (truss)`,1);if(p.sh2)add(`Grillete de lira ${p.sh2[0]} · ${f2(p.sh2[2]/1000)} t (techo / punto)`,1);if(R.second&&p.wr)add(`Cable de seguridad Ø${p.wr[0]} mm`,1);if(R.hb.id.startsWith('Bu'))add('Grillete de unión para 2 eslingas',1);});
+CL.filter(isLed).forEach(l=>{if(ledBars(l))add(`Bumper 0,5 m ${l.br} (${l.mo})`,ledBars(l));add(`Cabinet ${l.br} ${l.mo}`,l.cols*l.rows);});
+head('Lista de material');tbl({head:[['Cant.','Material']],body:A([...MT].map(([k,n])=>[String(n),k])),columnStyles:{0:{cellWidth:16,halign:'right',fontStyle:'bold'}}});
+head('Resumen de pesos');const mot=R.N*(R.body+R.chW);
+tbl({body:A([['Peso propio truss ('+f1(P.kgm)+' kg/m × '+f2(R.per)+' m)',f0(P.kgm*R.per)+' kg'],['Carga repartida extra',f0(R.ux*R.per)+' kg'],['Cargas',f0(R.loadKg)+' kg'],['Suma de reacciones (comprobación)',f0(R.PT.reduce((a,p)=>a+p.Rk,0))+' kg'],['Motores + cadena',f0(mot)+' kg'],['Total al techo',f0(R.tot+mot)+' kg']]),columnStyles:{1:{halign:'right',cellWidth:40}},didParseCell:d=>{if(d.row.index===5)d.cell.styles.fontStyle='bold';}});
+if(R.cm.length){head('Avisos');tbl({body:A(R.cm.map(c=>[c[0]])),styles:{font:'helvetica',fontSize:8.5,textColor:[161,92,0],cellPadding:1.6}});}
+head('Notas');doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);
+doc.text(doc.splitTextToSize(asc('Cálculo orientativo: el círculo se modela como una viga continua cerrada (desenrollada) y el momento admisible se reduce con el factor por curvatura; no incluye la torsión de las cargas descentradas. Compara con la tabla oficial del fabricante del círculo y haz que lo revise una persona competente. Todo el rigging se dimensiona como mínimo a la CMU del motor.'),PW-2*M),M,y+2);
+const np=doc.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.setDrawColor(211,214,219);doc.line(M,284,PW-M,284);doc.text(asc('Creative Rent · Truss circular'+(pj?' · '+pj:'')),M,288.5);doc.text(`${i} / ${np}`,PW-M,288.5,{align:'right'});}
+const slug=(pj||'circulo').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'circulo',fn=`calculo-circulo-${slug}-${now.toISOString().slice(0,10)}.pdf`;
 const blob=doc.output('blob');
 if(DL){try{await DL.save({filename:fn,data:blob});msg.textContent='PDF guardado: '+fn;}catch(e){const c=e&&e.code;msg.textContent=c==='declined'?'Descarga cancelada.':c==='rate_limited'?'Hay otra descarga pendiente; inténtalo en unos segundos.':c==='host_unavailable'?'Esta app no puede guardar archivos: abre la calculadora en un navegador o en el ordenador.':'No se pudo guardar el PDF ('+(c||'error')+').';}}
 else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);msg.textContent='PDF generado: '+fn;}
@@ -1006,8 +1059,15 @@ sv+=`<rect x="${x1+17}" y="${yg-6}" width="${x2-x1-34}" height="16" fill="none" 
 <text x="${x1+24}" y="${(yg+yb)/2}" font-size="12" fill="var(--muted)">${f1(H)} m</text><text x="${W/2}" y="${yb+4}" text-anchor="middle" font-size="12" fill="var(--muted)">${T.brand} ${T.sys} · ${N} torres · ${f0(Math.max(...rows.map(r=>r[1])))} kg máx. por torre</text>`;
 el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Alzado de las torres de ground support">${sv}</svg>`;}
 
-let CL=null;
-function circPts(per){const out=[];CL.forEach(l=>{const q=l.q||1,u=lw(l)/q,a0=((+l.a||0)%360+360)%360;
+let CL=null,CREP=null;
+/* Pantalla LED flexible por el exterior del círculo: un punto de carga por bumper (una columna), repartidos por el arco */
+function ledCirc(l){const T=TRUSS[+$('ci_t').value],D=Math.max(1,+$('ci_d').value||1),d=LEDS[l.mo],cw=d.w/1000,R0=D/2+T.w/2000+.05;
+if(l.rp){l.cols=Math.ceil(2*Math.PI*R0/cw-1e-9);l.q=l.cols*l.rows;}
+const Rs=l.rp?l.cols*cw/(2*Math.PI):R0,ang=cw/Rs*180/Math.PI,span=l.cols*ang,ok=ang<=(d.flex||0)+1e-9;
+l._g={Rs,ang,span,ok,full:!!l.rp,over:!l.rp&&span>360+1e-6,gap:Rs-(D/2+T.w/2000)};
+l._cx=`Radio de la pantalla ${f2(Rs)} m (${f0((Rs-(D/2+T.w/2000))*1000)} mm por fuera del truss) · cada cabinet se curva ${f1(ang)}° (máx. ${d.flex}°) · ocupa ${f0(Math.min(360,span))}° del círculo.`;return l._g;}
+function circPts(per){const out=[];CL.forEach(l=>{if(isLed(l)){const G=ledCirc(l),n=l.cols,k=lw(l)/n,a0=+l.a||0;for(let j=0;j<n;j++){const ang=G.full?a0+(j+.5)*360/n:a0+(j-(n-1)/2)*G.ang;out.push({l,kg:k,ang:((ang%360)+360)%360,led:1});}return;}
+const q=l.q||1,u=lw(l)/q,a0=((+l.a||0)%360+360)%360;
 if(l.rp)for(let j=0;j<q;j++)out.push({l,kg:u,ang:(a0+j*360/q)%360});else out.push({l,kg:lw(l),ang:a0});});return out.map(o=>({...o,s:o.ang/360*per}));}
 function circ(){if(!CL){CL=[fx(0,'Iluminación','Meanreal','Spot MP600',8,{a:0,rp:1}),fx(22.5,'Iluminación','Meanreal','Wash 1925',8,{rp:1})];CL[1].a=22.5;CL[0].x=CL[1].x=0;clists();}
 const P0=TRUSS[+$('ci_t').value],P={...P0,...(()=>{const A=Math.PI/4*(P0.d**2-(P0.d-2*P0.t)**2),sq=P0.w-P0.d,sh=P0.h-P0.d;return {A,I:({L:A*sq*sq/2,T:A*(sq*Math.sqrt(3)/2)**2*2/3,S:A*sq*sq,R:A*sh*sh}[P0.type])*1e-12};})()},
@@ -1029,15 +1089,27 @@ const hw=Math.max(...PT.map(p=>p.hu)),seg=Math.max(2,Math.ceil(per/3.2));
 const k=(t,v,u,l)=>`<div class="kpi ${u>100?'bad':'ok'}"><span>${t}</span><b>${v}</b><span>${l}</span><div class="bar"><i style="width:${Math.min(100,u)}%"></i></div></div>`;
 $('ckpi').innerHTML=k('Momento máximo',f1(Mx)+' kNm',mu,`${f0(mu)} % de ${f1(adm)} kNm`)+k('Cortante',f1(Vk)+' kN',vu,`${f0(vu)} % de ${f1(P.V)} kN`)+k('Motor más cargado',cap?f0(hw)+' %':'NO',hw,note||`${f0(Math.max(...PT.map(p=>p.hoist)))} / ${f0(cap)} kg`)+`<div class="kpi"><span>Peso total</span><b>${f0(tot)} kg</b><span>truss ${f0(P.kgm*per)} · cargas ${f0(loadKg)} kg · ≈ ${seg} segmentos</span></div>`;
 $('cpts').innerHTML=`<thead><tr><th>Punto</th><th>Reacción</th><th>Uso motor</th><th>Eslinga</th><th>Grillete truss</th><th>Grillete techo</th><th>Cable seguridad</th><th>Carga en techo</th></tr></thead><tbody>`+PT.map(p=>`<tr><td data-l="Punto"><b>M${p.i+1}</b> · ${f0(p.i*360/N)}°</td><td data-l="Reacción" class="n">${f0(p.Rk)} kg<br><span class="small">× ${f2(dyn)} = ${f0(p.Rk*dyn)} kg</span></td><td data-l="Uso motor"><span class="tag ${p.hu>100?'bad':p.hu>85?'w':'ok'}">${cap?f0(p.hu)+' %':'NO'}</span></td><td data-l="Eslinga">${p.sl?`<div class="pimg">${slImg(p.sl).replace('width="120" height="44"','width="54" height="20"')}<span>${hb.n>1?'2 × ':''}${p.sl[1]} ${p.sl[0]/1000} t</span></div>`:'—'}</td><td data-l="Grillete truss" class="n">${p.sh1?p.sh1[0]+' · '+f2(p.sh1[2]/1000)+' t':'—'}</td><td data-l="Grillete techo" class="n">${p.sh2?p.sh2[0]+' · '+f2(p.sh2[2]/1000)+' t':'—'}</td><td data-l="Cable seguridad" class="n">${second?(p.wr?'Ø'+p.wr[0]+' mm':'—'):'no usado'}</td><td data-l="Carga en techo" class="n">${f0(p.roof)} kg</td></tr>`).join('')+`</tbody><tfoot><tr><td colspan="8" class="small">Atado general ${hb.id} (× ${String(hf).replace('.',',')}) · ${esc(m.brand)} ${esc(m.model)}</td></tr></tfoot>`;
+// avisos
+const cm=[];if(mu>100)cm.push(['El momento supera el admisible del círculo: añade puntos de colgado o reduce carga.','err']);if(vu>100)cm.push(['El cortante supera el admisible.','err']);
+if(hw>100)cm.push([cap?'Algún motor supera su CMU efectiva.':note,'err']);
+CL.filter(isLed).forEach(l=>{const G=l._g;if(!G)return;if(!G.ok)cm.push([`${l.mo}: cada cabinet tendría que curvarse ${f1(G.ang)}° y el máximo es ${LEDS[l.mo].flex}°. Aumenta el diámetro.`,'err']);
+if(G.over)cm.push([`${l.mo}: ${l.cols} columnas ocupan ${f0(G.span)}°, más que el círculo. Usa "Círculo completo" o quita columnas.`,'err']);
+cm.push([`${l.mo} colgada por fuera: la carga queda descentrada (a ${f0(G.gap*1000)} mm por fuera del truss) y hace girar el truss. Cuelga los bumpers con abrazaderas a los dos cordones exteriores y reparte los motores para equilibrar.`,'warn']);});
+if(D<1.2)cm.push(['Diámetro por debajo de 1,2 m: fuera del rango de la pantalla flexible.','']);
+$('cmsgs').innerHTML=cm.map(([t,c])=>`<p class="alert ${c}">${t}</p>`).join('');
+CREP={P,D,N,ux,fc,m,climb,chain,people,second,moving,hb,hf,dyn,PT,pts,Mx,adm,mu,Vk,vu,hw,cap,note,tot,loadKg,per,body,chW,cm};
 // planta
-const el=$('cfig');el.style.height=Math.max(300,Math.min(460,el.clientWidth*.8))+'px';const W=el.clientWidth,H=el.clientHeight,cx=W/2,cy=H/2,rr=Math.min(W,H)/2-56;
+const el=$('cfig');el.style.height=Math.max(300,Math.min(460,el.clientWidth*.8))+'px';const W=el.clientWidth,H=el.clientHeight,cx=W/2,cy=H/2,gx=Math.max(1,...CL.filter(isLed).map(l=>l._g?l._g.Rs/(D/2):1)),rr=(Math.min(W,H)/2-56)/gx;
 let sv2=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="var(--steel)" stroke-width="14" stroke-opacity=".35"/><circle cx="${cx}" cy="${cy}" r="${rr+5}" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${rr-5}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
 for(let i=0;i<seg;i++){const a=i/seg*2*Math.PI;sv2+=`<line x1="${cx+(rr-9)*Math.cos(a)}" y1="${cy+(rr-9)*Math.sin(a)}" x2="${cx+(rr+9)*Math.cos(a)}" y2="${cy+(rr+9)*Math.sin(a)}" stroke="var(--muted)" stroke-width="1.5"/>`;}
 const P2=(ang,rad)=>{const a=-Math.PI/2+ang/180*Math.PI;return [cx+rad*Math.cos(a),cy+rad*Math.sin(a)];};
-const ic=Math.max(.3,Math.min(.7,rr/300));
-pts.forEach(p=>{const [x,y]=P2(p.ang,rr),[xi,yi]=P2(p.ang,rr-14-20*ic),t=ftype(p.l);sv2+=`<circle cx="${x}" cy="${y}" r="3" fill="var(--acc)"/><g transform="translate(${xi} ${yi}) scale(${ic}) translate(0 -18)">${ico(t,0,0)}</g>`;});
-PT.forEach(p=>{const ang=p.i*360/N,[x,y]=P2(ang,rr),[lx0,ly0]=P2(ang,rr+34),side=Math.abs(lx0-cx)>rr*.6&&W<560,lx=side?Math.min(Math.max(x,48),W-48):lx0,ly=side?y-20:ly0,bad=p.hu>100;
-sv2+=`<g transform="translate(${x} ${y})"><rect x="-11" y="-10" width="22" height="20" rx="4" fill="${bad?'var(--bad)':'#2c2f35'}" stroke="#4a4f58"/><rect x="-7" y="-6" width="14" height="9" rx="2" fill="#1b1d21"/><rect x="1" y="4" width="6" height="2.5" fill="#d22b2b"/></g><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${bad?'var(--bad)':'var(--ink)'}" stroke="var(--card)" stroke-width="3" paint-order="stroke">M${p.i+1} · ${f0(p.Rk)} kg</text>`;});
+const ic=Math.max(.3,Math.min(.7,rr/300));let rL=rr;
+CL.filter(isLed).forEach(l=>{const G=l._g;if(!G)return;const rS=rr*G.Rs/(D/2)+4;rL=Math.max(rL,rS);const n=l.cols,a0=+l.a||0;
+for(let j=0;j<n;j++){const c=G.full?a0+(j+.5)*360/n:a0+(j-(n-1)/2)*G.ang,h=G.full?180/n:G.ang/2,[x1,y1]=P2(c-h,rS),[x2,y2]=P2(c+h,rS);
+sv2+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${G.ok?'#1d1f24':'var(--bad)'}" stroke-width="7"/><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#5b606a" stroke-width="1" stroke-dasharray="0 ${(Math.hypot(x2-x1,y2-y1)-.5).toFixed(1)} 1 0"/>`;}});
+pts.filter(p=>!p.led).forEach(p=>{const [x,y]=P2(p.ang,rr),[xi,yi]=P2(p.ang,rr-14-20*ic),t=ftype(p.l);sv2+=`<circle cx="${x}" cy="${y}" r="3" fill="var(--acc)"/><g transform="translate(${xi} ${yi}) scale(${ic}) translate(0 -18)">${ico(t,0,0)}</g>`;});
+PT.forEach(p=>{const ang=p.i*360/N,[x,y]=P2(ang,rr),[lx0,ly0]=P2(ang,rL+30),side=Math.abs(lx0-cx)>rr*.6&&W<560,lx=side?Math.min(Math.max(x,48),W-48):lx0,ly=side?y-20:ly0,bad=p.hu>100;
+sv2+=`<g transform="translate(${x} ${y})"><rect x="-11" y="-10" width="22" height="20" rx="4" fill="${bad?'var(--bad)':'#2c2f35'}" stroke="#4a4f58"/><rect x="-7" y="-6" width="14" height="9" rx="2" fill="#1b1d21"/><rect x="1" y="4" width="6" height="2.5" fill="#d22b2b"/></g><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${bad?'var(--bad)':'var(--ink)'}">M${p.i+1} · ${f0(p.Rk)} kg</text>`;});
 sv2+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">Ø ${f1(D)} m</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="13" fill="var(--muted)">${P.brand} ${P.model} · ${N} motores</text><text x="${cx}" y="${cy+34}" text-anchor="middle" font-size="12" fill="var(--muted)">cargas ${f0(loadKg)} kg</text>`;
 el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vista en planta del círculo con motores y cargas">${sv2}</svg>`;}
 
@@ -1065,7 +1137,7 @@ if(k==='mo'){const m=FIX[l.cat][l.br].find(r=>r[0]===t.value);Object.assign(l,{m
 l[k]=k==='n'?t.value:Math.max(k==='q'?1:-1e9,+t.value||0);if(k==='rp'){L_();C_();return;}const tt=document.querySelector(`[data-tot="${cc?'c':''}${i}"]`);if(tt)tt.textContent=f1(lw(l))+' kg';C_();return;}
 if(['b_p','b_d','b_a','b_b'].includes(t.id))return bridle();
 if(t.id==='qm'||t.id==='qt'||t.id==='qc')return catalogs();
-if(t.closest('#circ'))return circ();
+if(t.closest('#circ')){if(['ci_d','ci_t'].includes(t.id))clists();return circ();}
 if(t.id==='g_s'){$('g_b').value=TOWERS[+t.value].base;$('g_e').value='mot';const P=TRUSS.find(x=>x.model===TOWERS[+t.value].ser);if(P)$('g_t').value=P.id;}
 if(t.closest('#gs'))return gs();
 if(t.id==='truss2')return ltab();
@@ -1076,6 +1148,7 @@ if(t.dataset.hb){$('hitch').value=t.dataset.hb;lists();calc();return;}
 if(t.dataset.ds!==undefined){S.sups.splice(+t.dataset.ds,1);lists();calc();}
 else if(t.dataset.dl!==undefined&&t.dataset.a==='c'){CL.splice(+t.dataset.dl,1);clists();circ();}
 else if(t.dataset.dl!==undefined){S.loads.splice(+t.dataset.dl,1);lists();calc();}
+else if(t.id==='cpdf'){makeCPDF();}
 else if(t.id==='addCL'){CL.push(fx(0,'Iluminación','Meanreal','Spot MP600',1,{a:0,rp:0}));clists();circ();}
 else if(t.id==='addS'){S.sups.push({x:Math.round(S.L/2*10)/10,m:DY1});lists();calc();}
 else if(t.id==='pdf'){makePDF();}
