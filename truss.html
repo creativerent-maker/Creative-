@@ -790,11 +790,24 @@ else if(l.cat==='Proyectores'&&l.fr&&l.fk)extra=`con frame (+${f1(l.fk)} kg/ud)$
 return [led?'centro '+f2(S.L/2):f2(l.x),TNAME[t]||l.cat,l.cat==='Otro'?(l.n||'—'):(l.br+' '+l.mo)+(extra?'\n'+extra:''),led?String(l.q):String(l.q||1),led?'—':f1(l.kg+(l.fr&&l.fk?l.fk:0)),f1(lw(l))];});
 const tot=S.loads.reduce((a,l)=>a+((isLed(l)||(l.x>=0&&l.x<=S.L))?lw(l):0),0);
 tbl({head:[['Pos. (m)','Tipo','Equipo','Uds','kg/ud','Total kg']],body:A(LB),foot:[['','','Total cargas puntuales','','',f1(tot)]],footStyles:{fillColor:[255,232,220],textColor:INK,fontStyle:'bold'},columnStyles:{0:{cellWidth:20},1:{cellWidth:28},3:{cellWidth:12,halign:'right'},4:{cellWidth:16,halign:'right'},5:{cellWidth:20,halign:'right'}}});
+// dibujos de atado (uno por punto, verde o rojo)
+const hbEl=str=>new DOMParser().parseFromString(str.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml').documentElement;
+const HIM=await Promise.all(R.PT.map(p=>svgPNG(hbEl(hbSVG(HB.find(h=>h.id===p.hb)||HB[0],{col:p.hok?'#2e8b3a':'#c0281c',second:R.second})),4).catch(()=>null)));
 // material por punto
 head('Material por punto de colgado');
 tbl({head:[['Punto','Reacción','x din.','Motor / uso','Atado','Eslinga redonda','Grillete truss','Grillete techo','Cable seg.','Carga techo']],
 body:A(R.PT.map(p=>[p.n+'\n'+f2(p.x)+' m',f0(p.R)+' kg',f2(p.dyn)+'\n'+f0(p.Rd)+' kg',p.mo+'\n'+p.use+' ('+f0(p.hoist)+'/'+f0(p.cap)+' kg)'+(p.note?'\n'+p.note:''),p.hb+'\n'+(p.hok?'Correcto':'NO VÁLIDO')+(p.hbad.length?'\n'+p.hbad.join(' '):''),(p.hn>1?'2 x ':'')+p.sl+'\nmín. '+f0(p.slNeed)+' kg',p.shT,p.shR,p.wr,f0(p.roof)+' kg\n'+f0(p.roofd)+' kg din.'])),
-styles:{font:'helvetica',fontSize:7.5,cellPadding:1.3,textColor:INK,lineColor:[211,214,219],lineWidth:.1},didParseCell:d=>{if(d.section!=='body')return;const q=R.PT[d.row.index];if(d.column.index===3&&!q.ok)d.cell.styles.textColor=[180,35,24];if(d.column.index===4){d.cell.styles.textColor=q.hok?[29,122,58]:[180,35,24];d.cell.styles.fontStyle='bold';}}});
+styles:{font:'helvetica',fontSize:7.5,cellPadding:1.3,textColor:INK,lineColor:[211,214,219],lineWidth:.1},columnStyles:{4:{cellWidth:27,cellPadding:{top:1.3,bottom:1.3,right:1.3,left:13.5},minCellHeight:18}},
+didDrawCell:d=>{if(d.section==='body'&&d.column.index===4&&HIM[d.row.index]){const im=HIM[d.row.index];doc.addImage(im.url,'PNG',d.cell.x+1,d.cell.y+1.2,11.5,11.5*im.h/im.w);}},didParseCell:d=>{if(d.section!=='body')return;const q=R.PT[d.row.index];if(d.column.index===3&&!q.ok)d.cell.styles.textColor=[180,35,24];if(d.column.index===4){d.cell.styles.textColor=q.hok?[29,122,58]:[180,35,24];d.cell.styles.fontStyle='bold';}}});
+// atados elegidos, en grande
+head('Atado elegido');y+=3;{const seen=[];R.PT.forEach((p,i)=>{const k=p.hb+(p.hok?'1':'0');if(seen.some(q=>q.k===k))seen.find(q=>q.k===k).pts.push(p.n);else seen.push({k,p,i,pts:[p.n]});});
+const bw=30,cw=(PW-2*M)/2;let rh=0;seen.forEach((q,j)=>{const im=HIM[q.i];const bh=im?bw*im.h/im.w:40;const col=j%2,x0=M+col*cw;if(col===0&&y+bh>282){doc.addPage();y=18;}
+if(im)doc.addImage(im.url,'PNG',x0,y,bw,bh);const h=HB.find(z=>z.id===q.p.hb)||HB[0],tx=x0+bw+4,tw=cw-bw-8;let ty=y+5;
+doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...INK);doc.text(asc(h.id+(h.n>1?' (2 eslingas)':'')),tx,ty);ty+=5;
+doc.setFontSize(9);doc.setTextColor(...(q.p.hok?[29,122,58]:[180,35,24]));doc.text(asc(q.p.hok?'Correcto':'NO VÁLIDO'),tx,ty);ty+=4.5;
+doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);const lines=doc.splitTextToSize(asc('Puntos: '+q.pts.join(', ')+'. '+(h.d||'')+(q.p.hbad.length?' '+q.p.hbad.join(' '):'')),tw);doc.text(lines,tx,ty);
+rh=Math.max(rh,bh,ty-y+lines.length*3.4);if(col===1||j===seen.length-1){y+=rh+9;rh=0;}});}
+doc.setTextColor(...INK);
 // lista de material
 head('Lista de material');
 tbl({head:[['Cant.','Material']],body:A(R.MAT.map(([k,n])=>[String(n),k])),columnStyles:{0:{cellWidth:16,halign:'right',fontStyle:'bold'}}});
