@@ -458,7 +458,7 @@ const SHACKLES=[['3/16"',6,330],['1/4"',8,500],['5/16"',10,750],['3/8"',11,1000]
 const WIRE=[[6,400],[8,700],[10,1100],[12,1600],[14,2100],[16,2800]];
 const HITCH=[['basket45','Cesta 2 cordones, patas ≤45° (×1,4)',1.4],['basket','Cesta, patas paralelas (×2,0)',2],['choke','Ahorcado (×0,8)',0.8],['straight','Directo (×1,0)',1]];
 // equipos: categoría > marca > [modelo, kg por unidad] (pesos aproximados, sin accesorios salvo indicación)
-const FIX={'Iluminación':{'Meanreal':[['Spot MP600 (≈ por confirmar)',30],['Wash 1925 (≈ por confirmar)',12],['Thunder P40',14.8]],'Robe':[['MegaPointe',22],['Spiider',17.5],['BMFL Spot',36],['Esprite',28.2],['Forte',33.4],['T1 Profile',26.5],['LEDBeam 150',7.5],['Pointe',15]],
+const FIX={'Iluminación':{'Meanreal':[['Spot MP600',23.5],['Wash 1925 (≈ por confirmar)',12],['Thunder P40',14.8]],'Robe':[['MegaPointe',22],['Spiider',17.5],['BMFL Spot',36],['Esprite',28.2],['Forte',33.4],['T1 Profile',26.5],['LEDBeam 150',7.5],['Pointe',15]],
 'Martin':[['MAC Aura XB',6.4],['MAC Viper Profile',38],['MAC Encore Performance',28.8],['MAC Ultra Performance',47.6],['MAC Quantum Wash',20.5]],
 'Clay Paky':[['Sharpy',15.6],['Mythos 2',22.5],['Scenius Unico',37],['K20 B-Eye',20.5],['Xtylos',26]],
 'Ayrton':[['Perseo Profile',39],['Diablo',24.5],['Ghibli',36],['MagicBlade-R',13]],
@@ -554,7 +554,7 @@ ${d.p?`<dt>Distancia de visión</dt><dd>mín ${d.vm?'≥ '+d.vm+' m (ficha)':'�
 const fx=(x,c,b,m,q,o)=>{const it=(FIX[c][b]||[]).find(r=>r[0]===m);return ledInit({...(o||{}),x,cat:c,br:b,mo:m,q:q||1,kg:it?it[1]:0,fk:it&&it[2]||0,fl:it&&it[3]||'',fr:it&&it[2]?1:0,n:b+' '+m});};
 const lw=l=>(l.kg+(l.fr&&l.fk?l.fk:0))*(l.q||1)+(isLed(l)?ledBars(l)*(l.hk||0):0);
 const PRE=[
-{truss:4,L:12,udl:5,sups:[[1,DY1],[11,DY1]],loads:[fx(2,'Iluminación','Meanreal','Spot MP600 (≈ por confirmar)'),fx(4,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(6,'Proyectores','Epson','EB-PU2220'),fx(8,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(10,'Iluminación','Meanreal','Spot MP600 (≈ por confirmar)')]},
+{truss:4,L:12,udl:5,sups:[[1,DY1],[11,DY1]],loads:[fx(2,'Iluminación','Meanreal','Spot MP600'),fx(4,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(6,'Proyectores','Epson','EB-PU2220'),fx(8,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(10,'Iluminación','Meanreal','Spot MP600')]},
 {truss:14,L:16,udl:8,sups:[[1,DY1],[8,DY1],[15,DY1]],loads:[fx(3,'Sonido','L-Acoustics','Kara II',6),fx(3,'Sonido','L-Acoustics','M-BUMP (bumper Kara II)'),fx(6,'Iluminación','Meanreal','Thunder P40',2),fx(10,'Iluminación','Meanreal','Thunder P40',2),fx(13,'Sonido','L-Acoustics','Kara II',6),fx(13,'Sonido','L-Acoustics','M-BUMP (bumper Kara II)')]},
 {truss:13,L:10,udl:4,sups:[[2,DY1],[8,DY1]],loads:[fx(0.3,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)'),fx(5,'Pantallas LED','Traulux','T-Rent MiniLED 2.6 indoor (500×500)',0,{cols:8,rows:4}),fx(9.7,'Iluminación','Meanreal','Wash 1925 (≈ por confirmar)')]}
 ];
@@ -912,7 +912,7 @@ else if(t.dataset.dl!==undefined){S.loads.splice(+t.dataset.dl,1);lists();calc()
 else if(t.id==='addS'){S.sups.push({x:Math.round(S.L/2*10)/10,m:DY1});lists();calc();}
 else if(t.id==='pdf'){makePDF();}
 else if(t.id==='addC'){const P=props();S.loads.push({x:S.L,kg:cornerKg(P),q:1,cat:'Otro',n:'Box corner'});lists();calc();}
-else if(t.id==='addL'){S.loads.push(fx(Math.round(S.L/2*10)/10,'Iluminación','Meanreal','Spot MP600 (≈ por confirmar)'));lists();calc();}
+else if(t.id==='addL'){S.loads.push(fx(Math.round(S.L/2*10)/10,'Iluminación','Meanreal','Spot MP600'));lists();calc();}
 else if(t.dataset.pre!==undefined)loadPre(+t.dataset.pre);
 else if(t.dataset.t){const tb=document.querySelector(`#tabs [data-t="${t.dataset.t}"]`);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b===tb));if(!t.closest('#tabs'))scrollTo(0,0);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.id!==t.dataset.t);if(t.dataset.t==='brida')bridle();if(t.dataset.t==='circ')circ();if(t.dataset.t==='gs')gs();if(t.dataset.t==='calc'&&last)draw(...last);}});
 refTables();catalogs();loadPre(0);
