@@ -193,9 +193,9 @@ footer{color:var(--muted);font-size:13px}
 <h2>Motores (apoyos)</h2>
 <div class="list" id="sups"></div>
 <button class="btn" id="addS" style="margin-top:8px">+ Añadir motor</button>
-<div class="row2"><div><label for="chain">Largo de cadena (m)</label><input id="chain" type="number" value="24" step="1" min="0"></div>
+<div id="motCtl"><div class="row2"><div><label for="chain">Largo de cadena (m)</label><input id="chain" type="number" value="24" step="1" min="0"></div>
 <div><label for="mode">Montaje del motor</label><select id="mode"><option value="climb">Trepador (motor en truss)</option><option value="fixed">Fijo arriba (gancho abajo)</option></select></div></div>
-<p class="hint">Se cuenta toda la cadena (el tramo que cuelga más la que va en la bolsa), del lado de la seguridad. DY Intelift D8 Plus 1000: cadena 8×24 mm, unos 1,4 kg/m.</p>
+<p class="hint">Se cuenta toda la cadena (el tramo que cuelga más la que va en la bolsa), del lado de la seguridad. DY Intelift D8 Plus 1000: cadena 8×24 mm, unos 1,4 kg/m.</p></div>
 </div>
 
 <div class="card">
@@ -205,13 +205,13 @@ footer{color:var(--muted);font-size:13px}
 <p class="hint">Cuelga las cargas lo más cerca posible de un nudo de la celosía.</p>
 </div>
 
-<div class="card">
+<div class="card" id="secCard">
 <h2>Seguridad</h2>
 <div class="row2"><div><label>Factor dinámico</label><p class="dynv" id="dynv">Automático</p></div>
 <div><label for="hitch">Atado al truss</label><select id="hitch"></select></div></div>
 <div class="hfig" id="hitchfig"></div>
 <div class="hpick" id="hitchpick" role="group" aria-label="Elegir tipo de atado"></div>
-<p class="hint">Atado general. En cada motor puedes elegir otro distinto.</p>
+<p class="hint" id="hitchHint">Atado general. En cada motor puedes elegir otro distinto.</p>
 <label class="chk"><input type="checkbox" id="people" checked> Hay personas debajo de la carga</label>
 <label class="chk"><input type="checkbox" id="second" checked> Uso cable de seguridad secundario</label>
 <label class="chk"><input type="checkbox" id="moving"> Muevo la carga con público debajo</label>
@@ -226,8 +226,8 @@ footer{color:var(--muted);font-size:13px}
 <div class="card"><h2>Lista de material</h2><div class="scroll"><table id="mat"></table></div><p class="hint">Una eslinga por punto atada como se indica en Seguridad, un grillete en el truss y otro en el punto de techo, y un cable de seguridad por punto. Todo dimensionado a la CMU del motor o al peso con factor dinámico, lo que sea mayor.</p></div>
 <div class="card"><h2>Resumen de pesos</h2><div class="scroll"><table id="sum"></table></div></div>
 <div class="card"><h2>Informe PDF</h2>
-<div class="row2"><div><label for="proj">Proyecto / evento</label><input id="proj" placeholder="Nombre del evento"></div><div><label for="resp">Responsable</label><input id="resp" placeholder="Nombre"></div></div>
-<label for="lugar">Lugar</label><input id="lugar" placeholder="Recinto, sala…">
+<div id="pdfFields"><div class="row2"><div><label for="proj">Proyecto / evento</label><input id="proj" placeholder="Nombre del evento"></div><div><label for="resp">Responsable</label><input id="resp" placeholder="Nombre"></div></div>
+<label for="lugar">Lugar</label><input id="lugar" placeholder="Recinto, sala…"></div>
 <button class="btn" id="pdf" style="margin-top:10px">Descargar PDF para imprimir</button><p class="hint" id="pdfmsg">Incluye el esquema, las cargas, el material por punto, la lista de material y el resumen de pesos.</p></div>
 </div>
 </div>
@@ -307,7 +307,7 @@ footer{color:var(--muted);font-size:13px}
 
 <section id="circ" data-p hidden>
 <div class="grid">
-<div class="card">
+<div><div class="card">
 <h2>Truss circular</h2>
 <label for="ci_t">Modelo</label><select id="ci_t"></select>
 <div class="row2"><div><label for="ci_d">Diámetro (m)</label><input id="ci_d" type="number" value="6" step="0.5" min="1"></div>
@@ -315,16 +315,19 @@ footer{color:var(--muted);font-size:13px}
 <div class="row2"><div><label for="ci_u">Carga repartida extra (kg/m)</label><input id="ci_u" type="number" value="5" step="0.5" min="0"></div>
 <div><label for="ci_f">Factor por curvatura</label><input id="ci_f" type="number" value="0.8" step="0.05" min="0.3" max="1"></div></div>
 <label for="ci_m">Motor</label><select id="ci_m"></select>
+<div id="slotMot"></div>
 <h3 style="margin-top:14px">Cargas</h3>
 <div class="list" id="cloads"></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="addCL">+ Añadir carga</button></div>
-<p class="hint">Motores equidistantes, M1 arriba. El círculo se calcula como una viga continua desenrollada y cerrada sobre sí misma, con cada carga en su punto. El factor por curvatura reduce el momento admisible del tramo recto (los segmentos curvos suelen admitir menos); 0,8 es una suposición conservadora, usa la tabla del fabricante si la tienes. Factor dinámico, montaje, cadena y personas debajo se toman de la pestaña Cálculo.</p>
+<p class="hint">Motores equidistantes, M1 arriba. El círculo se calcula como una viga continua desenrollada y cerrada sobre sí misma, con cada carga en su punto. El factor por curvatura reduce el momento admisible del tramo recto (los segmentos curvos suelen admitir menos); 0,8 es una suposición conservadora, usa la tabla del fabricante si la tienes. Montaje, cadena, atado y seguridad son los mismos que en Cálculo: si los cambias aquí, cambian allí.</p>
 </div>
+<div id="slotSec"></div></div>
 <div>
 <div class="card" style="padding:10px"><div class="fig" id="cfig" style="height:300px"></div></div>
 <div class="kpis" id="ckpi"></div>
 <div id="cmsgs"></div>
-<div class="card"><h3>Material por punto</h3><div class="scroll"><table class="stack" id="cpts"></table></div><button class="btn" id="cpdf" style="margin-top:10px">Descargar PDF del círculo</button><p class="hint" id="cpdfmsg">Usa el proyecto, el responsable y el lugar de la pestaña Cálculo.</p></div>
+<div class="card"><h3>Material por punto</h3><div class="scroll"><table class="stack" id="cpts"></table></div></div>
+<div class="card"><h2>Informe PDF</h2><div id="slotPdf"></div><button class="btn" id="cpdf" style="margin-top:10px">Descargar PDF del círculo</button><p class="hint" id="cpdfmsg">Incluye la planta, las cargas, el material por punto con el atado, la lista de material y el resumen de pesos.</p></div>
 </div>
 </div>
 <div class="cols2">
@@ -1069,10 +1072,15 @@ l._cx=`Radio de la pantalla ${f2(Rs)} m (${f0((Rs-(D/2+T.w/2000))*1000)} mm por 
 function circPts(per){const out=[];CL.forEach(l=>{if(isLed(l)){const G=ledCirc(l),n=l.cols,k=lw(l)/n,a0=+l.a||0;for(let j=0;j<n;j++){const ang=G.full?a0+(j+.5)*360/n:a0+(j-(n-1)/2)*G.ang;out.push({l,kg:k,ang:((ang%360)+360)%360,led:1});}return;}
 const q=l.q||1,u=lw(l)/q,a0=((+l.a||0)%360+360)%360;
 if(l.rp)for(let j=0;j<q;j++)out.push({l,kg:u,ang:(a0+j*360/q)%360});else out.push({l,kg:lw(l),ang:a0});});return out.map(o=>({...o,s:o.ang/360*per}));}
+/* Montaje, seguridad e informe son los mismos controles en Cálculo y en Truss circular: se mueven a la pestaña que está abierta */
+function shareTo(c){if(!shareTo.h){shareTo.h={};['motCtl','secCard','pdfFields'].forEach(id=>{const m=document.createElement('i');m.hidden=true;$(id).parentNode.insertBefore(m,$(id));shareTo.h[id]=m;});}
+const H=shareTo.h;[['motCtl','slotMot'],['secCard','slotSec'],['pdfFields','slotPdf']].forEach(([id,sl])=>{const e=$(id);if(c)$(sl).appendChild(e);else H[id].after(e);});
+$('hitchHint').textContent=c?'Atado de todos los puntos del círculo.':'Atado general. En cada motor puedes elegir otro distinto.';}
 function circ(){if(!CL){CL=[fx(0,'Iluminación','Meanreal','Spot MP600',8,{a:0,rp:1}),fx(22.5,'Iluminación','Meanreal','Wash 1925',8,{rp:1})];CL[1].a=22.5;CL[0].x=CL[1].x=0;clists();}
 const P0=TRUSS[+$('ci_t').value],P={...P0,...(()=>{const A=Math.PI/4*(P0.d**2-(P0.d-2*P0.t)**2),sq=P0.w-P0.d,sh=P0.h-P0.d;return {A,I:({L:A*sq*sq/2,T:A*(sq*Math.sqrt(3)/2)**2*2/3,S:A*sq*sq,R:A*sh*sh}[P0.type])*1e-12};})()},
 D=Math.max(1,+$('ci_d').value||1),N=+$('ci_n').value,ux=Math.max(0,+$('ci_u').value||0),fc=Math.min(1,Math.max(.3,+$('ci_f').value||.8)),mi=+$('ci_m').value,m=MOTORS[mi];
 const climb=$('mode').value==='climb',chain=Math.max(0,+$('chain').value||0),people=$('people').checked,second=$('second').checked,moving=$('moving').checked,hz=HITCH.find(h=>h[0]===$('hitch').value)||HITCH[0];
+hitchFig(hz,second);$('dynv').innerHTML=`<b>× ${f2(dynOf(m,moving))}</b> <span class="small">automático · motor a ${m.v} m/min${moving?', carga en movimiento':''}</span>`;
 const per=Math.PI*D,arc=per/N,pts=circPts(per),loadKg=pts.reduce((a,p)=>a+p.kg,0),tot=(P.kgm+ux)*per+loadKg;
 // viga continua desenrollada: tres vueltas seguidas y se toman los resultados de la del medio (así el círculo queda "cerrado")
 const sv={L:S.L,sups:S.sups,loads:S.loads,udl:S.udl};let r;
@@ -1154,7 +1162,7 @@ if(t.id==='truss2')return ltab();
 if(t.id==='truss')$('custom').hidden=t.value!=='c';
 if(t.closest('#calc'))calc();});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
-if(t.dataset.hb){$('hitch').value=t.dataset.hb;lists();calc();return;}
+if(t.dataset.hb){$('hitch').value=t.dataset.hb;if(t.closest('#circ'))return circ();lists();calc();return;}
 if(t.dataset.ds!==undefined){S.sups.splice(+t.dataset.ds,1);lists();calc();}
 else if(t.dataset.dl!==undefined&&t.dataset.a==='c'){CL.splice(+t.dataset.dl,1);clists();circ();}
 else if(t.dataset.dl!==undefined){S.loads.splice(+t.dataset.dl,1);lists();calc();}
@@ -1165,7 +1173,7 @@ else if(t.id==='pdf'){makePDF();}
 else if(t.id==='addC'){const P=props();S.loads.push({x:S.L,kg:cornerKg(P),q:1,cat:'Otro',n:'Box corner'});lists();calc();}
 else if(t.id==='addL'){S.loads.push(fx(Math.round(S.L/2*10)/10,'Iluminación','Meanreal','Spot MP600'));lists();calc();}
 else if(t.dataset.pre!==undefined)loadPre(+t.dataset.pre);
-else if(t.dataset.t){const tb=document.querySelector(`#tabs [data-t="${t.dataset.t}"]`);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b===tb));if(!t.closest('#tabs'))scrollTo(0,0);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.id!==t.dataset.t);if(t.dataset.t==='brida')bridle();if(t.dataset.t==='circ')circ();if(t.dataset.t==='gs')gs();if(t.dataset.t==='calc'&&last)draw(...last);}});
+else if(t.dataset.t){const tb=document.querySelector(`#tabs [data-t="${t.dataset.t}"]`);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b===tb));if(!t.closest('#tabs'))scrollTo(0,0);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.id!==t.dataset.t);if(t.dataset.t==='brida')bridle();if(t.dataset.t==='circ'){shareTo(true);circ();}if(t.dataset.t==='calc'){shareTo(false);calc();}if(t.dataset.t==='gs')gs();if(t.dataset.t==='calc'&&last)draw(...last);}});
 refTables();catalogs();loadPre(0);
 }
 </script>
