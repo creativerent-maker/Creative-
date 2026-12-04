@@ -534,6 +534,31 @@ case 'wedge':return `<path d="M${x} ${y}V${y+6}" ${L}/><path d="M${x-14} ${y+30}
 case 'proj':return `<path d="M${x-12} ${y}V${y+6}M${x+12} ${y}V${y+6}" ${L}/><rect x="${x-17}" y="${y+6}" width="34" height="4" fill="var(--steel)"/><rect x="${x-16}" y="${y+12}" width="32" height="18" rx="3" ${B}/><circle cx="${x+8}" cy="${y+21}" r="5.5" fill="#fff" stroke="var(--acc)" stroke-width="2"/><path d="M${x-11} ${y+17}H${x-1}M${x-11} ${y+21}H${x-1}M${x-11} ${y+25}H${x-1}" stroke="var(--muted)" stroke-width="1.2"/>`;
 case 'corner':return `<rect x="${x-9}" y="${y-30}" width="18" height="60" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="3 2"/><text x="${x}" y="${y+44}" text-anchor="middle" font-size="10" fill="var(--acc)">corner</text>`;
 default:return `<path d="M${x} ${y}V${y+8}" ${L}/><rect x="${x-11}" y="${y+8}" width="22" height="22" rx="2" ${B}/><path d="M${x-11} ${y+8}L${x+11} ${y+30}M${x+11} ${y+8}L${x-11} ${y+30}" stroke="var(--muted)" stroke-width="1"/>`;}}
+/* Dibujos a escala real (mm) de los equipos de Creative Rent, colgados boca abajo. Basados en las fotos del fabricante. */
+const NS='vector-effect="non-scaling-stroke"',BK='#1b1d21',BK2='#2c2f35',ED='#4a4f58',LN='#d9dee5';
+function realDev(l){const m=(l.mo||'').toLowerCase(),q=Math.max(1,l.q||1);
+if(l.br==='Meanreal'&&/mp600/.test(m)){const w=450,h=780;return {w,h,g:
+`<rect x="205" y="0" width="40" height="14" fill="${ED}"/><rect x="20" y="12" width="410" height="150" rx="14" fill="${BK2}" stroke="${ED}" ${NS}/><rect x="150" y="50" width="70" height="55" rx="4" fill="#0e2a3a" stroke="${ED}" ${NS}/><circle cx="270" cy="66" r="9" fill="${ED}"/><circle cx="270" cy="92" r="9" fill="${ED}"/><rect x="-12" y="60" width="34" height="34" rx="8" fill="${BK}"/><rect x="428" y="60" width="34" height="34" rx="8" fill="${BK}"/>
+<rect x="45" y="162" width="360" height="40" rx="10" fill="${BK}"/><rect x="40" y="170" width="62" height="400" rx="26" fill="${BK2}" stroke="${ED}" ${NS}/><rect x="348" y="170" width="62" height="400" rx="26" fill="${BK2}" stroke="${ED}" ${NS}/>
+<path d="M115 250 Q115 220 145 220 H305 Q335 220 335 250 V720 Q335 760 300 770 H150 Q115 760 115 720 Z" fill="${BK}" stroke="${ED}" ${NS}/>${[300,330,360,390].map(y=>`<path d="M300 ${y} H325" stroke="${ED}" stroke-width="1.5" ${NS}/>`).join('')}
+<ellipse cx="225" cy="764" rx="98" ry="16" fill="${LN}" stroke="${ED}" ${NS}/><ellipse cx="225" cy="764" rx="60" ry="9" fill="#fff"/>`};}
+if(l.br==='Meanreal'&&/1925/.test(m)){const w=440,h=580;let led='';const rows=[3,4,5,4,3];rows.forEach((n,ri)=>{for(let k=0;k<n;k++){const cx=220+(k-(n-1)/2)*46,cy=405+(ri-2)*40;led+=`<circle cx="${cx}" cy="${cy}" r="20" fill="${LN}" stroke="${ED}" ${NS}/><circle cx="${cx}" cy="${cy}" r="8" fill="#fff"/>`;}});
+return {w,h,g:`<rect x="200" y="0" width="40" height="14" fill="${ED}"/><rect x="40" y="12" width="360" height="130" rx="12" fill="${BK2}" stroke="${ED}" ${NS}/><rect x="150" y="45" width="60" height="45" rx="4" fill="#0e2a3a" stroke="${ED}" ${NS}/><circle cx="240" cy="58" r="8" fill="${ED}"/><circle cx="240" cy="80" r="8" fill="${ED}"/><rect x="8" y="55" width="34" height="30" rx="8" fill="${BK}"/>
+<rect x="30" y="142" width="380" height="36" rx="10" fill="${BK}"/><rect x="20" y="150" width="56" height="330" rx="22" fill="${BK2}" stroke="${ED}" ${NS}/><rect x="364" y="150" width="56" height="330" rx="22" fill="${BK2}" stroke="${ED}" ${NS}/>
+<circle cx="220" cy="405" r="170" fill="${BK}" stroke="${ED}" ${NS}/><circle cx="220" cy="405" r="128" fill="#111" stroke="${ED}" ${NS}/>${led}`};}
+if(l.br==='Meanreal'&&/thunder|p40/.test(m)){const w=560,h=430;let led='';for(let r=0;r<4;r++)for(let c=0;c<10;c++)led+=`<circle cx="${85+c*43}" cy="${215+r*45}" r="17" fill="${LN}" stroke="${ED}" ${NS}/>`;
+return {w,h,g:`<rect x="260" y="0" width="40" height="14" fill="${ED}"/><path d="M90 12 H470 L490 40 V120 L470 135 H90 L70 120 V40 Z" fill="${BK2}" stroke="${ED}" ${NS}/><rect x="235" y="45" width="90" height="55" rx="5" fill="#0e2a3a" stroke="${ED}" ${NS}/>
+<path d="M60 70 H95 V140 M500 70 H465 V140" stroke="${BK}" stroke-width="2" fill="none" ${NS}/><rect x="22" y="70" width="40" height="230" rx="14" fill="${BK2}" stroke="${ED}" ${NS}/><rect x="498" y="70" width="40" height="230" rx="14" fill="${BK2}" stroke="${ED}" ${NS}/>
+<rect x="45" y="170" width="470" height="250" rx="22" fill="${BK}" stroke="${ED}" ${NS}/><rect x="60" y="188" width="440" height="214" rx="10" fill="#111"/>${led}<circle cx="42" cy="270" r="16" fill="${BK2}" stroke="${ED}" ${NS}/><circle cx="518" cy="270" r="16" fill="${BK2}" stroke="${ED}" ${NS}/>`};}
+if(l.br==='L-Acoustics'&&/kara/.test(m)&&!/bump|bar/.test(m)){const w=736,bh=250,gap=6,h=q*bh+(q-1)*gap+20;let g=`<rect x="348" y="0" width="40" height="22" fill="${ED}"/>`;
+for(let i=0;i<q;i++){const y=20+i*(bh+gap);g+=`<rect x="0" y="${y}" width="736" height="${bh}" rx="10" fill="${BK2}" stroke="${ED}" ${NS}/><rect x="18" y="${y+14}" width="700" height="${bh-28}" rx="6" fill="${BK}"/><circle cx="160" cy="${y+bh/2}" r="92" fill="#111" stroke="${ED}" ${NS}/><circle cx="160" cy="${y+bh/2}" r="30" fill="${ED}"/><circle cx="576" cy="${y+bh/2}" r="92" fill="#111" stroke="${ED}" ${NS}/><circle cx="576" cy="${y+bh/2}" r="30" fill="${ED}"/><rect x="300" y="${y+22}" width="136" height="${bh-44}" rx="4" fill="#111" stroke="${ED}" ${NS}/><path d="M368 ${y+30} V${y+bh-30}" stroke="${ED}" stroke-width="2" ${NS}/><rect x="-14" y="${y+40}" width="14" height="${bh-80}" fill="${ED}"/><rect x="736" y="${y+40}" width="14" height="${bh-80}" fill="${ED}"/>`;}
+return {w,h,g};}
+if(l.br==='L-Acoustics'&&/m-bump/.test(m))return {w:760,h:150,g:`<path d="M320 0 V30 M440 0 V30" stroke="${ED}" stroke-width="2" ${NS}/><rect x="0" y="30" width="760" height="70" rx="6" fill="var(--acc)" stroke="${BK}" ${NS}/>${[80,200,320,440,560,680].map(x=>`<circle cx="${x}" cy="65" r="16" fill="var(--card)" stroke="${BK}" ${NS}/>`).join('')}<rect x="20" y="100" width="40" height="50" fill="${ED}"/><rect x="700" y="100" width="40" height="50" fill="${ED}"/>`};
+if(l.br==='L-Acoustics'&&/m-bar/.test(m))return {w:1000,h:90,g:`<path d="M500 0 V30" stroke="${ED}" stroke-width="2" ${NS}/><rect x="0" y="30" width="1000" height="45" rx="5" fill="${ED}" stroke="${BK}" ${NS}/>${[100,250,400,600,750,900].map(x=>`<circle cx="${x}" cy="52" r="11" fill="var(--card)"/>`).join('')}`};
+if(l.cat==='Proyectores'&&l.br==='Epson'&&/2220/.test(m)){const fr=l.fr&&l.fk,w=600,h=fr?330:220;const o=fr?110:0;
+return {w,h,g:(fr?`<rect x="280" y="0" width="40" height="30" rx="6" fill="var(--acc)"/><rect x="0" y="34" width="600" height="22" fill="${ED}" stroke="${BK}" ${NS}/><path d="M20 56 V${o+20} M580 56 V${o+20}" stroke="${ED}" stroke-width="3" ${NS}/><rect x="0" y="${o-8}" width="600" height="18" fill="${ED}" stroke="${BK}" ${NS}/>`:`<rect x="280" y="0" width="40" height="${o+20}" fill="${ED}"/>`)+
+`<rect x="10" y="${o+10}" width="580" height="200" rx="18" fill="#e8eaed" stroke="#8a9099" ${NS}/><rect x="10" y="${o+165}" width="580" height="45" rx="12" fill="#cfd3d8"/><circle cx="170" cy="${o+110}" r="74" fill="${BK}" stroke="#8a9099" ${NS}/><circle cx="170" cy="${o+110}" r="48" fill="#334" /><circle cx="155" cy="${o+95}" r="14" fill="#8fa3b8"/>${[330,360,390,420,450,480,510].map(x=>`<path d="M${x} ${o+60} V${o+150}" stroke="#a8adb4" stroke-width="2" ${NS}/>`).join('')}`};}
+return null;}
 const ASP=[['16:9',16/9],['16:10',1.6],['4:3',4/3],['1:1',1],['21:9',21/9],['2:1',2],['3:1',3],['3:2',1.5],['9:16',9/16],['4:1',4]];
 function ledInfo(l){const d=LEDS[l.mo],W=l.cols*d.w/1000,H=l.rows*d.h/1000,r=W/H,a=ASP.find(x=>Math.abs(x[1]-r)/x[1]<.02);
 return {d,W,H,m2:W*H,n:l.cols*l.rows,rx:d.px?l.cols*d.px[0]:0,ry:d.px?l.rows*d.px[1]:0,asp:(a?a[0]+' ':'')+'('+r.toFixed(2)+':1)',ck:l.kg*l.cols*l.rows,bn:ledBars(l),bk:ledBars(l)*(l.hk||0),wm:d.wm?d.wm*l.cols*l.rows:0,wa:d.wa?d.wa*l.cols*l.rows:0};}
@@ -750,15 +775,30 @@ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.down
 }catch(e){msg.textContent=e.message||'No se pudo generar el PDF.';}finally{btn.disabled=false;}}
 const fig=$('fig');let last=null;
 function draw(P,r){last=[P,r];const W0=fig.clientWidth,ml=24,mr=24,L=S.L,sx=(W0-ml-mr)/L;
-const leds=S.loads.filter(isLed),lh=l=>Math.min(ledInfo(l).H*sx,220),ext=Math.max(0,...leds.map(l=>14+lh(l)+22-64));
+const leds=S.loads.filter(isLed),lh=l=>Math.min(ledInfo(l).H*sx,220),kd=Math.max(.025,Math.min(.14,sx/1000)),devH=l=>{const d=realDev(l);return d?Math.min(240,d.h*kd):40;};
+const ext=Math.max(0,...leds.map(l=>14+lh(l)+22-64),...S.loads.filter(l=>!isLed(l)&&l.x>=0&&l.x<=L).map(l=>devH(l)+30-64));
 fig.style.height=(330+ext)+'px';const W=fig.clientWidth,H=fig.clientHeight,X=x=>ml+x/L*(W-ml-mr);
 const ty=118,th=Math.max(14,Math.min(30,P.w/12));let s='';
 // techo
 s+=`<line x1="${ml}" x2="${W-mr}" y1="14" y2="14" stroke="var(--steel)" stroke-width="3"/>`;
-// celosía
-const nb=Math.max(4,Math.round(L/0.5)),dx=(X(L)-X(0))/nb;let z='';for(let i=0;i<nb;i++){const a=X(0)+i*dx;z+=`M${a} ${ty+th}L${a+dx/2} ${ty}L${a+dx} ${ty+th}`;}
-s+=`<path d="${z}" fill="none" stroke="var(--steel)" stroke-width="1.5"/><line x1="${X(0)}" x2="${X(L)}" y1="${ty}" y2="${ty}" stroke="var(--ink)" stroke-width="3"/><line x1="${X(0)}" x2="${X(L)}" y1="${ty+th}" y2="${ty+th}" stroke="var(--ink)" stroke-width="3"/>`;
-s+=`<line x1="${X(0)}" x2="${X(0)}" y1="${ty}" y2="${ty+th}" stroke="var(--ink)" stroke-width="2"/><line x1="${X(L)}" x2="${X(L)}" y1="${ty}" y2="${ty+th}" stroke="var(--ink)" stroke-width="2"/>`;
+// celosía al estilo de los dibujos de Prolyte: tramos de catálogo, cordones como tubo, diagonales y conectores
+{const segs=[];let rem=L;for(const q of [3,2.5,2,1.5,1,.5,.25]){while(rem>=q-1e-6){segs.push(q);rem=+(rem-q).toFixed(6);}}if(rem>1e-3)segs.push(rem);
+const tw=Math.max(3,Math.min(6,th*.2)),od=P.type==='L'?0:Math.min(9,th*.34),bt=ty-od;
+const tube=(x1,y1,x2,y2,w,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||'var(--ink)'}" stroke-width="${w}" stroke-linecap="round"/><line x1="${x1}" y1="${y1-w*.18}" x2="${x2}" y2="${y2-w*.18}" stroke="var(--card)" stroke-opacity=".55" stroke-width="${Math.max(.8,w*.28)}" stroke-linecap="round"/>`;
+let back='',front='',conn='';let x0=0;
+segs.forEach(sg=>{const a=X(x0),b=X(x0+sg),n=Math.max(1,Math.round(sg/.5)),pw=(b-a)/n,ins=Math.min(4,pw*.15);
+if(od){back+=`<path d="M${a+od} ${bt} H${b+od} M${a+od} ${bt+th} H${b+od}" stroke="var(--steel)" stroke-width="${tw*.8}" stroke-linecap="round"/>`;let z='';for(let k=0;k<n;k++){const p=a+od+k*pw;z+=`M${p+ins} ${bt+th}L${p+pw/2} ${bt}L${p+pw-ins} ${bt+th}`;}back+=`<path d="${z}" stroke="var(--steel)" stroke-opacity=".7" stroke-width="1.2" fill="none"/>`;}
+// diagonales / travesaños
+if(P.type==='L'){for(let k=0;k<=n;k++){const p=a+k*pw;front+=tube(p,ty,p,ty+th,tw*.5,'var(--muted)');}}
+else{for(let k=0;k<n;k++){const p=a+k*pw;front+=tube(p+ins,ty+th,p+pw/2,ty,tw*.5,'var(--muted)')+tube(p+pw/2,ty,p+pw-ins,ty+th,tw*.5,'var(--muted)');}}
+front+=tube(a+ins,ty,a+ins,ty+th,tw*.55,'var(--muted)')+tube(b-ins,ty,b-ins,ty+th,tw*.55,'var(--muted)');
+x0+=sg;});
+front+=tube(X(0),ty,X(L),ty,tw)+tube(X(0),ty+th,X(L),ty+th,tw);
+// conectores cónicos con bulón en cada junta y en los extremos
+x0=0;const jx=[0];segs.forEach(sg=>{x0+=sg;jx.push(x0);});
+jx.forEach((jj,k)=>{const x=X(jj),cw=Math.max(5,tw*1.6),off=k===0?0:k===jx.length-1?-cw:-cw/2;[ty,ty+th].forEach(yy=>{conn+=`<rect x="${(x+off).toFixed(1)}" y="${(yy-tw*.9).toFixed(1)}" width="${cw}" height="${(tw*1.8).toFixed(1)}" rx="1.5" fill="var(--steel)" stroke="var(--ink)" stroke-width="1"/><circle cx="${(x+off+cw/2).toFixed(1)}" cy="${yy}" r="1.3" fill="var(--ink)"/>`;});});
+s+=`<g>${back}${front}${conn}</g>`;
+s+=`<text x="${ml}" y="32" font-size="11" fill="var(--muted)">Tramos: ${segs.map(q=>f1(q)).join(' + ')} m</text>`;}
 // motores
 S.sups.forEach((m,i)=>{if(m.x<0||m.x>L)return;const x=X(m.x),R=r?r.R.find(q=>q.x===m.x&&q.m===m.m):null,bad=R&&R.R<0;
 s+=`<line x1="${x}" x2="${x}" y1="14" y2="${ty-30}" stroke="var(--steel)" stroke-width="2" stroke-dasharray="4 3"/><rect x="${x-11}" y="${ty-32}" width="22" height="26" rx="4" fill="${bad?'var(--bad)':'var(--acc)'}"/><line x1="${x}" x2="${x}" y1="${ty-6}" y2="${ty}" stroke="var(--ink)" stroke-width="2"/>`;
@@ -771,8 +811,11 @@ s+=`<rect x="${x0.toFixed(1)}" y="${gy}" width="${(l.cols*cw).toFixed(1)}" heigh
 s+=`<text x="${X(L/2)}" y="${(gy+gh+15).toFixed(1)}" text-anchor="middle" font-size="12" fill="var(--muted)">LED ${l.cols}×${l.rows} · ${f2(I.W)}×${f2(I.H)} m · ${P.length}× ${f1(P[0].kg)} kg = ${f0(lw(l))} kg</text>`;});
 const pl=S.loads.filter(l=>!isLed(l)&&l.x>=0&&l.x<=L).map(l=>X(l.x)).sort((a,b)=>a-b);let gap=1e9;for(let k=1;k<pl.length;k++)if(pl[k]-pl[k-1]>0.5)gap=Math.min(gap,pl[k]-pl[k-1]);
 const ks=Math.max(.55,Math.min(1,gap/40)),fs=ks<.8?10:12;let nl=0;
-S.loads.filter(l=>!isLed(l)&&l.x>=0&&l.x<=L).sort((a,b)=>a.x-b.x).forEach(l=>{const x=X(l.x),y=ty+th,t=ftype(l),ly=y+(t==='corner'?56:40*ks+12)+(gap<46&&nl++%2?12:0);
-s+=`<g transform="translate(${x} ${y}) scale(${ks.toFixed(2)}) translate(${-x} ${-y})"><title>${esc((l.n||TNAME[t])+' · '+f1(lw(l))+' kg')}</title>${ico(t,x,y)}</g>`;
+S.loads.filter(l=>!isLed(l)&&l.x>=0&&l.x<=L).sort((a,b)=>a.x-b.x).forEach(l=>{const x=X(l.x),y=ty+th,t=ftype(l);let ly=y+(t==='corner'?56:40*ks+12)+(gap<46&&nl++%2?12:0);
+const rd=realDev(l),tt=`<title>${esc((l.n||TNAME[t])+' · '+f1(lw(l))+' kg')}</title>`;let ih=40*ks;
+if(rd){const k=Math.min(kd,240/rd.h);ih=rd.h*k;s+=`<g transform="translate(${(x-rd.w*k/2).toFixed(1)} ${y}) scale(${k.toFixed(4)})">${tt}${rd.g}</g>`;}
+else s+=`<g transform="translate(${x} ${y}) scale(${ks.toFixed(2)}) translate(${-x} ${-y})">${tt}${ico(t,x,y)}</g>`;
+if(rd)ly=y+ih+13+(gap<46&&nl%2?12:0);
 s+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="${fs}" fill="var(--muted)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${(l.q||1)>1?(l.q)+'× ':''}${f0(lw(l))} kg</text>`;});
 // diagrama de momentos
 if(r){const y0=262+ext,hmax=56,Mm=Math.max(r.Mmax,-r.Mmin,1);
