@@ -68,6 +68,7 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .hp:hover{border-color:var(--acc)}.hp.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft);background:var(--acc-soft)}
 .hpt{display:flex;gap:8px;align-items:flex-start;min-width:230px}.hpt svg{flex:none}
 .item.mo{grid-template-columns:70px minmax(0,1fr) auto}.item.mo .hsel{grid-column:1/-1}
+.hcur{display:flex;gap:8px;align-items:center;width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);cursor:pointer;text-align:left;font:inherit;font-size:13px}.hcur:hover,.hcur.on{border-color:var(--acc)}.hcur svg{width:44px;height:auto;flex:none}.hcur .car{margin-left:auto;color:var(--muted)}.hsel .hpick{margin-top:6px}
 .dynv{margin:4px 0 0;font-size:15px;line-height:1.3}
 .item.fx .qn{text-align:center;font-weight:700}
 .item.fx .tot{font-weight:700;text-align:right;white-space:nowrap}
@@ -702,9 +703,9 @@ let GL=null;
 function gsSides(){const N=+$('g_n').value,Lg=Math.max(1,+$('g_l').value||1),Wg=Math.max(1,+$('g_w').value||1);return N===2?[{id:'F',name:'Horizontal',L:Lg}]:[{id:'F',name:'Delantero',L:Lg},{id:'B',name:'Trasero',L:Lg},{id:'L',name:'Izquierdo',L:Wg},{id:'R',name:'Derecho',L:Wg}];}
 let GLX=[];function glists(){const SD=gsSides(),one=SD.length===1;$('g_wd').hidden=one;if(one){GLX=GLX.concat(GL.filter(l=>l.sd!=='F'));GL=GL.filter(l=>l.sd==='F');}else if(GLX.length){GL=GL.concat(GLX);GLX=[];}GL.forEach(l=>{if(!SD.find(q=>q.id===l.sd))l.sd='F';});$('gloads').innerHTML=loadItems(GL,' data-a="g"')+'<p class="small" style="margin:0">Tramo · posición en metros desde el extremo izquierdo del tramo (mirando desde fuera el delantero; izquierdo y derecho, desde el delantero hacia atrás) · tipo · fabricante y modelo · unidades × kg. "Repartidas" las coloca a la misma distancia por todo el tramo. Las pantallas LED van centradas en su tramo, con un punto por bumper.</p>';}
 function clists(){CL.forEach(l=>{if(l.cat==='Pantallas LED'&&!(LEDS[l.mo]&&LEDS[l.mo].flex)){const b='Traulux',m=FIX['Pantallas LED'][b].find(r=>LEDS[r[0]]&&LEDS[r[0]].flex);Object.assign(l,{br:b,mo:m[0],kg:m[1],n:b+' '+m[0]});ledInit(l);}if(isLed(l))ledCirc(l);});$('cloads').innerHTML=loadItems(CL,' data-a="c"')+'<p class="small" style="margin:0">Ángulo en grados medido desde M1 (arriba) en sentido horario · tipo · fabricante y modelo · unidades × kg. "Repartidas" coloca las unidades a la misma distancia empezando en ese ángulo.</p>';}
-function lists(){
+let SHOPEN=-1;function lists(){
 const mopt=MOTORS.map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.model)} · ${m.wll} kg ${m.cls}</option>`).join('');
-$('sups').innerHTML=S.sups.map((s,i)=>`<div class="item mo"><input type="number" step="0.1" value="${s.x}" data-s="${i}" data-k="x" aria-label="Posición motor ${i+1} (m)"><select data-s="${i}" data-k="m" aria-label="Modelo motor ${i+1}">${mopt}</select><button class="btn x" data-ds="${i}" aria-label="Quitar">✕</button><select class="hsel" data-s="${i}" data-k="h" aria-label="Atado motor ${i+1}"><option value="">Atado: el general</option>${HB.map(h=>`<option value="${h.id}"${s.h===h.id?' selected':''}>Atado ${h.id}${h.n>1?' · 2 eslingas':''} — ${esc(h.d)}</option>`).join('')}</select></div>`).join('')+'<p class="small" style="margin:0">Posición (m desde el extremo izquierdo) · modelo · atado</p>';
+$('sups').innerHTML=S.sups.map((s,i)=>`<div class="item mo"><input type="number" step="0.1" value="${s.x}" data-s="${i}" data-k="x" aria-label="Posición motor ${i+1} (m)"><select data-s="${i}" data-k="m" aria-label="Modelo motor ${i+1}">${mopt}</select><button class="btn x" data-ds="${i}" aria-label="Quitar">✕</button>${(()=>{const gh=HB.find(h=>h.id===$('hitch').value)||HB[0],ch=s.h?HB.find(h=>h.id===s.h)||gh:gh,op=SHOPEN===i,cok=s._P?hbCheck(ch,s._P,s._R,pick(SLINGS,Math.max(s._R,s._w)/hbF(ch),0))[0]:true;return `<div class="hsel"><button type="button" class="hcur${op?' on':''}" data-shx="${i}" aria-expanded="${op}" aria-label="Atado motor ${i+1}">${hbSVG(ch,{small:1,col:cok?'#2e8b3a':'#c0281c'})}<span><b>Atado ${ch.id}</b>${s.h?'':' · el general'}${ch.n>1?' · 2 eslingas':''}${cok?'':' <span class="tag bad">No válido</span>'}<br><span class="small">${esc(ch.d)}</span></span><span class="car">${op?'▴':'▾'}</span></button>${op?`<div class="hpick" role="group" aria-label="Elegir atado del motor ${i+1}"><button type="button" class="hp${s.h?'':' on'}" data-shb="${i}" data-hid="" title="Usar el atado general (${gh.id})">${hbSVG(gh,{small:1,col:'#8a9099'})}<span>General</span></button>${HB.map(x=>{const ok=s._P?hbCheck(x,s._P,s._R,pick(SLINGS,Math.max(s._R,s._w)/hbF(x),0))[0]:true;return `<button type="button" class="hp${s.h===x.id?' on':''}" data-shb="${i}" data-hid="${x.id}" title="${x.id}: ${esc(x.d)}${ok?'':' · no válido para este motor'}">${hbSVG(x,{small:1,col:ok?'#2e8b3a':'#c0281c'})}<span>${x.id}</span></button>`;}).join('')}</div><p class="small" style="margin:4px 0 0">En verde, los atados válidos para la carga de este motor; en rojo, los que no.</p>`:''}</div>`;})()}</div>`).join('')+'<p class="small" style="margin:0">Posición (m desde el extremo izquierdo) · modelo · atado</p>';
 S.sups.forEach((s,i)=>document.querySelector(`select[data-s="${i}"][data-k="m"]`).value=s.m);
 $('loads').innerHTML=loadItems(S.loads,'')+'<p class="small" style="margin:0">Posición (m) · tipo · fabricante y modelo · unidades × kg por unidad = total. En proyectores, el peso por unidad es el del cuerpo y el frame se suma aparte. En pantallas LED, las unidades salen de columnas × filas. Pesos de catálogo aproximados: corrígelos si tu ficha dice otra cosa.</p>';
 }
@@ -726,7 +727,7 @@ const hoist=(s.R+(climb?body+chW:0))*dyn;let cap=m.wll,note='';
 if(people&&m.cls==='D8'&&!second){cap*=.5;note='D8 sobre personas sin seguridad: 50 %'}
 if(moving&&m.cls!=='C1'){note='Necesitas un motor C1';cap=0}
 const u=cap?hoist/cap*100:999;worstMotor=Math.max(worstMotor,u);
-const hb=HB.find(x=>x.id===(S.sups.find(q=>q.x===s.x&&q.m===s.m)||{}).h)||HB.find(x=>x.id===hz[0])||HB[0],hf=hbF(hb),slingNeed=Math.max(s.R*dyn,m.wll)/hf,sl=pick(SLINGS,slingNeed,0);const [hok,hbad,hinfo]=hbCheck(hb,P,s.R*dyn,sl);
+const hb=HB.find(x=>x.id===(S.sups.find(q=>q.x===s.x&&q.m===s.m)||{}).h)||HB.find(x=>x.id===hz[0])||HB[0],hf=hbF(hb),slingNeed=Math.max(s.R*dyn,m.wll)/hf,sl=pick(SLINGS,slingNeed,0);const [hok,hbad,hinfo]=hbCheck(hb,P,s.R*dyn,sl);{const q=S.sups.find(q=>q.x===s.x&&q.m===s.m);if(q){q._R=s.R*dyn;q._P=P;q._w=m.wll;}}
 const roof=s.R+body+chW,shTruss=pick(SHACKLES,Math.max(s.R*dyn,m.wll),2),shRoof=pick(SHACKLES,Math.max(roof*dyn,m.wll+body+chW),2);
 const safeNeed=Math.max((s.R+(climb?body:0))*dyn,m.wll),wr=pick(WIRE,safeNeed,1);
 const slen=hbLen(hb,P);
@@ -745,6 +746,7 @@ rows+=`<tr><td data-l="Punto" class="n"><b>M${i+1}</b> · ${f2(s.x)} m</td><td d
 $('mat').innerHTML='<tbody>'+[...MAT].map(([k,n])=>`<tr><td class="n"><b>${n}</b></td><td>${esc(k)}</td></tr>`).join('')+'</tbody>';
 REP={P,PT,MAT:[...MAT],climb,chain,second,people,moving,hz,Mu,Vu,mu,vu,defl,lim,worstMotor,span:r.span};
 $('pts').innerHTML=`<thead><tr><th>Punto</th><th>Reacción</th><th>Uso motor</th><th>Atado</th><th>Eslinga redonda</th><th>Grillete truss</th><th>Grillete techo</th><th>Cable seguridad</th><th>Carga en techo</th></tr></thead><tbody>${rows}</tbody>`;
+{const ae=document.activeElement;if(!(ae&&ae.tagName==='INPUT'&&ae.closest('#calc')))lists();}
 if(PT.some(p=>!p.hok))msgs.push([`Atado no válido en ${PT.filter(p=>!p.hok).map(p=>p.n).join(', ')}: revisa la columna Atado.`,'err']);
 if(r.R.some(s=>s.R<0))msgs.push(['Algún motor tiene reacción negativa (levanta): el truss bascula. Mueve ese motor o añade contrapeso.','err']);
 if(defl>lim)msgs.push([`Flecha ${f0(defl)} mm supera L/200 (${f0(lim)} mm) del vano mayor.`,'']);
@@ -1367,6 +1369,8 @@ if(t.id==='truss2')return ltab();
 if(t.id==='truss')$('custom').hidden=t.value!=='c';
 if(t.closest('#calc'))calc();});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+if(t.dataset.shx!==undefined){const i=+t.dataset.shx;SHOPEN=SHOPEN===i?-1:i;lists();return;}
+if(t.dataset.shb!==undefined){S.sups[+t.dataset.shb].h=t.dataset.hid;SHOPEN=-1;lists();calc();return;}
 if(t.dataset.hb){$('hitch').value=t.dataset.hb;if(t.closest('#circ'))return circ();lists();calc();return;}
 if(t.dataset.ds!==undefined){S.sups.splice(+t.dataset.ds,1);lists();calc();}
 else if(t.dataset.dl!==undefined&&t.dataset.a==='g'){GL.splice(+t.dataset.dl,1);glists();gs();}
