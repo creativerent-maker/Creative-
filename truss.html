@@ -293,7 +293,7 @@ footer{color:var(--muted);font-size:13px}
 
 <section id="eslingas" data-p hidden>
 <div class="cols2">
-<div class="card"><h2>Eslingas redondas (EN 1492‑2)</h2><div class="scroll"><table id="slt"></table></div><p class="hint">CMU en kg por modo de atado. Factor de seguridad 7:1 en las de colores. <b>La nuestra (en naranja)</b>: Riggatec Steelflex negra 2T, 2 m de longitud útil (4 m de circunferencia), alma de cable de acero galvanizado, funda de poliéster de doble pared resistente hasta 150 °C y ventana de inspección. DIN EN 1492‑2, EN 13414‑1 y ‑3. Carga máxima 2000 kg, pero en espectáculos (DGUV 17 / BGV C1) se usa a <b>1000 kg</b>, y así se calcula aquí. Con ese uso cumple DGUV 17 sin aseguramiento secundario de la eslinga. Los cálculos la eligen siempre que basta (≤ 1000 kg y longitud ≤ 2 m); si no, proponen una de colores.</p></div>
+<div class="card"><h2>Eslingas redondas (EN 1492‑2)</h2><div class="scroll"><table id="slt"></table></div><p class="hint">CMU en kg por modo de atado. Factor de seguridad 7:1 en las de colores. <b>La nuestra (en naranja)</b>: Riggatec Steelflex negra 2T, 2 m de longitud útil (4 m de circunferencia), alma de cable de acero galvanizado, funda de poliéster de doble pared resistente hasta 150 °C y ventana de inspección. DIN EN 1492‑2, EN 13414‑1 y ‑3. Carga máxima 2000 kg, pero en espectáculos (DGUV 17 / BGV C1) se usa a <b>1000 kg</b>, y así se calcula aquí. Con ese uso cumple DGUV 17 sin aseguramiento secundario de la eslinga. Los cálculos la eligen siempre que basta (≤ 1000 kg y longitud ≤ 2 m); si no, proponen una de colores. <b>Para las pantallas LED</b> usamos la Riggatec redonda negra 1,1T de 1 m (2 m de circunferencia, doble funda, 1100 kg, 7:1, EN 1492‑2): una por bumper, dibujada en los esquemas y contada en el material.</p></div>
 <div class="card"><h2>Grilletes de lira (tipo Crosby G‑209 / Green Pin)</h2><div class="scroll"><table id="sht"></table></div><p class="hint">Carga lateral en grillete de lira: a 45° baja al 70 %, a 90° al 50 %. Asegura el perno roscado con alambre o brida.</p></div>
 <div class="card"><h2>Cable de acero de seguridad (6×19, EN 13414)</h2><div class="scroll"><table id="wrt"></table></div><p class="hint">Valores orientativos de un ramal con ojales. Consulta la etiqueta de tu eslinga: manda lo que diga el fabricante.</p></div>
 </div>
@@ -470,6 +470,10 @@ const TOWERS=[['Prolyte','MPT Tower','H30V',7.5,1000,'Sleeve block MPT',20,1500,
 ['Fantek','GS 130','GS30Q (EC30 con escalera)',8,750,'GS130 SB + GSA130 ST',42.8,750,2008,'g',0,1]
 ].map((r,i)=>({id:i,brand:r[0],sys:r[1],ser:r[2],H:r[3],wll:r[4],sl:r[5],slkg:r[6],slwll:r[7],base:r[8],src:r[9]||'',lift:r[10]||0,gs:r[11]||0}));
 // Eslinga de Creative Rent: Riggatec Steelflex negra 2T 2 m (ref. 1452346, EAN 4250595854328). DIN EN 1492-2, 13414-1/-3; alma de cable de acero; carga máx. 2000 kg; uso escénico según DGUV 17 (BGV C1): 1000 kg; circunferencia 4 m, longitud útil 2 m.
+// Eslinga para pantallas LED (una por bumper): Riggatec redonda negra 1,1T 1 m (ref. 1452145). DIN EN 1492-2, 1100 kg, factor 7:1, doble funda, circunferencia 2 m.
+const LED_SL=[1100,'Riggatec negra 1,1T','#1d1f24',{own:1,wll:1100,len:1,circ:2}];
+const LED_SLN='Eslinga redonda Riggatec negra 1,1 t · 1 m (una por bumper de pantalla LED)';
+function ledSlSVG(x,y0,y1){const w=Math.max(2.5,Math.min(6,(y1-y0)*.3));return `<path d="M${(x-w).toFixed(1)} ${y0-2} a${w} ${(w*.8).toFixed(1)} 0 0 1 ${2*w} 0 L${(x+1.3).toFixed(1)} ${y1-3} M${(x-w).toFixed(1)} ${y0-2} L${(x-1.3).toFixed(1)} ${y1-3}" fill="none" stroke="#1d1f24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x.toFixed(1)}" cy="${y1-2}" r="2.1" fill="none" stroke="#b8861b" stroke-width="1.5"/>`;}
 const OWN_SL=[1000,'Riggatec Steelflex negra 2T','#1d1f24',{own:1,wll:2000,len:2,circ:4}];
 const slName=x=>x[3]&&x[3].own?`${x[1]} · ${x[3].len} m (CMU escénica 1 t)`:`${x[1]} ${x[0]/1000} t`;
 function slPick(need,len){return need<=OWN_SL[0]&&(!len||len<=OWN_SL[3].len)?OWN_SL:pick(SLINGS,need,0);}
@@ -771,6 +775,7 @@ rows+=`<tr><td data-l="Punto" class="n"><b>M${i+1}</b> · ${f2(s.x)} m</td><td d
 <td data-l="Carga en techo" class="n">${f0(roof)} kg<br><span class="small">${f0(roof*dyn)} kg din.</span></td></tr>`;});
 {const ds=[...new Set(PT.map(p=>p.dyn))],vs=[...new Set(r.R.map(s=>MOTORS[s.m].v))];$('dynv').innerHTML=`<b>× ${ds.map(f2).join(' / ')}</b> <span class="small">automático · motor a ${vs.join('/')} m/min${moving?', carga en movimiento':''}</span>`;}
 $('mat').innerHTML='<tbody>'+[...MAT].map(([k,n])=>`<tr><td class="n"><b>${n}</b></td><td>${esc(k)}</td></tr>`).join('')+'</tbody>';
+S.loads.filter(isLed).forEach(l=>{const b=ledBars(l);if(b){addM(`Bumper ${l.br} (${l.mo})`,b);addM(LED_SLN,b);}});$('mat').innerHTML='<tbody>'+[...MAT].map(([k,n])=>`<tr><td class="n"><b>${n}</b></td><td>${esc(k)}</td></tr>`).join('')+'</tbody>';
 REP={P,PT,MAT:[...MAT],climb,chain,second,people,moving,hz,Mu,Vu,mu,vu,defl,lim,worstMotor,span:r.span};
 $('pts').innerHTML=`<thead><tr><th>Punto</th><th>Reacción</th><th>Uso motor</th><th>Atado</th><th>Eslinga redonda</th><th>Grillete truss</th><th>Suspensión</th><th>Cable seguridad</th><th>Carga en techo</th></tr></thead><tbody>${rows}</tbody>`;
 if(PT.some(p=>!p.hok))msgs.push([`Atado no válido en ${PT.filter(p=>!p.hok).map(p=>p.n).join(', ')}: revisa la columna Atado.`,'err']);
@@ -912,7 +917,7 @@ K.head('Cargas por torre');
 K.tbl({head:[['Torre','Tramo horizontal','Uso torre','Sleeve block','Motor','Carga en base',R.L1?'Por estabilizador':T.gs?'Por pata':'Presión suelo']],body:K.A(R.RW.map(r=>[r.name,f0(r.Rk)+' kg',u(r.ut)+'\n'+f0(r.Rk*R.dyn)+'/'+f0(T.wll)+' kg',R.L1?'no lleva':u(r.us),R.man?'manivela':u(r.uh)+'\n'+f0(r.hoist)+'/'+f0(R.cap)+' kg',f0(r.base)+' kg',(R.L1||T.gs)?f0(r.pr)+' kg':f0(r.pr)+' kN/m²'])),
 didParseCell:d=>{if(d.section!=='body')return;const r=R.RW[d.row.index],v=[0,0,r.ut,R.L1?0:r.us,R.man?0:r.uh][d.column.index];if(v)d.cell.styles.textColor=col(v);}});
 const MT=[[R.N,`Torre ${T.brand} ${T.sys} (${T.ser})`]];if(T.gs){MT.push([R.N,'Base GS30 BASE con ruedas + 4 patas largas GS30 R105 con tirante'],[R.N+' × 5','Tramos de mástil GS30Q (0,58 + 1 + 1 + 2 + 2 m)'+(R.H>7?' + tramo extra de 1 m':'')],[R.N,'Carro de elevación GS130 SB + anclaje de truss GSA130 ST'],[R.N,R.man?'Cabezal GS30 DPC + mástil GS30 WSTD + cabrestante ALKO 1201 Plus + cable Ø7 mm 17 m':'Cabezal GS30 DPM + soporte de motor en el carro GSA130 SM'],[R.N,'Eslinga de bloqueo GS30 SFT']);}else if(!R.L1)MT.push([R.N,`${T.sl}`],[R.N,'Placa base con husillos y estabilizadores']);if(!R.man)MT.push([R.N,`Motor ${R.m.brand} ${R.m.model} · ${R.m.wll} kg ${R.m.cls}`]);
-MT.push([f1(R.per)+' m',`Tramo horizontal ${G.brand} ${G.model}`]);GL.filter(isLed).forEach(l=>{if(ledBars(l))MT.push([ledBars(l),`Bumper ${l.br} (${l.mo})`]);MT.push([l.cols*l.rows,`Cabinet ${l.br} ${l.mo}`]);});if(R.N>2)MT.push([R.N===6?6:4,`Box corner / pieza de unión ${G.model}`]);
+MT.push([f1(R.per)+' m',`Tramo horizontal ${G.brand} ${G.model}`]);GL.filter(isLed).forEach(l=>{if(ledBars(l)){MT.push([ledBars(l),`Bumper ${l.br} (${l.mo})`]);MT.push([ledBars(l),LED_SLN]);}MT.push([l.cols*l.rows,`Cabinet ${l.br} ${l.mo}`]);});if(R.N>2)MT.push([R.N===6?6:4,`Box corner / pieza de unión ${G.model}`]);
 K.head('Lista de material');K.tbl({head:[['Cant.','Material']],body:K.A(MT.map(r=>[String(r[0]),r[1]])),columnStyles:{0:{cellWidth:18,halign:'right',fontStyle:'bold'}}});
 const ex=R.RW.reduce((a,r)=>a+r.n*(r.base-r.Rk),0);
 K.head('Resumen de pesos');K.tbl({body:K.A([['Tramo horizontal (truss, uniones, aparatos y cargas)',f0(R.grid)+' kg'],['Torres, sleeve blocks y motores',f0(ex)+' kg'],['Total sobre el suelo',f0(R.grid+ex)+' kg']]),columnStyles:{1:{halign:'right',cellWidth:40}},didParseCell:d=>{if(d.row.index===2)d.cell.styles.fontStyle='bold';}});
@@ -959,7 +964,7 @@ didDrawCell:d=>{if(d.section==='body'&&d.column.index===4&&HI)doc.addImage(HI.ur
 // lista de material
 const MT=new Map(),add=(k,n)=>MT.set(k,(MT.get(k)||0)+n);add(`Motor ${R.m.brand} ${R.m.model} · ${R.m.wll} kg ${R.m.cls}`,R.N);
 R.PT.forEach(p=>{if(p.sl)add(`Eslinga redonda ${slName(p.sl)} (atado ${R.hb.id})`,R.hb.n);if(p.sh1)add(`Grillete de lira ${p.sh1[0]} · ${f2(p.sh1[2]/1000)} t (truss)`,1);if(p.sh2)add(`Grillete de lira ${p.sh2[0]} · ${f2(p.sh2[2]/1000)} t (techo / punto)`,1);if(R.second&&p.wr)add(`Cable de seguridad Ø${p.wr[0]} mm`,1);if(R.hb.id.startsWith('Bu'))add('Grillete de unión para 2 eslingas',1);});
-CL.filter(isLed).forEach(l=>{if(ledBars(l))add(`Bumper 0,5 m ${l.br} (${l.mo})`,ledBars(l));add(`Cabinet ${l.br} ${l.mo}`,l.cols*l.rows);});
+CL.filter(isLed).forEach(l=>{if(ledBars(l)){add(`Bumper 0,5 m ${l.br} (${l.mo})`,ledBars(l));add(LED_SLN,ledBars(l));}add(`Cabinet ${l.br} ${l.mo}`,l.cols*l.rows);});
 head('Lista de material');tbl({head:[['Cant.','Material']],body:A([...MT].map(([k,n])=>[String(n),k])),columnStyles:{0:{cellWidth:16,halign:'right',fontStyle:'bold'}}});
 head('Resumen de pesos');const mot=R.N*(R.body+R.chW);
 tbl({body:A([['Peso propio truss ('+f1(P.kgm)+' kg/m × '+f2(R.per)+' m)',f0(P.kgm*R.per)+' kg'],['Carga repartida extra',f0(R.ux*R.per)+' kg'],['Cargas',f0(R.loadKg)+' kg'],['Suma de reacciones (comprobación)',f0(R.PT.reduce((a,p)=>a+p.Rk,0))+' kg'],['Motores + cadena',f0(mot)+' kg'],['Total al techo',f0(R.tot+mot)+' kg']]),columnStyles:{1:{halign:'right',cellWidth:40}},didParseCell:d=>{if(d.row.index===5)d.cell.styles.fontStyle='bold';}});
@@ -975,7 +980,7 @@ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.down
 const fig=$('fig');let last=null;
 function draw(P,r){last=[P,r];const W0=fig.clientWidth,ml=24,mr=24,L=S.L,sx=(W0-ml-mr)/L;
 const leds=S.loads.filter(isLed),lh=l=>Math.min(ledInfo(l).H*sx,220),kd=Math.max(.025,Math.min(.14,sx/1000)),devH=l=>{const d=realDev(l);return d?Math.min(240,d.h*kd):40;};
-const ext=Math.max(0,...leds.map(l=>14+lh(l)+22-64),...S.loads.filter(l=>!isLed(l)&&l.x>=0&&l.x<=L).map(l=>devH(l)+30-64));
+const ext=Math.max(0,...leds.map(l=>30+lh(l)+22-64),...S.loads.filter(l=>!isLed(l)&&l.x>=0&&l.x<=L).map(l=>devH(l)+30-64));
 fig.style.height=(330+ext)+'px';const W=fig.clientWidth,H=fig.clientHeight,X=x=>ml+x/L*(W-ml-mr);
 const ty=118,th=Math.max(14,Math.min(30,P.w/12));let s='';
 // techo
@@ -1013,9 +1018,9 @@ else{s+=`<line x1="${x}" x2="${x}" y1="14" y2="${yt}" stroke="var(--steel)" stro
 const lft=x-bw/2-8>70,lx=climb?Math.min(Math.max(x,46),W-46):lft?x-bw/2-8:x+bw*.95+6,ly=climb?Math.max(12,yt-6):yt+bh*.6;
 s+=`<text x="${lx}" y="${ly}" text-anchor="${climb?'middle':lft?'end':'start'}" font-size="13" font-weight="700" fill="${bad?'var(--bad)':'var(--ink)'}" stroke="var(--card)" stroke-width="3" paint-order="stroke">M${i+1}${R?' · '+f0(R.R)+' kg':''}</text>`;});
 // cargas
-leds.forEach(l=>{const y=ty+th,P=ledPts(l,L),I=ledInfo(l),d=I.d,cw=d.w/1000*sx,gh=lh(l),ch=gh/l.rows,x0=X(L/2-I.W/2),bw=(I.bn?I.W/I.bn:d.w/1000)*sx,gy=y+14;
+leds.forEach(l=>{const y=ty+th,P=ledPts(l,L),I=ledInfo(l),d=I.d,cw=d.w/1000*sx,gh=lh(l),ch=gh/l.rows,x0=X(L/2-I.W/2),bw=(I.bn?I.W/I.bn:d.w/1000)*sx,gy=y+(I.bn?30:14);
 for(let c=0;c<l.cols;c++)for(let q=0;q<l.rows;q++){const cx=x0+c*cw;if(cx+cw<X(0)-1||cx>X(L)+1)continue;s+=`<rect x="${cx.toFixed(1)}" y="${(gy+q*ch).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="#1d1f24" stroke="#5b606a" stroke-width="${cw>6&&ch>6?1:0}"/>`;}
-P.forEach((p,k)=>{if(p.x<0||p.x>L)return;const x=X(p.x);s+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${gy-4}" stroke="var(--ink)" stroke-width="1.5"/>`;if(I.bn)s+=`<rect x="${(x-bw/2+1).toFixed(1)}" y="${gy-5}" width="${Math.max(2,bw-2).toFixed(1)}" height="5" fill="var(--acc)"/>`;});
+P.forEach((p,k)=>{if(p.x<0||p.x>L)return;const x=X(p.x);s+=I.bn?ledSlSVG(x,y,gy-3):`<line x1="${x}" x2="${x}" y1="${y}" y2="${gy-4}" stroke="var(--ink)" stroke-width="1.5"/>`;if(I.bn)s+=`<rect x="${(x-bw/2+1).toFixed(1)}" y="${gy-5}" width="${Math.max(2,bw-2).toFixed(1)}" height="5" fill="var(--acc)"/>`;});
 s+=`<rect x="${x0.toFixed(1)}" y="${gy}" width="${(l.cols*cw).toFixed(1)}" height="${gh.toFixed(1)}" fill="none" stroke="var(--acc)" stroke-width="1"/>`;
 s+=`<text x="${X(L/2)}" y="${(gy+gh+15).toFixed(1)}" text-anchor="middle" font-size="12" fill="var(--muted)">LED ${l.cols}×${l.rows} · ${f2(I.W)}×${f2(I.H)} m · ${P.length}× ${f1(P[0].kg)} kg = ${f0(lw(l))} kg</text>`;});
 const pl=S.loads.filter(l=>!isLed(l)&&l.x>=0&&l.x<=L).map(l=>X(l.x)).sort((a,b)=>a-b);let gap=1e9;for(let k=1;k<pl.length;k++)if(pl[k]-pl[k-1]>0.5)gap=Math.min(gap,pl[k]-pl[k-1]);
@@ -1099,7 +1104,7 @@ const g=`<path d="M30 0 v6" stroke="#4d535b" stroke-width="2.4"/><path d="M30 6 
 return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Motor ${esc(m.brand)} ${esc(m.model)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4e56"/><stop offset=".5" stop-color="#26282d"/><stop offset="1" stop-color="#141518"/></linearGradient></defs><g transform="translate(${32-32*k} ${70-70*k}) scale(${k})">${g}</g></svg>`;}
 function refTables(){
 $('ctt').innerHTML='<thead><tr><th>Esquina</th><th>Uso</th></tr></thead><tbody>'+CTYPES.map(c=>`<tr><td><b>${c[0]}</b></td><td>${c[1]}</td></tr>`).join('')+'</tbody>';
-$('slt').innerHTML='<thead><tr><th>Color</th><th>Recto</th><th>Ahorcado</th><th>Cesta ∥</th><th>Cesta ≤45°</th><th>45–60°</th></tr></thead><tbody>'+`<tr style="background:var(--acc-soft)"><td><div class="pimg">${slImg(OWN_SL)}<span><b>Riggatec Steelflex negra 2T</b><br><span class="small">la nuestra · 2 m · ref. 1452346</span></span></div></td>${[1,.8,2,1.4,1].map(f=>`<td class="n">${f0(OWN_SL[0]*f)}</td>`).join('')}</tr>`+SLINGS.map(s=>`<tr><td><div class="pimg">${slImg(s)}<span><b>${s[1]}</b><br><span class="small">${f0(s[0]/1000)} t</span></span></div></td>${[1,.8,2,1.4,1].map(f=>`<td class="n">${f0(s[0]*f)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+$('slt').innerHTML='<thead><tr><th>Color</th><th>Recto</th><th>Ahorcado</th><th>Cesta ∥</th><th>Cesta ≤45°</th><th>45–60°</th></tr></thead><tbody>'+`<tr style="background:var(--acc-soft)"><td><div class="pimg">${slImg(LED_SL)}<span><b>Riggatec negra 1,1T</b><br><span class="small">la nuestra para LED · 1 m · ref. 1452145</span></span></div></td>${[1,.8,2,1.4,1].map(f=>`<td class="n">${f0(LED_SL[0]*f)}</td>`).join('')}</tr>`+`<tr style="background:var(--acc-soft)"><td><div class="pimg">${slImg(OWN_SL)}<span><b>Riggatec Steelflex negra 2T</b><br><span class="small">la nuestra · 2 m · ref. 1452346</span></span></div></td>${[1,.8,2,1.4,1].map(f=>`<td class="n">${f0(OWN_SL[0]*f)}</td>`).join('')}</tr>`+SLINGS.map(s=>`<tr><td><div class="pimg">${slImg(s)}<span><b>${s[1]}</b><br><span class="small">${f0(s[0]/1000)} t</span></span></div></td>${[1,.8,2,1.4,1].map(f=>`<td class="n">${f0(s[0]*f)}</td>`).join('')}</tr>`).join('')+'</tbody>';
 $('sht').innerHTML='<thead><tr><th>Medida</th><th>Perno</th><th>CMU</th><th>A 45°</th><th>A 90°</th></tr></thead><tbody>'+SHACKLES.map(s=>`<tr><td><div class="pimg">${shImg(s)}<b>${s[0]}</b></div></td><td class="n">${s[1]} mm</td><td class="n">${f0(s[2])} kg</td><td class="n">${f0(s[2]*.7)} kg</td><td class="n">${f0(s[2]*.5)} kg</td></tr>`).join('')+'</tbody>';
 $('wrt').innerHTML='<thead><tr><th>Diámetro</th><th>CMU ramal</th><th>Uso típico</th></tr></thead><tbody>'+WIRE.map(w=>`<tr><td><div class="pimg">${wrImg(w)}<b style="white-space:nowrap">Ø ${w[0]} mm</b></div></td><td class="n">${f0(w[1])} kg</td><td>${w[1]<=400?'Focos y cargas ligeras':w[1]<=1100?'Motores de 250–500 kg':'Motores de 1 t o más'}</td></tr>`).join('')+'</tbody>';
 const H=[
@@ -1229,7 +1234,7 @@ const r=RW[k];s+=`<text x="${Math.min(Math.max(x,46),W-46)}" y="${yTop-(L1?gd+10
 if(!T.gs)s+=horiz;
 // aparatos colgados del tramo horizontal
 const icS=Math.max(.38,Math.min(.75,sc/90)),fx0=X(0);
-const ksR=sc/1000;let gsav='';[...FP.filter(f=>f.sd==='B'),...FP.filter(f=>f.sd==='F')].forEach(f=>{const bk=f.sd==='B',s0=s;s='';if(isLed(f.l)){const I=ledInfo(f.l),wL=I.W*sc,hL=I.H*sc,xL=fx0+(Lg/2)*sc-wL/2,yL=gyB+5;let g2=`<rect x="${xL}" y="${gyB}" width="${wL}" height="5" fill="var(--acc)"/>`;const cw=wL/f.l.cols,ch=hL/f.l.rows;
+const ksR=sc/1000;let gsav='';[...FP.filter(f=>f.sd==='B'),...FP.filter(f=>f.sd==='F')].forEach(f=>{const bk=f.sd==='B',s0=s;s='';if(isLed(f.l)){const I=ledInfo(f.l),wL=I.W*sc,hL=I.H*sc,xL=fx0+(Lg/2)*sc-wL/2,sH=f.l.hb?Math.max(10,.35*sc):0,yL=gyB+sH+5;let g2=(sH?f.pts.map(p=>ledSlSVG(fx0+p.x*sc,gyB,gyB+sH)).join(''):'')+`<rect x="${xL}" y="${gyB+sH}" width="${wL}" height="5" fill="var(--acc)"/>`;const cw=wL/f.l.cols,ch=hL/f.l.rows;
 for(let c=0;c<f.l.cols;c++)for(let q=0;q<f.l.rows;q++)g2+=`<rect x="${(xL+c*cw).toFixed(1)}" y="${(yL+q*ch).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="#1d1f24" stroke="#5b606a" stroke-width=".6"/>`;s+=g2+(bk?'':`<text x="${xL+wL/2}" y="${yL+hL/2+4}" text-anchor="middle" font-size="11" fill="#c9ccd1" style="stroke:none">${f.l.cols}×${f.l.rows} · ${f0(lw(f.l))} kg</text>`);}
 else{const t=ftype(f.l),rd=realDev(f.l);f.pts.slice(0,60).forEach(p=>{const x=fx0+p.x*sc;s+=rd?`<g transform="translate(${(x-rd.w*ksR/2).toFixed(1)} ${gyB}) scale(${ksR.toFixed(4)})"><title>${esc((f.l.n||f.l.mo||'')+' · '+f1(p.kg)+' kg')}</title>${rd.g}</g>`:`<g transform="translate(${x.toFixed(1)} ${gyB}) scale(${icS})">${ico(t,0,0)}</g>`;});}
 s=s0+(bk?`<g opacity=".4">${s}</g>`:s);});
@@ -1266,7 +1271,7 @@ if(l.cat==='Proyectores')return {w:rd?rd.w:600,d:rd?rd.w*.9:540,c:'#cfd3d8'};if(
 const t=ftype(l);return t==='speaker'?{w:500,d:400}:t==='mh'||t==='wash'||t==='profile'?{w:400,d:280,lens:160}:t==='sub'?{w:700,d:600}:{w:400,d:300};}
 // alzado lateral del círculo: visto desde abajo de la planta, a escala real
 function circSide(R){const el=$('cfig2');if(!el||!R)return;const {P,D,N,PT,pts,climb,m}=R,W=el.clientWidth,Rc=D/2,Ro=Rc+P.w/2000,th=(P.h||P.w)/1000;
-const leds=CL.filter(isLed).filter(l=>l._g),ledR=Math.max(Ro,...leds.map(l=>l._g.Rs+.05)),hang=Math.max(.3,...pts.filter(p=>!p.led).map(p=>{const d=realDev(p.l);return d?d.h/1000:.4;}),...leds.map(l=>.12+l.rows*LEDS[l.mo].h/1000));
+const leds=CL.filter(isLed).filter(l=>l._g),ledR=Math.max(Ro,...leds.map(l=>l._g.Rs+.05)),hang=Math.max(.3,...pts.filter(p=>!p.led).map(p=>{const d=realDev(p.l);return d?d.h/1000:.4;}),...leds.map(l=>(l.hb?.47:.12)+l.rows*LEDS[l.mo].h/1000));
 const top=1.35,tot=top+th+hang+.15,sc=Math.min((W-(W<560?70:120))/(2*ledR),(W<560?300:440)/tot),Hh=Math.round(tot*sc+72);el.style.height=Hh+'px';
 const X=v=>W/2+v*sc,yR=30,y0=yR+top*sc,y1=y0+th*sc,ks=sc/1000,cd=Math.max(2,Math.min(5,P.d/1000*sc*1.4));
 const front=a=>Math.cos(a/180*Math.PI)<=1e-6,sn=a=>Math.sin(a/180*Math.PI);let back='',fr='',frL='';
@@ -1277,8 +1282,8 @@ else{g+=`<rect x="${x-mw/2}" y="${yR}" width="${mw}" height="${mh}" rx="3" fill=
 g+=`<path d="M${x-4} ${y0-2} Q${x} ${y0+6} ${x+4} ${y0-2}" fill="none" stroke="var(--acc)" stroke-width="2"/>`;
 if(front(a))fr+=g+`<text x="${x}" y="${climb?y0-mh-6:yR+mh+13}" text-anchor="${climb?'middle':'start'}" dx="${climb?0:mw/2+3}" font-size="11.5" font-weight="700" fill="${bad?'var(--bad)':'var(--ink)'}">M${p.i+1}</text>`;else back+=g;});
 // pantallas LED (columnas curvadas por fuera)
-leds.forEach(l=>{const G=l._g,d=LEDS[l.mo],n=l.cols,a0=+l.a||0,cw=d.w/1000,ch=d.h/1000;for(let j=0;j<n;j++){const c=G.full?a0+(j+.5)*360/n:a0+(j-(n-1)/2)*G.ang,xc=G.Rs*sn(c),w=Math.max(.02,cw*Math.abs(Math.cos(c/180*Math.PI)))*sc;let g=`<rect x="${(X(xc)-w/2).toFixed(1)}" y="${y1}" width="${w.toFixed(1)}" height="${(.1*sc).toFixed(1)}" fill="var(--acc)"/>`;
-for(let r=0;r<l.rows;r++)g+=`<rect x="${(X(xc)-w/2).toFixed(1)}" y="${(y1+.12*sc+r*ch*sc).toFixed(1)}" width="${w.toFixed(1)}" height="${(ch*sc).toFixed(1)}" fill="#1d1f24" stroke="#5b606a" stroke-width=".6"/>`;
+leds.forEach(l=>{const G=l._g,d=LEDS[l.mo],n=l.cols,a0=+l.a||0,cw=d.w/1000,ch=d.h/1000;for(let j=0;j<n;j++){const c=G.full?a0+(j+.5)*360/n:a0+(j-(n-1)/2)*G.ang,xc=G.Rs*sn(c),w=Math.max(.02,cw*Math.abs(Math.cos(c/180*Math.PI)))*sc;const sH=l.hb?.35*sc:0;let g=(sH?ledSlSVG(X(xc),y1,y1+sH):'')+`<rect x="${(X(xc)-w/2).toFixed(1)}" y="${(y1+sH).toFixed(1)}" width="${w.toFixed(1)}" height="${(.1*sc).toFixed(1)}" fill="var(--acc)"/>`;
+for(let r=0;r<l.rows;r++)g+=`<rect x="${(X(xc)-w/2).toFixed(1)}" y="${(y1+sH+.12*sc+r*ch*sc).toFixed(1)}" width="${w.toFixed(1)}" height="${(ch*sc).toFixed(1)}" fill="#1d1f24" stroke="#5b606a" stroke-width=".6"/>`;
 front(c)?frL+=g:back+=g;}});
 // aparatos colgados bajo el truss, a escala real
 pts.filter(p=>!p.led).sort((a,b)=>Math.cos(b.ang/180*Math.PI)-Math.cos(a.ang/180*Math.PI)).forEach(p=>{const x=X(Rc*sn(p.ang)),rd=realDev(p.l),t=ftype(p.l),tt=`<title>${esc((p.l.n||p.l.mo||'')+' · '+f1(p.kg)+' kg')}</title>`;
