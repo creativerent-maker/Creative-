@@ -333,7 +333,7 @@ footer{color:var(--muted);font-size:13px}
 </div>
 <div class="cols2">
 <div class="card"><h2>Círculos por fabricante</h2><div class="scroll"><table class="stack" id="cct"></table></div><p class="hint">Diámetros habituales de catálogo; casi todos fabrican a medida. Confirma la referencia y su tabla de carga con el fabricante.</p></div>
-<div class="card"><h2>Fantek EC‑39: tabla oficial para círculos</h2><div class="scroll"><table id="cfan"></table></div><p class="hint">Carga uniformemente repartida admisible en kg/m según el número de puntos de suspensión (certificado del fabricante).</p></div>
+<div class="card"><h2 id="cfanh">Tabla para círculos</h2><div class="scroll"><table id="cfan"></table></div><p class="hint" id="cfann"></p></div>
 </div>
 </section>
 
@@ -1261,6 +1261,15 @@ s+=`<g opacity=".42">${back}</g>${tr}${fr}${frL}`;
 const yd=Hh-26;s+=`<line x1="${X(-Rc)}" x2="${X(Rc)}" y1="${yd}" y2="${yd}" stroke="var(--muted)"/>`+[-Rc,Rc].map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="${yd-5}" y2="${yd+5}" stroke="var(--muted)"/>`).join('')+`<text x="${W/2}" y="${yd+15}" text-anchor="middle" font-size="11" fill="var(--muted)">Ø ${f2(D)} m a ejes · ${P.brand} ${P.model} (${P.w}×${P.h||P.w} mm) · aparatos a escala real</text>`;
 s+=`<text x="10" y="14" font-size="12" font-weight="700" fill="var(--muted)">VISTA LATERAL<tspan font-weight="400" font-size="10.5"> · en gris, lo que queda detrás</tspan></text>`;
 el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Vista lateral del círculo con motores y aparatos colgados">${s}</svg>`;}
+// tabla de círculos del truss elegido: oficial (Fantek EC-39) o calculada con el mismo método que el círculo
+// CK: con este método la EC-39 da hasta 1/0,73 veces su tabla oficial; se aplica ese ajuste a las calculadas para quedar del lado seguro
+const CK=.73,CIRC_OF={'EC-39':{d:[4,6,8],n:[3,4,6],v:[[280,387,500],[200,280,387],[147,200,280]]}};
+function cfanTbl(P,fc,D,N){const of=CIRC_OF[P.brand==='Fantek'?P.model:''],ds=of?of.d:[4,6,8,10],ns=of?of.n:[3,4,6,8];
+const wa=(d,n)=>{const a=Math.PI*d/n,wm=12000*P.M*fc/(g*a*a),wv=2000*P.V/(g*a);return {w:CK*Math.min(wm,wv),by:wm<wv?'M':'V'};};
+const nk=ns.reduce((b,x)=>Math.abs(x-N)<Math.abs(b-N)?x:b,ns[0]),dk=ds.reduce((b,x)=>Math.abs(x-D)<Math.abs(b-D)?x:b,ds[0]);
+$('cfanh').textContent=`${P.brand} ${P.model}: tabla ${of?'oficial':'calculada'} para círculos`;
+$('cfan').innerHTML=`<thead><tr><th>Diámetro</th><th>Perímetro</th>${ns.map(n=>`<th>${n} puntos</th>`).join('')}</tr></thead><tbody>`+ds.map((d,r)=>`<tr${d===dk?' class="hl"':''}><td class="n">Ø ${d} m</td><td class="n">${f1(Math.PI*d)} m</td>${ns.map((n,c)=>{const x=of?{w:of.v[r][c]}:wa(d,n),on=d===dk&&n===nk;return `<td class="n"${on?' style="font-weight:800;color:var(--acc)"':''}>${f0(x.w)} kg/m${x.by?`<br><span class="small">${x.by==='M'?'momento':'cortante'}</span>`:''}</td>`;}).join('')}</tr>`).join('')+'</tbody>';
+$('cfann').innerHTML=of?'Carga uniformemente repartida admisible en kg/m según el número de puntos de suspensión (certificado del fabricante). En naranja, lo más parecido a tu círculo.':`Carga repartida admisible en kg/m, <b>calculada</b> (no es tabla del fabricante): cada tramo entre motores como viga continua, con el momento admisible de ${f1(P.M)} kNm × ${f2(fc)} por curvatura y el cortante de ${f1(P.V)} kN, reducida × 0,73 para no superar nunca la tabla oficial de la Fantek EC‑39 calculada igual. Debajo, qué limita. Es orientativa: si ${esc(P.brand)} publica tabla de círculos para el ${esc(P.model)}, manda la del fabricante. En naranja, lo más parecido a tu círculo.`;}
 function circPts(per){const out=[];CL.forEach(l=>{if(isLed(l)){const G=ledCirc(l),n=l.cols,k=lw(l)/n,a0=+l.a||0;for(let j=0;j<n;j++){const ang=G.full?a0+(j+.5)*360/n:a0+(j-(n-1)/2)*G.ang;out.push({l,kg:k,ang:((ang%360)+360)%360,led:1});}return;}
 const q=l.q||1,u=lw(l)/q,a0=((+l.a||0)%360+360)%360;
 if(l.rp)for(let j=0;j<q;j++)out.push({l,kg:u,ang:(a0+j*360/q)%360});else out.push({l,kg:lw(l),ang:a0});});return out.map(o=>({...o,s:o.ang/360*per}));}
@@ -1298,7 +1307,7 @@ if(G.over)cm.push([`${l.mo}: ${l.cols} columnas ocupan ${f0(G.span)}°, más que
 cm.push([`${l.mo} colgada por fuera: la carga queda descentrada (a ${f0(G.gap*1000)} mm por fuera del truss) y hace girar el truss. Cuelga los bumpers con abrazaderas a los dos cordones exteriores y reparte los motores para equilibrar.`,'warn']);});
 if(D<1.2)cm.push(['Diámetro por debajo de 1,2 m: fuera del rango de la pantalla flexible.','']);
 $('cmsgs').innerHTML=cm.map(([t,c])=>`<p class="alert ${c}">${t}</p>`).join('');
-CREP={P,D,N,ux,fc,m,climb,chain,people,second,moving,hb,hf,dyn,PT,pts,Mx,adm,mu,Vk,vu,hw,cap,note,tot,loadKg,per,body,chW,cm};
+cfanTbl(P,fc,D,N);CREP={P,D,N,ux,fc,m,climb,chain,people,second,moving,hb,hf,dyn,PT,pts,Mx,adm,mu,Vk,vu,hw,cap,note,tot,loadKg,per,body,chW,cm};
 // planta
 const el=$('cfig');el.style.height=Math.max(300,Math.min(460,el.clientWidth*.8))+'px';const W=el.clientWidth,H=el.clientHeight,cx=W/2,cy=H/2,gx=Math.max(1,...CL.filter(isLed).map(l=>l._g?l._g.Rs/(D/2):1)),rr=(Math.min(W/2-(W<560?74:56),H/2-56))/gx;
 // truss en planta como en el libro negro: cordones como tubos, celosía en zigzag, uniones de segmento con conectores
@@ -1332,7 +1341,6 @@ const topt=TRUSS.map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPE
 $('truss').innerHTML=topt+'<option value="c">Personalizado…</option>';$('truss2').innerHTML=topt;$('truss2').value=4;
 $('ci_t').innerHTML=TRUSS.filter(t=>t.type!=='L').map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPES[t.type]} ${t.w} mm</option>`).join('');$('ci_t').value=TRUSS.find(t=>t.model==='EC-39').id;
 $('ci_m').innerHTML=MOTORS.map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.model)} · ${m.wll} kg ${m.cls}</option>`).join('');$('ci_m').value=DY1;
-$('cfan').innerHTML='<thead><tr><th>Diámetro</th><th>Perímetro</th><th>3 puntos</th><th>4 puntos</th><th>6 puntos</th></tr></thead><tbody>'+[[4,12.566,280,387,500],[6,18.85,200,280,387],[8,25.133,147,200,280]].map(r=>`<tr><td class="n">Ø ${r[0]} m</td><td class="n">${f1(r[1])} m</td><td class="n">${r[2]} kg/m</td><td class="n">${r[3]} kg/m</td><td class="n">${r[4]} kg/m</td></tr>`).join('')+'</tbody>';
 $('g_s').innerHTML=TOWERS.map(t=>`<option value="${t.id}">${t.brand} ${t.sys} · ${t.ser}</option>`).join('');$('g_s').value=TOWERS.length-1;$('g_h').value=7;
 $('g_t').innerHTML=TRUSS.filter(t=>t.type!=='L').map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPES[t.type]} ${t.w} mm</option>`).join('');$('g_t').value=TRUSS.find(t=>t.model==='EC-29P').id;
 const MB=[...new Set(MOTORS.map(m=>m.brand))];$('g_mb').innerHTML=MB.map(b=>`<option>${esc(b)}</option>`).join('');
