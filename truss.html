@@ -951,7 +951,7 @@ const ty=118,th=Math.max(14,Math.min(30,P.w/12));let s='';
 s+=`<line x1="${ml}" x2="${W-mr}" y1="14" y2="14" stroke="var(--steel)" stroke-width="3"/>`;
 // celosía al estilo de los dibujos de Prolyte: tramos de catálogo, cordones como tubo, diagonales y conectores
 {const segs=[];let rem=L;for(const q of [3,2.5,2,1.5,1,.5,.25]){while(rem>=q-1e-6){segs.push(q);rem=+(rem-q).toFixed(6);}}if(rem>1e-3)segs.push(rem);
-const tw=Math.max(3,Math.min(6,th*.2)),od=P.type==='L'?0:Math.min(9,th*.34),bt=ty-od;
+const tw=Math.max(3,Math.min(6,th*.2)),od=0,bt=ty-od;
 const tube=(x1,y1,x2,y2,w,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||'var(--ink)'}" stroke-width="${w}" stroke-linecap="round"/><line x1="${x1}" y1="${y1-w*.18}" x2="${x2}" y2="${y2-w*.18}" stroke="var(--card)" stroke-opacity=".55" stroke-width="${Math.max(.8,w*.28)}" stroke-linecap="round"/>`;
 let back='',front='',conn='';let x0=0;
 segs.forEach(sg=>{const a=X(x0),b=X(x0+sg),n=Math.max(1,Math.round(sg/.5)),pw=(b-a)/n,ins=Math.min(4,pw*.15);
@@ -970,7 +970,7 @@ s+=`<text x="${W-mr}" y="${262+ext-8}" text-anchor="end" font-size="11" fill="va
 // motores
 S.sups.forEach((m,i)=>{if(m.x<0||m.x>L)return;const x=X(m.x),R=r?r.R.find(q=>q.x===m.x&&q.m===m.m):null,bad=R&&R.R<0,M=MOTORS[m.m],climb=$('mode').value==='climb';
 // motor de cadena a escala (DY D8 Plus 1000: 406 × 380 mm); otros con proporción parecida
-const km=Math.max(.06,Math.min(.12,sx/1000)),bw=Math.max(20,(M.brand==='DY Intelift'?406:380)*km),bh=bw*.93,top=ty-(P.type==='L'?0:Math.min(9,th*.34));
+const km=Math.max(.06,Math.min(.12,sx/1000)),bw=Math.max(20,(M.brand==='DY Intelift'?406:380)*km),bh=bw*.93,top=ty;
 const yb=climb?top-6:24+bh,yt=yb-bh,col=bad?'var(--bad)':'#2c2f35';
 const body=`<rect x="${x-bw/2}" y="${yt}" width="${bw}" height="${bh}" rx="${bw*.12}" fill="${col}" stroke="#4a4f58"/><rect x="${x-bw*.36}" y="${yt+bh*.18}" width="${bw*.72}" height="${bh*.5}" rx="${bw*.06}" fill="#1b1d21"/><rect x="${x-bw*.5-3}" y="${yt+bh*.3}" width="4" height="${bh*.32}" rx="1.5" fill="#1b1d21"/><rect x="${x+bw*.5-1}" y="${yt+bh*.3}" width="4" height="${bh*.32}" rx="1.5" fill="#1b1d21"/>`+
 (bw>26?`<text x="${x}" y="${yt+bh*.52}" text-anchor="middle" font-size="${Math.max(7,bw*.22)}" font-weight="800" fill="#fff">${M.brand==='DY Intelift'?'DY':'D8'}</text><rect x="${x+bw*.12}" y="${yt+bh*.74}" width="${bw*.24}" height="${bh*.12}" fill="#d22b2b"/>`:'');
