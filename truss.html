@@ -68,7 +68,7 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .hp:hover{border-color:var(--acc)}.hp.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft);background:var(--acc-soft)}
 .hpt{display:flex;gap:8px;align-items:flex-start;min-width:230px}.hpt svg{flex:none}
 .item.mo{grid-template-columns:70px minmax(0,1fr) auto}.item.mo .hsel{grid-column:1/-1}
-.etools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.eprop{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--field)}.eprop label{margin-top:6px}
+.etbar{display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:space-between}.etools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.eprop{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--field)}.eprop label{margin-top:6px}
 .hcur{display:flex;gap:8px;align-items:center;width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);cursor:pointer;text-align:left;font:inherit;font-size:13px}.hcur:hover,.hcur.on{border-color:var(--acc)}.hcur svg{width:44px;height:auto;flex:none}.hcur .car{margin-left:auto;color:var(--muted)}.spick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:5px;margin-top:6px}.sp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:1px solid var(--line);border-radius:6px;background:#f2f5f8;cursor:pointer;color:#1b2a3a;font:600 11px/1.2 inherit;text-align:center}.sp:hover{border-color:var(--acc)}.sp.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}.sp svg{width:100%;height:auto}.hcur svg{background:#f2f5f8;border-radius:4px;width:64px}.hpt .sus{width:72px;flex:none;background:#f2f5f8;border-radius:4px}
 .dynv{margin:4px 0 0;font-size:15px;line-height:1.3}
 .item.fx .qn{text-align:center;font-weight:700}
@@ -384,6 +384,9 @@ footer{color:var(--muted);font-size:13px}
 </section>
 
 <section id="est" data-p hidden>
+<div class="card" style="padding:10px"><div class="etbar"><div class="etools" style="margin:0"><button class="btn" id="eAddT">+ Tramo</button><button class="btn" id="eAddC">+ Box corner</button><button class="btn" id="eAddM">+ Motor</button><button class="btn" id="eAddL">+ Carga</button></div>
+<div class="etools" style="margin:0"><button class="btn x" id="eDup" title="Duplicar (D)">⧉ Duplicar</button><button class="btn x" id="eRot90" title="Girar 90° (R)">↻ 90°</button><button class="btn x" id="eRot45" title="Girar 45°">↻ 45°</button><button class="btn x" id="eDel" title="Eliminar (Supr)">✕ Eliminar</button></div>
+</div><div class="fig" id="efig" style="height:460px;touch-action:none;user-select:none;margin-top:8px"></div></div>
 <div class="grid">
 <div><div class="card">
 <h2>Estructuras</h2>
@@ -392,8 +395,6 @@ footer{color:var(--muted);font-size:13px}
 <div class="row2"><div><label for="e_len">Largo del tramo nuevo (m)</label><input id="e_len" type="number" value="2" step="0.25" min="0.25" list="elens"></div><div><label for="e_m">Motor</label><select id="e_m"></select></div></div>
 <datalist id="elens"><option value="0.5"><option value="1"><option value="1.5"><option value="2"><option value="2.5"><option value="3"><option value="4"></datalist>
 <div class="row2"><div><label for="e_u">Carga repartida extra (kg/m)</label><input id="e_u" type="number" value="5" step="0.5" min="0"></div><div><label for="e_g">Rejilla</label><select id="e_g"><option value="0.25" selected>0,25 m</option><option value="0.5">0,5 m</option><option value="1">1 m</option></select></div></div>
-<div class="etools"><button class="btn" id="eAddT">+ Tramo</button><button class="btn" id="eAddC">+ Box corner</button><button class="btn" id="eAddM">+ Motor</button><button class="btn" id="eAddL">+ Carga</button></div>
-<div class="etools"><button class="btn x" id="eDup" title="Duplicar (D)">⧉ Duplicar</button><button class="btn x" id="eRot90" title="Girar 90° (R)">↻ 90°</button><button class="btn x" id="eRot45" title="Girar 45°">↻ 45°</button><button class="btn x" id="eDel" title="Eliminar (Supr)">✕ Eliminar</button></div>
 <div class="eprop" id="eprop"></div>
 <div class="etools"><button class="btn x" id="eAllT" title="Pone el truss elegido arriba en todos los tramos y box corners">Aplicar truss a todo</button><button class="btn x" id="eAllM" title="Pone el motor elegido en todos los puntos">Aplicar motor a todos</button></div>
 <p class="small" style="margin:8px 0 4px">Plantillas</p>
@@ -405,7 +406,6 @@ footer{color:var(--muted);font-size:13px}
 </div>
 <div id="slotSecE"></div></div>
 <div>
-<div class="card" style="padding:10px"><div class="fig" id="efig" style="height:460px;touch-action:none;user-select:none"></div></div>
 <div class="kpis" id="ekpi"></div>
 <div id="emsgs"></div>
 <div class="card"><h3>Material por punto</h3><div class="scroll"><table class="stack" id="epts"></table></div></div>
@@ -1489,7 +1489,7 @@ EREP={R,PT,hb,hf,hz,climb,chain,people,second,moving,wM,wV,hw,ms};eDraw();}
 // ---- dibujo editable ----
 function eBox(){const P=[];EO.forEach(o=>{if(o.k==='t')P.push(...eEnds(o));else P.push([o.x,o.y]);});EL.forEach(l=>P.push([l.ex,l.ey]));if(!P.length)P.push([0,0],[10,8]);
 let x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));return [x0-.3,y0-.3,Math.max(2,x1-x0+.6),Math.max(2,y1-y0+.6)];}
-function eDraw(opt){opt=opt||{};const el=$('efig');if(!el)return;const W=el.clientWidth,H=Math.max(380,Math.min(620,W*.66));el.style.height=H+'px';
+function eDraw(opt){opt=opt||{};const el=$('efig');if(!el)return;const W=el.clientWidth,H=Math.max(W<560?300:380,Math.min(620,W*.66));el.style.height=H+'px';
 if(!EDRAG||!EV){const [bx,by,bw,bh]=eBox(),mx=W<560?64:96,my=40,s=Math.min((W-2*mx)/bw,(H-2*my-14)/bh);EV={s,x0:bx-(W/s-bw)/2,y0:by-((H-14)/s-bh)/2};}
 const s=EV.s,X=x=>(x-EV.x0)*s,Y=y=>(y-EV.y0)*s,R=EREP&&EREP.R,sel=opt.clean?null:ESEL;let g='';
 // rejilla
