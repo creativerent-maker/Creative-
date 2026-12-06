@@ -68,6 +68,7 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .hp:hover{border-color:var(--acc)}.hp.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft);background:var(--acc-soft)}
 .hpt{display:flex;gap:8px;align-items:flex-start;min-width:230px}.hpt svg{flex:none}
 .item.mo{grid-template-columns:70px minmax(0,1fr) auto}.item.mo .hsel{grid-column:1/-1}
+.etools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.eprop{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--field)}.eprop label{margin-top:6px}
 .hcur{display:flex;gap:8px;align-items:center;width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);cursor:pointer;text-align:left;font:inherit;font-size:13px}.hcur:hover,.hcur.on{border-color:var(--acc)}.hcur svg{width:44px;height:auto;flex:none}.hcur .car{margin-left:auto;color:var(--muted)}.spick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:5px;margin-top:6px}.sp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:1px solid var(--line);border-radius:6px;background:#f2f5f8;cursor:pointer;color:#1b2a3a;font:600 11px/1.2 inherit;text-align:center}.sp:hover{border-color:var(--acc)}.sp.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}.sp svg{width:100%;height:auto}.hcur svg{background:#f2f5f8;border-radius:4px;width:64px}.hpt .sus{width:72px;flex:none;background:#f2f5f8;border-radius:4px}
 .dynv{margin:4px 0 0;font-size:15px;line-height:1.3}
 .item.fx .qn{text-align:center;font-weight:700}
@@ -163,7 +164,7 @@ footer{color:var(--muted);font-size:13px}
 <button role="tab" data-t="circ" aria-selected="false">Truss circular</button>
 <button role="tab" data-t="gs" aria-selected="false">Ground support</button>
 <button role="tab" data-t="truss" aria-selected="false">Fabricantes truss</button>
-<button role="tab" data-t="corners" aria-selected="false">Box corners</button>
+<button role="tab" data-t="est" aria-selected="false">Estructuras</button>
 </nav>
 </div></header>
 
@@ -382,7 +383,36 @@ footer{color:var(--muted);font-size:13px}
 </div>
 </section>
 
-<section id="corners" data-p hidden>
+<section id="est" data-p hidden>
+<div class="grid">
+<div><div class="card">
+<h2>Estructuras</h2>
+<p class="small" style="margin:0 0 6px">Dibuja en planta con tramos de truss y box corners, cuelga motores y coloca cargas. Se calcula como el truss circular: carga de cada motor, momento y cortante de cada tramo, material por punto y PDF.</p>
+<label for="e_t">Truss y box corner (fabricante · serie)</label><select id="e_t"></select>
+<div class="row2"><div><label for="e_len">Largo del tramo nuevo (m)</label><input id="e_len" type="number" value="2" step="0.25" min="0.25" list="elens"></div><div><label for="e_m">Motor</label><select id="e_m"></select></div></div>
+<datalist id="elens"><option value="0.5"><option value="1"><option value="1.5"><option value="2"><option value="2.5"><option value="3"><option value="4"></datalist>
+<div class="row2"><div><label for="e_u">Carga repartida extra (kg/m)</label><input id="e_u" type="number" value="5" step="0.5" min="0"></div><div><label for="e_g">Rejilla</label><select id="e_g"><option value="0.25" selected>0,25 m</option><option value="0.5">0,5 m</option><option value="1">1 m</option></select></div></div>
+<div class="etools"><button class="btn" id="eAddT">+ Tramo</button><button class="btn" id="eAddC">+ Box corner</button><button class="btn" id="eAddM">+ Motor</button><button class="btn" id="eAddL">+ Carga</button></div>
+<div class="etools"><button class="btn x" id="eDup" title="Duplicar (D)">⧉ Duplicar</button><button class="btn x" id="eRot90" title="Girar 90° (R)">↻ 90°</button><button class="btn x" id="eRot45" title="Girar 45°">↻ 45°</button><button class="btn x" id="eDel" title="Eliminar (Supr)">✕ Eliminar</button></div>
+<div class="eprop" id="eprop"></div>
+<div class="etools"><button class="btn x" id="eAllT" title="Pone el truss elegido arriba en todos los tramos y box corners">Aplicar truss a todo</button><button class="btn x" id="eAllM" title="Pone el motor elegido en todos los puntos">Aplicar motor a todos</button></div>
+<p class="small" style="margin:8px 0 4px">Plantillas</p>
+<div class="etools"><button class="btn x" data-etpl="rect">Rectángulo 4 motores</button><button class="btn x" data-etpl="grid">Parrilla 6 motores</button><button class="btn x" data-etpl="line">Línea 12 m</button></div>
+<div id="slotMotE"></div>
+<h3 style="margin-top:14px">Cargas</h3>
+<div class="list" id="eloads"></div>
+<p class="hint">Los tramos se unen solos al acercar sus extremos a otro tramo o a una cara de un box corner. Motores y cargas se pegan al eje del truss más cercano. Un tramo que acaba sobre otro sin box corner se toma como unión en T.</p>
+</div>
+<div id="slotSecE"></div></div>
+<div>
+<div class="card" style="padding:10px"><div class="fig" id="efig" style="height:460px;touch-action:none;user-select:none"></div></div>
+<div class="kpis" id="ekpi"></div>
+<div id="emsgs"></div>
+<div class="card"><h3>Material por punto</h3><div class="scroll"><table class="stack" id="epts"></table></div></div>
+<div class="card"><h3>Tramos</h3><div class="scroll"><table class="stack" id="esegs"></table></div></div>
+<div class="card"><h2>Informe PDF</h2><div id="slotPdfE"></div><button class="btn" id="epdf" style="margin-top:10px">Descargar PDF de la estructura</button><p class="hint" id="epdfmsg">Incluye la planta, los resultados por tramo, las cargas, el material por punto, la lista de material y el resumen de pesos.</p></div>
+</div>
+</div>
 <div class="cols2">
 <div class="card"><h2>Box corners (cubos de unión)</h2>
 <input class="search" id="qc" placeholder="Buscar marca o serie…">
@@ -703,8 +733,8 @@ function pick(list,need,key){return list.find(r=>r[key]>=need);}
 const dynOf=(m,moving)=>{const v=((m&&m.v)||4)/60,c=moving?[1.15,0.51]:[1.10,0.34];return Math.max(1.2,Math.ceil((c[0]+c[1]*v)*100)/100);};
 let REP=null;
 
-function loadItems(A,ta){const kind=/"g"/.test(ta)?'g':ta?'c':'',SDg=kind==='g'?gsSides():[];return A.map((l,i)=>{const c=l.cat||'Otro',brs=Object.keys(FIX[c]).filter(b=>!(kind==='c'&&c==='Pantallas LED')||FIX[c][b].some(m=>LEDS[m[0]]&&LEDS[m[0]].flex)),mos=(FIX[c][l.br]||[]).filter(m=>!(kind==='c'&&c==='Pantallas LED')||(LEDS[m[0]]&&LEDS[m[0]].flex));
-return `<div class="item fx">${kind==='g'?(isLed(l)?`<span class="ctr" title="Centrada en su tramo">Centro<br>del tramo</span>`:`<input type="number" step="0.1" min="0" value="${l.x}" data-l="${i}"${ta} data-k="x" aria-label="Posición en el tramo (m)" title="Metros desde el extremo izquierdo del tramo">`):ta?`<input type="number" step="5" value="${l.a||0}" data-l="${i}"${ta} data-k="a" aria-label="Ángulo (°)" title="Ángulo en grados desde M1">`:isLed(l)?`<span class="ctr" title="Centrada en el truss">Centro<br>${f2(S.L/2)} m</span>`:`<input type="number" step="0.1" value="${l.x}" data-l="${i}"${ta} data-k="x" aria-label="Posición (m)">`}<select data-l="${i}"${ta} data-k="cat" aria-label="Tipo de carga">${Object.keys(FIX).map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}</select><button class="btn x" data-dl="${i}"${ta} aria-label="Quitar">✕</button>${kind==='g'?`<div class="r"><select data-l="${i}"${ta} data-k="sd" aria-label="Tramo">${SDg.map(q=>`<option value="${q.id}"${q.id===l.sd?' selected':''}>Tramo ${q.name.toLowerCase()} · ${f1(q.L)} m</option>`).join('')}</select>${isLed(l)?'<span></span>':`<select data-l="${i}"${ta} data-k="rp" aria-label="Colocación"><option value="0"${l.rp?'':' selected'}>En la posición</option><option value="1"${l.rp?' selected':''}>Repartidas en el tramo</option></select>`}</div>`:''}${kind==='c'?`<div class="r" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><span class="u">Colocación</span><select data-l="${i}"${ta} data-k="rp" aria-label="Colocación"><option value="0"${l.rp?'':' selected'}>${isLed(l)?'Centrada en el ángulo (columnas)':'En el ángulo indicado'}</option><option value="1"${l.rp?' selected':''}>${isLed(l)?'Círculo completo (360°)':'Repartidas en el círculo'}</option></select></div>`:''}
+function loadItems(A,ta){const kind=/"g"/.test(ta)?'g':/"e"/.test(ta)?'e':ta?'c':'',SDg=kind==='g'?gsSides():[];return A.map((l,i)=>{const c=l.cat||'Otro',brs=Object.keys(FIX[c]).filter(b=>!(kind==='c'&&c==='Pantallas LED')||FIX[c][b].some(m=>LEDS[m[0]]&&LEDS[m[0]].flex)),mos=(FIX[c][l.br]||[]).filter(m=>!(kind==='c'&&c==='Pantallas LED')||(LEDS[m[0]]&&LEDS[m[0]].flex));
+return `<div class="item fx">${kind==='e'?`<span class="ctr" title="Arrástrala en la planta"><b>C${i+1}</b><br>en planta</span>`:kind==='g'?(isLed(l)?`<span class="ctr" title="Centrada en su tramo">Centro<br>del tramo</span>`:`<input type="number" step="0.1" min="0" value="${l.x}" data-l="${i}"${ta} data-k="x" aria-label="Posición en el tramo (m)" title="Metros desde el extremo izquierdo del tramo">`):ta?`<input type="number" step="5" value="${l.a||0}" data-l="${i}"${ta} data-k="a" aria-label="Ángulo (°)" title="Ángulo en grados desde M1">`:isLed(l)?`<span class="ctr" title="Centrada en el truss">Centro<br>${f2(S.L/2)} m</span>`:`<input type="number" step="0.1" value="${l.x}" data-l="${i}"${ta} data-k="x" aria-label="Posición (m)">`}<select data-l="${i}"${ta} data-k="cat" aria-label="Tipo de carga">${Object.keys(FIX).map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}</select><button class="btn x" data-dl="${i}"${ta} aria-label="Quitar">✕</button>${kind==='g'?`<div class="r"><select data-l="${i}"${ta} data-k="sd" aria-label="Tramo">${SDg.map(q=>`<option value="${q.id}"${q.id===l.sd?' selected':''}>Tramo ${q.name.toLowerCase()} · ${f1(q.L)} m</option>`).join('')}</select>${isLed(l)?'<span></span>':`<select data-l="${i}"${ta} data-k="rp" aria-label="Colocación"><option value="0"${l.rp?'':' selected'}>En la posición</option><option value="1"${l.rp?' selected':''}>Repartidas en el tramo</option></select>`}</div>`:''}${kind==='c'?`<div class="r" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><span class="u">Colocación</span><select data-l="${i}"${ta} data-k="rp" aria-label="Colocación"><option value="0"${l.rp?'':' selected'}>${isLed(l)?'Centrada en el ángulo (columnas)':'En el ángulo indicado'}</option><option value="1"${l.rp?' selected':''}>${isLed(l)?'Círculo completo (360°)':'Repartidas en el círculo'}</option></select></div>`:''}
 ${c==='Otro'?`<div class="r" style="grid-template-columns:minmax(0,1fr)"><input value="${esc(l.n||'')}" data-l="${i}"${ta} data-k="n" aria-label="Descripción" placeholder="Descripción"></div>`:`<div class="r"><select data-l="${i}"${ta} data-k="br" aria-label="Fabricante">${brs.map(b=>`<option${b===l.br?' selected':''}>${esc(b)}</option>`).join('')}</select><select data-l="${i}"${ta} data-k="mo" aria-label="Modelo">${mos.map(m=>`<option value="${esc(m[0])}"${m[0]===l.mo?' selected':''}>${esc(m[0])} · ${f1(m[1])} kg</option>`).join('')}</select></div>`}
 ${c==='Proyectores'?`<div class="r" style="grid-template-columns:auto minmax(0,1fr);align-items:center"><span class="u">¿Va con frame?</span><select data-l="${i}"${ta} data-k="fr" aria-label="¿Va con frame?"><option value="1"${l.fr?' selected':''}>Sí${l.fl?', '+esc(l.fl):''} (+${f1(l.fk||0)} kg/ud)</option><option value="0"${l.fr?'':' selected'}>No</option></select></div>`:''}${isLed(l)?ledHTML(l,i,ta):''}<div class="q">${isLed(l)?`<span class="qn">${l.q}</span>`:`<input type="number" min="1" step="1" value="${l.q||1}" data-l="${i}"${ta} data-k="q" aria-label="Unidades">`}<span class="u">uds ×</span><input type="number" min="0" step="0.1" value="${l.kg}" data-l="${i}"${ta} data-k="kg" aria-label="Peso por unidad (kg)"><span class="u">kg =</span><span class="tot" data-tot="${kind}${i}">${f1(lw(l))} kg${isLed(l)&&ledBars(l)?' <small>(con '+(ledBw(l)<1000?'bumpers':'barras')+')</small>':''}</span></div></div>`;}).join('');}
 let GL=null;
@@ -1311,10 +1341,10 @@ function circPts(per){const out=[];CL.forEach(l=>{if(isLed(l)){const G=ledCirc(l
 const q=l.q||1,u=lw(l)/q,a0=((+l.a||0)%360+360)%360;
 if(l.rp)for(let j=0;j<q;j++)out.push({l,kg:u,ang:(a0+j*360/q)%360});else out.push({l,kg:lw(l),ang:a0});});return out.map(o=>({...o,s:o.ang/360*per}));}
 /* Montaje, seguridad e informe son los mismos controles en Cálculo y en Truss circular: se mueven a la pestaña que está abierta */
-function shareTo(c){const SL={circ:['slotMot','slotSec','slotPdf'],gs:['slotMotG','slotSecG','slotPdfG']}[c];
+function shareTo(c){const SL={circ:['slotMot','slotSec','slotPdf'],gs:['slotMotG','slotSecG','slotPdfG'],est:['slotMotE','slotSecE','slotPdfE']}[c];
 if(!shareTo.h){shareTo.h={};['motCtl','secCard','pdfFields'].forEach(id=>{const m=document.createElement('i');m.hidden=true;$(id).parentNode.insertBefore(m,$(id));shareTo.h[id]=m;});}
 ['motCtl','secCard','pdfFields'].forEach((id,k)=>{const e=$(id);if(SL)$(SL[k]).appendChild(e);else shareTo.h[id].after(e);e.classList.toggle('gsmode',c==='gs');});
-$('hitchHint').textContent=c==='circ'?'Atado de todos los puntos del círculo.':'Atado general. En cada motor puedes elegir otro distinto.';}
+$('hitchHint').textContent=c==='circ'?'Atado de todos los puntos del círculo.':c==='est'?'Atado de todos los puntos de la estructura.':'Atado general. En cada motor puedes elegir otro distinto.';}
 function circ(){if(!CL){CL=[fx(0,'Iluminación','Meanreal','Spot MP600',8,{a:0,rp:1}),fx(22.5,'Iluminación','Meanreal','Wash 1925',8,{rp:1})];CL[1].a=22.5;CL[0].x=CL[1].x=0;clists();}
 const P0=TRUSS[+$('ci_t').value],P={...P0,...(()=>{const A=Math.PI/4*(P0.d**2-(P0.d-2*P0.t)**2),sq=P0.w-P0.d,sh=P0.h-P0.d;return {A,I:({L:A*sq*sq/2,T:A*(sq*Math.sqrt(3)/2)**2*2/3,S:A*sq*sq,R:A*sh*sh}[P0.type])*1e-12};})()},
 D=Math.max(1,+$('ci_d').value||1),N=+$('ci_n').value,ux=Math.max(0,+$('ci_u').value||0),fc=Math.min(1,Math.max(.3,+$('ci_f').value||.8)),mi=+$('ci_m').value,m=MOTORS[mi];
@@ -1373,6 +1403,164 @@ sv2+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="22" font-weigh
 sv2+=`<text x="10" y="${H-10}" font-size="11" fill="var(--muted)">▲ vista lateral desde abajo</text><text x="10" y="18" font-size="12" font-weight="700" fill="var(--muted)">PLANTA</text>`;
 el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vista en planta del círculo con motores y cargas">${sv2}</svg>`;circSide(CREP);}
 
+/* ===== Estructuras: editor en planta de truss + box corners, motores y cargas; cálculo como parrilla de vigas ===== */
+let EO=null,EL=[],ESEL=null,EV=null,EDRAG=null,EREP=null,EID=0;
+function eProps(P){const A=Math.PI/4*(P.d**2-(P.d-2*P.t)**2),sq=P.w-P.d,sh=P.h-P.d;return {...P,A,I:({L:A*sq*sq/2,T:A*(sq*Math.sqrt(3)/2)**2*2/3,S:A*sq*sq,R:A*sh*sh}[P.type])*1e-12};}
+const eRad=d=>d*Math.PI/180;
+function eEnds(o){const c=Math.cos(eRad(o.r)),s=Math.sin(eRad(o.r));return [[o.x-c*o.L/2,o.y-s*o.L/2],[o.x+c*o.L/2,o.y+s*o.L/2]];}
+function eFaces(o){const h=TRUSS[o.t].w/2000;return [0,90,180,270].map(a=>[o.x+h*Math.cos(eRad(o.r+a)),o.y+h*Math.sin(eRad(o.r+a))]);}
+const eConn=o=>o.k==='t'?eEnds(o):o.k==='c'?eFaces(o):[];
+function eSplit(L){const std=[4,3,2.5,2,1.5,1,.5],out=[];let r=Math.round(L*100)/100;while(r>.004){const s=Math.min(r,std.find(x=>x<=r+1e-6)||r);out.push(s);r=Math.round((r-s)*100)/100;}return out;}
+function eRun(A,B,t){const w=TRUSS[t].w/1000,L0=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/L0,uy=(B[1]-A[1])/L0,r=Math.round(Math.atan2(uy,ux)*180/Math.PI);let d=w/2;
+eSplit(L0-w).forEach(p=>{const m=d+p/2;EO.push({id:++EID,k:'t',t,L:p,r,x:A[0]+ux*m,y:A[1]+uy*m});d+=p;});}
+function eTemplate(n){const t=+$('e_t').value,w=TRUSS[t].w/1000,m=+$('e_m').value;EO=[];EL=[];ESEL=null;EV=null;
+const C=(x,y)=>EO.push({id:++EID,k:'c',t,x,y,r:0}),Mo=(x,y)=>EO.push({id:++EID,k:'m',m,x,y}),Ld=(x,y,b,mo,q)=>{for(let k=0;k<q;k++){const l=fx(0,'Iluminación',b,mo,1);l.eid=++EID;l.ex=x(k);l.ey=y(k);EL.push(l);}};
+if(n==='line'){eRun([-w/2,0],[12+w/2,0],t);EO.forEach(o=>{});Mo(1,0);Mo(11,0);Ld(k=>2+k*2,()=>0,'Meanreal','Spot MP600',5);}
+else if(n==='grid'){const W=12+w*2,H=8+w,xs=[0,6+w,W],ys=[0,H];xs.forEach(x=>ys.forEach(y=>C(x,y)));eRun([0,0],[xs[1],0],t);eRun([xs[1],0],[W,0],t);eRun([0,H],[xs[1],H],t);eRun([xs[1],H],[W,H],t);xs.forEach(x=>eRun([x,0],[x,H],t));
+xs.forEach(x=>ys.forEach(y=>Mo(x,y)));Ld(k=>w/2+1.5+(k%3)*1.5+(k>2?6+w:0),()=>H,'Meanreal','Spot MP600',6);Ld(k=>w/2+1.5+(k%3)*1.5+(k>2?6+w:0),()=>0,'Meanreal','Wash 1925',6);}
+else{const W=9+w,H=7+w;[[0,0],[W,0],[W,H],[0,H]].forEach(([x,y])=>C(x,y));eRun([0,0],[W,0],t);eRun([W,0],[W,H],t);eRun([W,H],[0,H],t);eRun([0,H],[0,0],t);
+[[0,0],[W,0],[W,H],[0,H]].forEach(([x,y])=>Mo(x,y));Ld(k=>w/2+1+k*1.4,()=>H,'Meanreal','Spot MP600',6);Ld(k=>w/2+1+k*1.4,()=>0,'Meanreal','Wash 1925',6);}
+elists();est();}
+// punto de la estructura más cercano (eje de un tramo o centro de un box corner)
+function eNear(x,y,lim){let b=null;EO.forEach(o=>{if(o.k==='c'){const d=Math.hypot(x-o.x,y-o.y);if(d<=Math.max(lim,TRUSS[o.t].w/2000+.15)&&(!b||d<b.d))b={d,x:o.x,y:o.y,o,r:o.r};}
+else if(o.k==='t'){const [a,c]=eEnds(o),ux=Math.cos(eRad(o.r)),uy=Math.sin(eRad(o.r));let t=(x-a[0])*ux+(y-a[1])*uy;t=Math.max(0,Math.min(o.L,t));const px=a[0]+ux*t,py=a[1]+uy*t,d=Math.hypot(x-px,y-py);if(d<=lim&&(!b||d<b.d-1e-9))b={d,x:px,y:py,o,r:o.r};}});return b;}
+function eSnap(o){const g=+$('e_g').value||.25;if(o.k==='t'||o.k==='c'){o.x=Math.round(o.x/g)*g;o.y=Math.round(o.y/g)*g;let best=null;const my=eConn(o);
+EO.forEach(p=>{if(p===o||(p.k!=='t'&&p.k!=='c'))return;if(p.k==='c'&&o.k==='c')return;eConn(p).forEach(tc=>my.forEach(mc=>{const d=Math.hypot(tc[0]-mc[0],tc[1]-mc[1]);if(d<.4&&(!best||d<best.d))best={d,dx:tc[0]-mc[0],dy:tc[1]-mc[1]};}));});
+if(best){o.x+=best.dx;o.y+=best.dy;}o.x=Math.round(o.x*1000)/1000;o.y=Math.round(o.y*1000)/1000;}
+else{const n=eNear(o.k==='l'?o.ex:o.x,o.k==='l'?o.ey:o.y,.6);if(o.k==='l'){if(n){o.ex=n.x;o.ey=n.y;}else{o.ex=Math.round(o.ex/g)*g;o.ey=Math.round(o.ey/g)*g;}}else if(n){o.x=n.x;o.y=n.y;}else{o.x=Math.round(o.x/g)*g;o.y=Math.round(o.y/g)*g;}}}
+function elists(){$('eloads').innerHTML=EL.length?loadItems(EL,' data-a="e"')+'<p class="small" style="margin:0">C1, C2…: la misma etiqueta que en la planta. Arrastra cada carga sobre el truss para colocarla. Las pantallas LED se reparten a lo largo del tramo, con un punto por bumper.</p>':'<p class="small">Sin cargas. Selecciona un tramo y pulsa «+ Carga».</p>';}
+// ---- cálculo: parrilla de vigas (flexión + torsión), apoyos en los motores ----
+function eSolve(){const tr=EO.filter(o=>o.k==='t'),co=EO.filter(o=>o.k==='c'),mo=EO.filter(o=>o.k==='m'),ux=Math.max(0,+$('e_u').value||0),warn=[];
+if(!tr.length)return {err:'Añade al menos un tramo de truss.'};if(!mo.length)return {err:'Añade motores: la estructura necesita puntos de colgado.'};
+const segs=tr.map(o=>{let [a,b]=eEnds(o);co.forEach(c=>{const h=TRUSS[c.t].w/2000+.12;if(Math.hypot(a[0]-c.x,a[1]-c.y)<=h)a=[c.x,c.y];if(Math.hypot(b[0]-c.x,b[1]-c.y)<=h)b=[c.x,c.y];});const L=Math.hypot(b[0]-a[0],b[1]-a[1]);return {o,a,b,L,P:eProps(TRUSS[o.t]),ts:[0,L],ux:(b[0]-a[0])/L,uy:(b[1]-a[1])/L};});
+const att=(x,y)=>{let best=null;co.forEach(c=>{const d=Math.hypot(x-c.x,y-c.y);if(d<=TRUSS[c.t].w/2000+.2&&(!best||d<best.d))best={d,x:c.x,y:c.y};});segs.forEach(s=>{let t=(x-s.a[0])*s.ux+(y-s.a[1])*s.uy;t=Math.max(0,Math.min(s.L,t));const px=s.a[0]+s.ux*t,py=s.a[1]+s.uy*t,d=Math.hypot(x-px,y-py);if(d<=.5&&(!best||d<best.d-1e-9))best={d,x:px,y:py,s,t};});if(best&&best.s)best.s.ts.push(best.t);return best;};
+// uniones en T: extremo de un tramo apoyado sobre el eje de otro
+segs.forEach(s1=>[s1.a,s1.b].forEach(p=>segs.forEach(s2=>{if(s2===s1)return;const t=(p[0]-s2.a[0])*s2.ux+(p[1]-s2.a[1])*s2.uy;if(t<.05||t>s2.L-.05)return;if(Math.hypot(p[0]-(s2.a[0]+s2.ux*t),p[1]-(s2.a[1]+s2.uy*t))<.06)s2.ts.push(t);})));
+const MP=mo.map((o,k)=>({o,k,at:att(o.x,o.y)}));MP.filter(q=>!q.at).forEach(q=>warn.push([`M${q.k+1} no está sobre ningún tramo ni box corner: no cuenta.`,'warn']));
+const LP=[];EL.forEach((l,i)=>{const n=eNear(l.ex,l.ey,.6),pts=[];if(isLed(l)&&ledBars(l)&&n){const I=ledInfo(l),nb=ledBars(l),bw=I.W/nb,kg=lw(l)/nb,ux_=Math.cos(eRad(n.r)),uy_=Math.sin(eRad(n.r));for(let j=0;j<nb;j++){const off=(j-(nb-1)/2)*bw;pts.push([l.ex+ux_*off,l.ey+uy_*off,kg]);}}else pts.push([l.ex,l.ey,lw(l)]);
+pts.forEach(([x,y,kg])=>{const a=att(x,y);if(a)LP.push({i,x:a.x,y:a.y,kg});else warn.push([`Parte de la carga C${i+1} queda fuera del truss y no se cuenta.`,'warn']);});});
+const key=(x,y)=>Math.round(x*200)+','+Math.round(y*200),NI=new Map(),ND=[],node=(x,y)=>{const k=key(x,y);if(!NI.has(k)){NI.set(k,ND.length);ND.push({x,y,F:0,sup:[]});}return NI.get(k);};
+const EL_=[];segs.forEach(s=>{const ts=[...new Set(s.ts.map(t=>Math.round(t*1000)/1000))].sort((a,b)=>a-b),tt=[];for(let k=0;k<ts.length;k++){if(k){const gp=ts[k]-ts[k-1],n=Math.ceil(gp/.5-1e-9);for(let j=1;j<n;j++)tt.push(ts[k-1]+gp*j/n);}tt.push(ts[k]);}
+tt.sort((a,b)=>a-b);for(let k=1;k<tt.length;k++){const L=tt[k]-tt[k-1];if(L<1e-4)continue;const i=node(s.a[0]+s.ux*tt[k-1],s.a[1]+s.uy*tt[k-1]),j=node(s.a[0]+s.ux*tt[k],s.a[1]+s.uy*tt[k]);EL_.push({i,j,L,c:s.ux,s:s.uy,s_:s});const q=(s.P.kgm+ux)*L*g/2;ND[i].F+=q;ND[j].F+=q;}});
+co.forEach(c=>{const k=key(c.x,c.y);if(NI.has(k))ND[NI.get(k)].F+=cornerKg(TRUSS[c.t])*g;else warn.push(['Hay un box corner sin tramos unidos: no cuenta.','warn']);});
+LP.forEach(p=>{ND[NI.get(key(p.x,p.y))].F+=p.kg*g;});MP.forEach(q=>{if(q.at)ND[NI.get(key(q.at.x,q.at.y))].sup.push(q);});
+// piezas sueltas sin motor: no cuentan
+{const pa=ND.map((_,i)=>i),fd=i=>{while(pa[i]!==i)i=pa[i]=pa[pa[i]];return i;};EL_.forEach(e=>{pa[fd(e.i)]=fd(e.j);});const sup=new Set();ND.forEach((d,i)=>{if(d.sup.length)sup.add(fd(i));});const loose=new Set();
+ND.forEach((d,i)=>{if(!sup.has(fd(i))){d.F=0;d.loose=1;}});EL_.forEach(e=>{if(ND[e.i].loose)loose.add(e.s_.o.id);});if(loose.size){const ids=EO.filter(o=>o.k==='t');warn.unshift([`${[...loose].map(id=>'T'+(ids.findIndex(o=>o.id===id)+1)).join(', ')} no ${loose.size>1?'están unidos':'está unido'} a ninguna parte con motor: no cuenta${loose.size>1?'n':''}.`,'warn']);}
+segs.forEach(sg=>{sg.loose=loose.has(sg.o.id);});}
+const n=ND.length*3,K=new Float64Array(n*n),F=new Float64Array(n),Ex=70e9;
+const kl=(e)=>{const EI=Ex*e.s_.P.I,GJ=.2*EI,L=e.L,a=EI/L**3,k=Array.from({length:6},()=>new Float64Array(6)),B=[[12,6*L,-12,6*L],[6*L,4*L*L,-6*L,2*L*L],[-12,-6*L,12,-6*L],[6*L,2*L*L,-6*L,4*L*L]],ix=[0,1,3,4];
+for(let p=0;p<4;p++)for(let q=0;q<4;q++)k[ix[p]][ix[q]]=a*B[p][q];k[2][2]=k[5][5]=GJ/L;k[2][5]=k[5][2]=-GJ/L;return k;};
+const Tm=(c,s)=>{const T=Array.from({length:6},()=>new Float64Array(6));for(const o of [0,3]){T[o][o]=1;T[o+1][o+1]=c;T[o+1][o+2]=s;T[o+2][o+1]=-s;T[o+2][o+2]=c;}return T;};
+EL_.forEach(e=>{const k=kl(e),T=Tm(e.c,e.s),d=[e.i*3,e.i*3+1,e.i*3+2,e.j*3,e.j*3+1,e.j*3+2];e.k=k;e.T=T;
+for(let p=0;p<6;p++)for(let q=0;q<6;q++){let v=0;for(let a=0;a<6;a++){if(!T[a][p])continue;for(let b=0;b<6;b++)if(T[b][q])v+=T[a][p]*k[a][b]*T[b][q];}K[d[p]*n+d[q]]+=v;}});
+let md=0;for(let i=0;i<n;i++)md=Math.max(md,K[i*n+i]);const kp=md*1e4;ND.forEach((d,i)=>{F[i*3]=d.F;K[(i*3+1)*n+i*3+1]+=md*1e-7;K[(i*3+2)*n+i*3+2]+=md*1e-7;if(d.sup.length||d.loose)K[i*3*n+i*3]+=kp;});
+// eliminación gaussiana con pivoteo parcial
+const A=K,b=F.slice();for(let c=0;c<n;c++){let p=c,mx=Math.abs(A[c*n+c]);for(let r=c+1;r<n;r++){const v=Math.abs(A[r*n+c]);if(v>mx){mx=v;p=r;}}if(mx<1e-30)continue;if(p!==c){for(let k=0;k<n;k++){const t=A[c*n+k];A[c*n+k]=A[p*n+k];A[p*n+k]=t;}const t=b[c];b[c]=b[p];b[p]=t;}
+const pv=A[c*n+c];for(let r=c+1;r<n;r++){const f=A[r*n+c]/pv;if(!f)continue;for(let k=c;k<n;k++)A[r*n+k]-=f*A[c*n+k];b[r]-=f*b[c];}}
+const u=new Float64Array(n);for(let r=n-1;r>=0;r--){let s=b[r];for(let k=r+1;k<n;k++)s-=A[r*n+k]*u[k];u[r]=Math.abs(A[r*n+r])>1e-30?s/A[r*n+r]:0;}
+let wmax=0;ND.forEach((d,i)=>{if(!d.sup.length&&!d.loose)wmax=Math.max(wmax,Math.abs(u[i*3]));});if(!isFinite(wmax)||wmax>.5)return {err:'La estructura no se sostiene así: faltan motores o hay piezas sueltas. Pon al menos 3 motores sin alinear (o 2 en una línea recta) y une todos los tramos.',warn};
+const RM=mo.map(()=>0);ND.forEach((d,i)=>{if(!d.sup.length)return;const R=kp*u[i*3]/g/d.sup.length;d.sup.forEach(q=>RM[q.k]+=R);});
+const SR=new Map();segs.forEach(s=>SR.set(s.o.id,{M:0,V:0,T:0,w:0,P:s.P,o:s.o}));
+EL_.forEach(e=>{const d=[e.i*3,e.i*3+1,e.i*3+2,e.j*3,e.j*3+1,e.j*3+2],ue=d.map(x=>u[x]),ul=e.T.map(r=>r.reduce((a,v,q)=>a+v*ue[q],0)),f=e.k.map(r=>r.reduce((a,v,q)=>a+v*ul[q],0)),r=SR.get(e.s_.o.id);
+r.M=Math.max(r.M,Math.abs(f[1]),Math.abs(f[4]));r.V=Math.max(r.V,Math.abs(f[0]));r.T=Math.max(r.T,Math.abs(f[2]));r.w=Math.max(r.w,Math.abs(u[e.i*3]),Math.abs(u[e.j*3]));});
+SR.forEach(r=>{r.mu=r.M/1000/r.P.M*100;r.vu=r.V/1000/r.P.V*100;});
+const loadKg=LP.filter(p=>!ND[NI.get(key(p.x,p.y))].loose).reduce((a,p)=>a+p.kg,0),trussKg=segs.filter(s=>!s.loose).reduce((a,s)=>a+s.P.kgm*s.L,0),udlKg=segs.filter(s=>!s.loose).reduce((a,s)=>a+ux*s.L,0),cornKg=co.reduce((a,c)=>a+cornerKg(TRUSS[c.t]),0);
+return {segs,SR,RM,MP,LP,warn,ux,loadKg,trussKg,udlKg,cornKg,wmax,tot:loadKg+trussKg+udlKg+cornKg};}
+function est(){if(!EO){eTemplate('rect');return;}
+const climb=$('mode').value==='climb',chain=Math.max(0,+$('chain').value||0),people=$('people').checked,second=$('second').checked,moving=$('moving').checked,hz=HITCH.find(h=>h[0]===$('hitch').value)||HITCH[0];
+hitchFig(hz,second);const hb=HB.find(x=>x.id===hz[0])||HB[0],hf=hbF(hb);const R=eSolve();EREP=null;
+if(R.err){$('ekpi').innerHTML=`<p class="alert err" style="grid-column:1/-1">${R.err}</p>`;$('emsgs').innerHTML=(R.warn||[]).map(([t,c])=>`<p class="alert ${c}">${t}</p>`).join('');$('epts').innerHTML='';$('esegs').innerHTML='';eDraw();return;}
+const mos=EO.filter(o=>o.k==='m');let dynS=new Set();
+const PT=mos.map((o,i)=>{const m=MOTORS[o.m]||MOTORS[DY1],dyn=dynOf(m,moving),Rk=R.RM[i],body=m.kg,chW=m.ch*chain;dynS.add(dyn);let cap=m.wll,note='';if(people&&m.cls==='D8'&&!second){cap*=.5;note='D8 sobre personas sin seguridad: 50 %'}if(moving&&m.cls!=='C1'){cap=0;note='Necesitas un motor C1'}
+const at=R.MP[i].at,hoist=(Math.max(0,Rk)+(climb?body+chW:0))*dyn,hu=cap?hoist/cap*100:999,roof=Math.max(0,Rk)+body+chW,sl=at?slPick(Math.max(Rk*dyn,m.wll)/hf,0):null,sh1=pick(SHACKLES,Math.max(Rk*dyn,m.wll),2),sh2=pick(SHACKLES,Math.max(roof*dyn,m.wll+body+chW),2),wr=pick(WIRE,Math.max((Rk+(climb?body:0))*dyn,m.wll),1);
+return {i,o,m,dyn,Rk,hoist,hu,cap,note,roof,sl,sh1,sh2,wr,at,body,chW};});
+const segA=[...R.SR.values()],wM=segA.reduce((a,r)=>r.mu>a.mu?r:a,segA[0]),wV=segA.reduce((a,r)=>r.vu>a.vu?r:a,segA[0]),live=PT.filter(p=>p.at),hw=Math.max(0,...live.map(p=>p.hu)),wp=live.find(p=>p.hu===hw);
+const k=(t,v,u,l)=>`<div class="kpi ${u>100?'bad':'ok'}"><span>${t}</span><b>${v}</b><span>${l}</span><div class="bar"><i style="width:${Math.min(100,u)}%"></i></div></div>`;
+$('ekpi').innerHTML=k('Momento máximo',f1(wM.M/1000)+' kNm',wM.mu,`${f0(wM.mu)} % de ${f1(wM.P.M)} kNm · ${esc(wM.P.model)}`)+k('Cortante',f1(wV.V/1000)+' kN',wV.vu,`${f0(wV.vu)} % de ${f1(wV.P.V)} kN`)+k('Motor más cargado',wp&&wp.cap?f0(hw)+' %':'—',hw,wp?(wp.note||`M${wp.i+1} · ${f0(wp.hoist)} / ${f0(wp.cap)} kg`):'')+`<div class="kpi"><span>Peso total</span><b>${f0(R.tot)} kg</b><span>truss ${f0(R.trussKg)} · cubos ${f0(R.cornKg)} · cargas ${f0(R.loadKg)} kg · flecha ${f0(R.wmax*1000)} mm</span></div>`;
+const ms=[...R.warn];if(wM.mu>100)ms.unshift([`El tramo ${esc(wM.P.model)} más cargado supera su momento admisible (${f1(wM.M/1000)} de ${f1(wM.P.M)} kNm): añade motores o acércalos a la carga.`,'err']);if(wV.vu>100)ms.unshift(['Algún tramo supera su cortante admisible.','err']);
+live.filter(p=>p.Rk<-1).forEach(p=>ms.unshift([`M${p.i+1} sale con reacción negativa (${f0(p.Rk)} kg): la estructura se levanta ahí. Recoloca los motores.`,'err']));if(hw>100)ms.unshift(['Algún motor supera su CMU efectiva.','err']);
+ms.push(['Cálculo como parrilla: tramos continuos en las uniones, box corners rígidos y rigidez a torsión del 20 % de la de flexión (supuesto). Los motores se toman como apoyos rígidos a la misma altura; si uno se descuelga, su carga pasa a los demás.','']);
+$('emsgs').innerHTML=ms.map(([t,c])=>`<p class="alert ${c}">${t}</p>`).join('');
+$('epts').innerHTML=`<thead><tr><th>Punto</th><th>Reacción</th><th>Uso motor</th><th>Eslinga</th><th>Grillete truss</th><th>Grillete techo</th><th>Cable seguridad</th><th>Carga en techo</th></tr></thead><tbody>`+PT.map(p=>`<tr><td data-l="Punto"><b>M${p.i+1}</b><br><span class="small">${esc(p.m.brand)} ${esc(p.m.model)}</span></td><td data-l="Reacción" class="n">${p.at?f0(p.Rk)+' kg<br><span class="small">× '+f2(p.dyn)+' = '+f0(p.Rk*p.dyn)+' kg</span>':'no cuenta'}</td><td data-l="Uso motor"><span class="tag ${p.hu>100?'bad':p.hu>85?'w':'ok'}">${p.cap?f0(p.hu)+' %':'NO'}</span>${p.note?`<br><span class="small">${p.note}</span>`:''}</td><td data-l="Eslinga">${p.sl?`<div class="pimg">${slImg(p.sl).replace('width="120" height="44"','width="54" height="20"')}<span>${hb.n>1?'2 × ':''}${slName(p.sl)}</span></div>`:'—'}</td><td data-l="Grillete truss" class="n">${p.sh1?p.sh1[0]+' · '+f2(p.sh1[2]/1000)+' t':'—'}</td><td data-l="Grillete techo" class="n">${p.sh2?p.sh2[0]+' · '+f2(p.sh2[2]/1000)+' t':'—'}</td><td data-l="Cable seguridad" class="n">${second?(p.wr?'Ø'+p.wr[0]+' mm':'—'):'no usado'}</td><td data-l="Carga en techo" class="n">${f0(p.roof)} kg</td></tr>`).join('')+`</tbody><tfoot><tr><td colspan="8" class="small">Atado ${hb.id} (× ${String(hf).replace('.',',')}) en todos los puntos</td></tr></tfoot>`;
+const sg=EO.filter(o=>o.k==='t');$('esegs').innerHTML='<thead><tr><th>Tramo</th><th>Truss</th><th>Largo</th><th>Momento</th><th>Cortante</th><th>Flecha</th></tr></thead><tbody>'+sg.map((o,j)=>{const r=R.SR.get(o.id);return `<tr><td data-l="Tramo"><b>T${j+1}</b></td><td data-l="Truss">${esc(r.P.brand)} ${esc(r.P.model)}</td><td data-l="Largo" class="n">${f2(o.L)} m</td><td data-l="Momento"><span class="tag ${r.mu>100?'bad':r.mu>85?'w':'ok'}">${f0(r.mu)} %</span> <span class="small">${f2(r.M/1000)} kNm</span></td><td data-l="Cortante"><span class="tag ${r.vu>100?'bad':r.vu>85?'w':'ok'}">${f0(r.vu)} %</span></td><td data-l="Flecha" class="n">${f0(r.w*1000)} mm</td></tr>`;}).join('')+'</tbody>';
+{const ds=[...dynS];$('dynv').innerHTML=`<b>× ${ds.map(f2).join(' / ')}</b> <span class="small">automático${moving?', carga en movimiento':''}</span>`;}
+EREP={R,PT,hb,hf,hz,climb,chain,people,second,moving,wM,wV,hw,ms};eDraw();}
+// ---- dibujo editable ----
+function eBox(){const P=[];EO.forEach(o=>{if(o.k==='t')P.push(...eEnds(o));else P.push([o.x,o.y]);});EL.forEach(l=>P.push([l.ex,l.ey]));if(!P.length)P.push([0,0],[10,8]);
+let x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));return [x0-.3,y0-.3,Math.max(2,x1-x0+.6),Math.max(2,y1-y0+.6)];}
+function eDraw(opt){opt=opt||{};const el=$('efig');if(!el)return;const W=el.clientWidth,H=Math.max(380,Math.min(620,W*.66));el.style.height=H+'px';
+if(!EDRAG||!EV){const [bx,by,bw,bh]=eBox(),mx=W<560?64:96,my=40,s=Math.min((W-2*mx)/bw,(H-2*my-14)/bh);EV={s,x0:bx-(W/s-bw)/2,y0:by-((H-14)/s-bh)/2};}
+const s=EV.s,X=x=>(x-EV.x0)*s,Y=y=>(y-EV.y0)*s,R=EREP&&EREP.R,sel=opt.clean?null:ESEL;let g='';
+// rejilla
+const gx0=Math.floor(EV.x0),gx1=Math.ceil(EV.x0+W/s),gy0=Math.floor(EV.y0),gy1=Math.ceil(EV.y0+H/s);if(!opt.clean){for(let x=gx0;x<=gx1;x++)g+=`<line x1="${X(x).toFixed(1)}" x2="${X(x).toFixed(1)}" y1="0" y2="${H}" stroke="#8a9099" stroke-opacity="${x%5?.12:.3}"/>`;for(let y=gy0;y<=gy1;y++)g+=`<line y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" x1="0" x2="${W}" stroke="#8a9099" stroke-opacity="${y%5?.12:.3}"/>`;}
+const col=u=>u>100?'#c0281c':u>85?'#c98a00':'#1d1f24',cx0=EO.length?EO.reduce((a,o)=>a+o.x,0)/EO.length:0,cy0=EO.length?EO.reduce((a,o)=>a+o.y,0)/EO.length:0;
+EO.filter(o=>o.k==='t').forEach((o,j)=>{const P=TRUSS[o.t],hw=Math.max(3,P.w/2000*s),[a,b]=eEnds(o),ux=Math.cos(eRad(o.r)),uy=Math.sin(eRad(o.r)),sg_=((-uy)*(o.x-cx0)+ux*(o.y-cy0))<-1e-6?-1:1,nx=-uy*sg_,ny=ux*sg_,r=R&&R.SR.get(o.id),c=r?col(Math.max(r.mu,r.vu)):'#1d1f24';
+const p=(x,y,k)=>[(X(x)+nx*hw*k).toFixed(1),(Y(y)+ny*hw*k).toFixed(1)].join(' ');const nb=Math.max(2,Math.round(o.L/Math.max(.25,P.w/1000)));let z='';for(let q=0;q<nb;q++){const t1=q/nb*o.L,t2=(q+1)/nb*o.L;z+=`M${p(a[0]+ux*t1,a[1]+uy*t1,q%2?1:-1)}L${p(a[0]+ux*t2,a[1]+uy*t2,q%2?-1:1)}`;}
+const on=sel&&sel.k==='o'&&sel.id===o.id,cw=Math.max(1.4,Math.min(3.2,P.d/1000*s*1.4));
+g+=`<g data-eo="${o.id}" style="cursor:move"><polygon points="${p(a[0],a[1],-1.6)} ${p(b[0],b[1],-1.6)} ${p(b[0],b[1],1.6)} ${p(a[0],a[1],1.6)}" fill="transparent"/><polygon points="${p(a[0],a[1],-1)} ${p(b[0],b[1],-1)} ${p(b[0],b[1],1)} ${p(a[0],a[1],1)}" fill="#c9ccd1" fill-opacity=".25"/><path d="${z}" stroke="#6b7079" stroke-width="1" fill="none"/>`+
+`<path d="M${p(a[0],a[1],-1)}L${p(b[0],b[1],-1)}M${p(a[0],a[1],1)}L${p(b[0],b[1],1)}" stroke="${c}" stroke-width="${cw}" stroke-linecap="round"/><path d="M${p(a[0],a[1],-1.15)}L${p(a[0],a[1],1.15)}M${p(b[0],b[1],-1.15)}L${p(b[0],b[1],1.15)}" stroke="#1d1f24" stroke-width="${cw*1.3}"/>`+
+(on?`<polygon points="${p(a[0],a[1],-2)} ${p(b[0],b[1],-2)} ${p(b[0],b[1],2)} ${p(a[0],a[1],2)}" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="5 3"/>`:'')+
+`<text x="${(X(o.x)+nx*(hw+7)).toFixed(1)}" y="${(Y(o.y)+ny*(hw+7)+(Math.abs(nx)>.7?4:ny>0?9:-2)).toFixed(1)}" text-anchor="${Math.abs(nx)>.7?(nx>0?'start':'end'):'middle'}" font-size="10.5" fill="${r&&Math.max(r.mu,r.vu)>100?'#c0281c':'#5b606a'}" style="stroke:none">T${j+1} · ${f2(o.L)} m${r&&!opt.clean?' · '+f0(r.mu)+' %':''}</text></g>`;});
+EO.filter(o=>o.k==='c').forEach(o=>{const h=Math.max(4,TRUSS[o.t].w/2000*s),on=sel&&sel.k==='o'&&sel.id===o.id,pt=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{const c=Math.cos(eRad(o.r)),sn=Math.sin(eRad(o.r));return [(X(o.x)+(u*c-v*sn)*h).toFixed(1),(Y(o.y)+(u*sn+v*c)*h).toFixed(1)].join(' ');}).join(' ');
+g+=`<g data-eo="${o.id}" style="cursor:move"><polygon points="${pt}" fill="#2c2f35" stroke="#1d1f24" stroke-width="1.5"/><circle cx="${X(o.x)}" cy="${Y(o.y)}" r="${h*.35}" fill="#5b606a"/>${on?`<circle cx="${X(o.x)}" cy="${Y(o.y)}" r="${h*1.9}" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="5 3"/>`:''}</g>`;});
+EL.forEach((l,i)=>{const n=eNear(l.ex,l.ey,.6),rot=n?n.r:0,x=X(l.ex),y=Y(l.ey),on=sel&&sel.k==='l'&&sel.id===l.eid;let body;
+if(isLed(l)){const I=ledInfo(l),w=Math.max(8,I.W*s);body=`<rect x="${-w/2}" y="-4" width="${w}" height="8" fill="#1d1f24" stroke="var(--acc)" stroke-width="1.2"/>`;}
+else{const fp=footOf(l),w=Math.max(7,fp.w/1000*s),d=Math.max(5,fp.d/1000*s);body=`<rect x="${-w/2}" y="${-d/2}" width="${w}" height="${d}" rx="2" fill="${fp.c||'#2c2f35'}" stroke="#4a4f58"/>${fp.lens?`<circle r="${Math.max(2,fp.lens/2000*s)}" fill="#d9dee5"/>`:''}`;}
+g+=`<g data-el="${l.eid}" style="cursor:move" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"><title>${esc((l.n||l.mo||l.cat)+' · '+f1(lw(l))+' kg')}</title>${body}${on?`<circle r="${Math.max(10,(isLed(l)?ledInfo(l).W*s/2:12)+4)}" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="4 3"/>`:''}</g><text x="${(x+(cx0-l.ex)/(Math.hypot(cx0-l.ex,cy0-l.ey)||1)*0).toFixed(1)}" y="${(y+((cy0-l.ey)>0?17:-10)).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b606a" style="stroke:none;pointer-events:none">C${i+1}</text>`;});
+
+EO.filter(o=>o.k==='m').forEach((o,i)=>{const p=EREP&&EREP.PT[i],bad=p&&(p.hu>100||p.Rk<-1),on=sel&&sel.k==='o'&&sel.id===o.id,x=X(o.x),y=Y(o.y),dx=o.x-cx0,dy=o.y-cy0,dl=Math.hypot(dx,dy)||1,nar=W<560,lx=nar?x:x+dx/dl*26,ly=nar?y+(dy>0?26:-16):y+dy/dl*22+4;
+g+=`<g data-eo="${o.id}" style="cursor:move"><g transform="translate(${x} ${y})"><rect x="-10" y="-9" width="20" height="18" rx="4" fill="${bad?'#c0281c':p&&!p.at?'#8a9099':'#2c2f35'}" stroke="#4a4f58"/><rect x="-6" y="-5" width="12" height="8" rx="2" fill="#1b1d21"/><rect x="1" y="4" width="6" height="2.5" fill="#d22b2b"/>${on?'<circle r="17" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="4 3"/>':''}</g></g><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${nar||Math.abs(dx)<=.3?'middle':dx>0?'start':'end'}" font-size="${nar?11:12}" font-weight="700" fill="${bad?'#c0281c':'#1d1f24'}" style="stroke:none;pointer-events:none">M${i+1}${p&&p.at?' · '+f0(p.Rk)+' kg':''}</text>`;});
+// escala
+const sb=s>=60?1:s>=25?2:5;g+=`<g transform="translate(14 ${H-16})"><rect width="${sb*s}" height="4" fill="#1d1f24"/><text x="${sb*s+6}" y="5" font-size="11" fill="#5b606a" style="stroke:none">${sb} m</text></g>`;
+if(!opt.clean)g+=`<text x="${W-10}" y="${H-10}" text-anchor="end" font-size="10.5" fill="#5b606a" style="stroke:none">${W<560?'arrastra para mover':'arrastra para mover · Supr borra · D duplica · R gira 90° · flechas mueven'}</text>`;
+el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Planta de la estructura, editable">${g}</svg>`;ePropUI();}
+function eSelObj(){if(!ESEL)return null;return ESEL.k==='l'?EL.find(l=>l.eid===ESEL.id):EO.find(o=>o.id===ESEL.id);}
+function ePropUI(){const o=eSelObj(),pe=$('eprop');['eDup','eRot90','eRot45','eDel'].forEach(id=>{$(id).disabled=!o||((id==='eRot90'||id==='eRot45')&&ESEL.k==='l')||((id==='eRot90'||id==='eRot45')&&o&&o.k==='m');});
+if(!o){pe.innerHTML='<p class="small" style="margin:0">Pulsa una pieza de la planta para editarla.</p>';return;}if(pe.contains(document.activeElement))return;
+const tOpt=t=>TRUSS.filter(x=>x.type!=='L').map(x=>`<option value="${x.id}"${x.id===t?' selected':''}>${esc(x.brand)} ${esc(x.model)} · ${x.w} mm</option>`).join(''),xy=(x,y)=>`<div class="row2"><div><label>X (m)</label><input type="number" step="0.25" value="${f2(x).replace(',','.')}" data-ep="x"></div><div><label>Y (m)</label><input type="number" step="0.25" value="${f2(y).replace(',','.')}" data-ep="y"></div></div>`;
+if(ESEL.k==='l'){const i=EL.indexOf(o);pe.innerHTML=`<b>Carga C${i+1}</b> · ${esc(o.n||o.mo||o.cat)} · ${f1(lw(o))} kg`+xy(o.ex,o.ey)+'<p class="small" style="margin:4px 0 0">Cambia el equipo en la lista de cargas.</p>';return;}
+if(o.k==='t')pe.innerHTML=`<b>Tramo T${EO.filter(q=>q.k==='t').indexOf(o)+1}</b><label>Truss</label><select data-ep="t">${tOpt(o.t)}</select><div class="row2"><div><label>Largo (m)</label><input type="number" step="0.25" min="0.25" list="elens" value="${o.L}" data-ep="L"></div><div><label>Giro (°)</label><input type="number" step="15" value="${o.r}" data-ep="r"></div></div>`+xy(o.x,o.y);
+if(o.k==='c')pe.innerHTML=`<b>Box corner</b> · ${f1(cornerKg(TRUSS[o.t]))} kg<label>Serie</label><select data-ep="t">${tOpt(o.t)}</select><div class="row2"><div><label>Giro (°)</label><input type="number" step="15" value="${o.r}" data-ep="r"></div><div></div></div>`+xy(o.x,o.y);
+if(o.k==='m')pe.innerHTML=`<b>Motor M${EO.filter(q=>q.k==='m').indexOf(o)+1}</b><label>Modelo</label><select data-ep="m">${MOTORS.map(m=>`<option value="${m.id}"${m.id===o.m?' selected':''}>${esc(m.brand)} ${esc(m.model)} · ${m.wll} kg ${m.cls}</option>`).join('')}</select>`+xy(o.x,o.y);}
+function eAdd(k){const t=+$('e_t').value,o=eSelObj(),w=TRUSS[t].w/1000;let n;const V=EV?[EV.x0+$('efig').clientWidth/EV.s/2,EV.y0+$('efig').clientHeight/EV.s/2]:[5,4];
+if(k==='l'){const at=o&&ESEL.k==='o'?[o.x,o.y]:V;const l=fx(0,'Iluminación','Meanreal','Spot MP600',1);l.eid=++EID;l.ex=at[0];l.ey=at[1];eSnap(Object.assign(l,{k:'l'}));delete l.k;EL.push(l);ESEL={k:'l',id:l.eid};elists();est();return;}
+if(k==='t'){const L=+$('e_len').value||2;if(o&&o.k==='t'){const ux=Math.cos(eRad(o.r)),uy=Math.sin(eRad(o.r));n={id:++EID,k:'t',t,L,r:o.r,x:o.x+ux*(o.L/2+L/2),y:o.y+uy*(o.L/2+L/2)};}else if(o&&o.k==='c'){n={id:++EID,k:'t',t,L,r:o.r,x:o.x+(w/2+L/2)*Math.cos(eRad(o.r)),y:o.y+(w/2+L/2)*Math.sin(eRad(o.r))};}else n={id:++EID,k:'t',t,L,r:0,x:V[0],y:V[1]};}
+if(k==='c'){if(o&&o.k==='t'){const ux=Math.cos(eRad(o.r)),uy=Math.sin(eRad(o.r));n={id:++EID,k:'c',t:o.t,r:o.r,x:o.x+ux*(o.L/2+TRUSS[o.t].w/2000),y:o.y+uy*(o.L/2+TRUSS[o.t].w/2000)};}else n={id:++EID,k:'c',t,r:0,x:V[0],y:V[1]};}
+if(k==='m'){n={id:++EID,k:'m',m:+$('e_m').value,x:o&&ESEL.k==='o'?o.x:V[0],y:o&&ESEL.k==='o'?o.y:V[1]};}
+if(k!=='c'||!o)eSnap(n);EO.push(n);ESEL={k:'o',id:n.id};est();}
+function eDup(){const o=eSelObj();if(!o)return;if(ESEL.k==='l'){const l=JSON.parse(JSON.stringify(o));l.eid=++EID;l.ex+=.5;eSnap(Object.assign(l,{k:'l'}));delete l.k;EL.push(l);ESEL={k:'l',id:l.eid};elists();est();return;}
+const n={...o,id:++EID};if(o.k==='t'){const cx=o.x+Math.cos(eRad(o.r))*o.L,cy=o.y+Math.sin(eRad(o.r))*o.L;if(!EO.some(q=>q.k==='t'&&Math.hypot(q.x-cx,q.y-cy)<o.L/2)){n.x=cx;n.y=cy;}else{n.x-=Math.sin(eRad(o.r))*1;n.y+=Math.cos(eRad(o.r))*1;}}else if(o.k==='c'){n.x+=2;}else{n.x+=1;}eSnap(n);EO.push(n);ESEL={k:'o',id:n.id};est();}
+function eRot(d){const o=eSelObj();if(!o||ESEL.k==='l'||o.k==='m')return;o.r=((o.r+d)%360+360)%360;est();}
+function eDel(){if(!ESEL)return;if(ESEL.k==='l'){EL=EL.filter(l=>l.eid!==ESEL.id);elists();}else EO=EO.filter(o=>o.id!==ESEL.id);ESEL=null;est();}
+function eInit(){const f=$('efig');
+f.addEventListener('pointerdown',e=>{const tg=e.target.closest('[data-eo],[data-el]'),sv=f.querySelector('svg');if(!sv)return;const rc=sv.getBoundingClientRect(),wx=(e.clientX-rc.left)/EV.s+EV.x0,wy=(e.clientY-rc.top)/EV.s+EV.y0;
+if(!tg){ESEL=null;eDraw();return;}if(tg.dataset.eo){ESEL={k:'o',id:+tg.dataset.eo};}else ESEL={k:'l',id:+tg.dataset.el};const o=eSelObj();EDRAG={wx,wy,ox:ESEL.k==='l'?o.ex:o.x,oy:ESEL.k==='l'?o.ey:o.y,moved:0};f.setPointerCapture(e.pointerId);e.preventDefault();eDraw();});
+f.addEventListener('pointermove',e=>{if(!EDRAG)return;const sv=f.querySelector('svg'),rc=sv.getBoundingClientRect(),wx=(e.clientX-rc.left)/EV.s+EV.x0,wy=(e.clientY-rc.top)/EV.s+EV.y0,o=eSelObj();if(!o)return;
+const nx=EDRAG.ox+wx-EDRAG.wx,ny=EDRAG.oy+wy-EDRAG.wy;if(Math.hypot(wx-EDRAG.wx,wy-EDRAG.wy)*EV.s>3)EDRAG.moved=1;if(!EDRAG.moved)return;if(ESEL.k==='l'){o.ex=nx;o.ey=ny;eSnap(Object.assign(o,{k:'l'}));delete o.k;}else{o.x=nx;o.y=ny;eSnap(o);}eDraw();});
+const up=()=>{if(!EDRAG)return;const mv=EDRAG.moved;EDRAG=null;if(mv)est();};f.addEventListener('pointerup',up);f.addEventListener('pointercancel',up);
+document.addEventListener('keydown',e=>{if($('est').hidden||!ESEL||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;const o=eSelObj(),g=+$('e_g').value||.25;
+if(e.key==='Delete'||e.key==='Backspace'){eDel();e.preventDefault();}else if(e.key==='d'||e.key==='D'){eDup();e.preventDefault();}else if(e.key==='r'||e.key==='R'){eRot(e.shiftKey?-90:90);e.preventDefault();}
+else if(e.key.startsWith('Arrow')&&o){const dx=e.key==='ArrowLeft'?-g:e.key==='ArrowRight'?g:0,dy=e.key==='ArrowUp'?-g:e.key==='ArrowDown'?g:0;if(ESEL.k==='l'){o.ex+=dx;o.ey+=dy;}else{o.x+=dx;o.y+=dy;}EV=EV;est();e.preventDefault();}});}
+// ---- PDF ----
+async function makeEPDF(){const msg=$('epdfmsg'),btn=$('epdf');btn.disabled=true;msg.textContent='Generando PDF…';
+try{est();const E=EREP;if(!E)throw new Error('Corrige la estructura antes de exportar.');const R=E.R,K=await pdfKit('Cálculo de cargas · estructura'),u=v=>v>=999?'NO':f0(v)+' %',col=v=>v>100?[180,35,24]:v>85?[161,92,0]:[29,122,58];
+const keep=ESEL;ESEL=null;EV=null;eDraw({clean:1});await K.img(document.querySelector('#efig svg'),120);ESEL=keep;EV=null;eDraw();
+K.head('Resultados');const res=[['Momento máximo',u(E.wM.mu),`${f1(E.wM.M/1000)} de ${f1(E.wM.P.M)} kNm · ${E.wM.P.brand} ${E.wM.P.model}`,E.wM.mu],['Cortante máximo',u(E.wV.vu),`${f1(E.wV.V/1000)} de ${f1(E.wV.P.V)} kN`,E.wV.vu],['Motor más cargado',u(E.hw),'de su CMU efectiva',E.hw],['Peso total',f0(R.tot)+' kg',`truss ${f0(R.trussKg)} · box corners ${f0(R.cornKg)} · repartida ${f0(R.udlKg)} · cargas ${f0(R.loadKg)} kg`,0],['Flecha máxima',f0(R.wmax*1000)+' mm','',0]];
+K.tbl({body:K.A(res.map(r=>r.slice(0,3))),didParseCell:d=>{if(d.section==='body'&&d.column.index===1){d.cell.styles.fontStyle='bold';d.cell.styles.textColor=col(res[d.row.index][3]);}},columnStyles:{0:{cellWidth:45},1:{cellWidth:24}}});
+const sg=EO.filter(o=>o.k==='t');K.head('Tramos');K.tbl({head:[['Tramo','Truss','Largo','Momento','Cortante','Flecha']],body:K.A(sg.map((o,j)=>{const r=R.SR.get(o.id);return ['T'+(j+1),r.P.brand+' '+r.P.model,f2(o.L)+' m',f0(r.mu)+' % ('+f2(r.M/1000)+' kNm)',f0(r.vu)+' %',f0(r.w*1000)+' mm'];})),didParseCell:d=>{if(d.section!=='body')return;const r=R.SR.get(sg[d.row.index].id);if(d.column.index===3)d.cell.styles.textColor=col(r.mu);if(d.column.index===4)d.cell.styles.textColor=col(r.vu);}});
+K.head('Condiciones');K.tbl({body:K.A([['Montaje del motor',E.climb?'Trepador (motor en el truss)':'Fijo (motor arriba)'],['Cadena',f1(E.chain)+' m'],['Carga repartida extra',f1(R.ux)+' kg/m'],['Atado',E.hb.id+' (x '+String(E.hf).replace('.',',')+')'],['Personas debajo',E.people?'Sí':'No'],['Cable de seguridad secundario',E.second?'Sí':'No']]),columnStyles:{0:{cellWidth:50,fontStyle:'bold'}}});
+if(EL.length){K.head('Cargas');K.tbl({head:[['','Tipo','Equipo','Uds','kg/ud','Total kg']],body:K.A(EL.map((l,i)=>{const led=isLed(l);let ex='';if(led){const I=ledInfo(l);ex=`${l.cols}x${l.rows} cabinets · ${f2(I.W)}x${f2(I.H)} m`+(I.bn?` · ${I.bn} bumpers`:'');}return ['C'+(i+1),TNAME[ftype(l)]||l.cat,(l.cat==='Otro'?(l.n||'—'):l.br+' '+l.mo)+(ex?'\n'+ex:''),String(l.q||1),led?'—':f1(l.kg+(l.fr&&l.fk?l.fk:0)),f1(lw(l))];})),foot:[['','','Total cargas','','',f1(R.loadKg)]],footStyles:{fillColor:[255,232,220],textColor:K.INK,fontStyle:'bold'},columnStyles:{0:{cellWidth:11},3:{cellWidth:11,halign:'right'},4:{cellWidth:14,halign:'right'},5:{cellWidth:18,halign:'right'}}});}
+K.head('Material por punto de colgado');K.tbl({head:[['Punto','Motor','Reacción','x din.','Uso motor','Eslinga','Grillete truss','Grillete techo','Cable seg.','Carga techo']],body:K.A(E.PT.map(p=>['M'+(p.i+1),p.m.brand+' '+p.m.model,p.at?f0(p.Rk)+' kg':'no cuenta',f2(p.dyn)+'\n'+f0(p.Rk*p.dyn)+' kg',p.cap?f0(p.hu)+' %\n('+f0(p.hoist)+'/'+f0(p.cap)+' kg)':'NO',p.sl?(E.hb.n>1?'2 x ':'')+slName(p.sl):'—',p.sh1?p.sh1[0]+' · '+f2(p.sh1[2]/1000)+' t':'—',p.sh2?p.sh2[0]+' · '+f2(p.sh2[2]/1000)+' t':'—',E.second?(p.wr?'Ø'+p.wr[0]+' mm':'—'):'no',f0(p.roof)+' kg'])),styles:{font:'helvetica',fontSize:7.5,cellPadding:1.3,textColor:K.INK,lineColor:[211,214,219],lineWidth:.1},didParseCell:d=>{if(d.section==='body'&&d.column.index===4)d.cell.styles.textColor=col(E.PT[d.row.index].hu);}});
+const MT=new Map(),add=(k,n)=>MT.set(k,(MT.get(k)||0)+n);sg.forEach(o=>{const P=TRUSS[o.t];add(`Tramo ${P.brand} ${P.model} · ${f2(o.L)} m`,1);});EO.filter(o=>o.k==='c').forEach(o=>{const c=CORNERS.find(c=>c[0]===TRUSS[o.t].brand&&c[1]===TRUSS[o.t].model);add(c?`${c[0]} ${c[2]}`:`Box corner ${TRUSS[o.t].brand} ${TRUSS[o.t].model}`,1);});
+E.PT.forEach(p=>{add(`Motor ${p.m.brand} ${p.m.model} · ${p.m.wll} kg ${p.m.cls}`,1);if(p.sl)add(`Eslinga redonda ${slName(p.sl)} (atado ${E.hb.id})`,E.hb.n);if(p.sh1)add(`Grillete de lira ${p.sh1[0]} · ${f2(p.sh1[2]/1000)} t (truss)`,1);if(p.sh2)add(`Grillete de lira ${p.sh2[0]} · ${f2(p.sh2[2]/1000)} t (techo / punto)`,1);if(E.second&&p.wr)add(`Cable de seguridad Ø${p.wr[0]} mm`,1);});
+EL.filter(isLed).forEach(l=>{if(ledBars(l)){add(`Bumper ${l.br} (${l.mo})`,ledBars(l));add(LED_SLN,ledBars(l));}add(`Cabinet ${l.br} ${l.mo}`,l.cols*l.rows);});
+K.head('Lista de material');K.tbl({head:[['Cant.','Material']],body:K.A([...MT].map(([k,n])=>[String(n),k])),columnStyles:{0:{cellWidth:16,halign:'right',fontStyle:'bold'}}});
+const mot=E.PT.reduce((a,p)=>a+p.body+p.chW,0);K.head('Resumen de pesos');K.tbl({body:K.A([['Truss',f0(R.trussKg)+' kg'],['Box corners',f0(R.cornKg)+' kg'],['Carga repartida extra',f0(R.udlKg)+' kg'],['Cargas',f0(R.loadKg)+' kg'],['Suma de reacciones (comprobación)',f0(E.PT.reduce((a,p)=>a+(p.at?p.Rk:0),0))+' kg'],['Motores + cadena',f0(mot)+' kg'],['Total al techo',f0(R.tot+mot)+' kg']]),columnStyles:{1:{halign:'right',cellWidth:40}},didParseCell:d=>{if(d.row.index===6)d.cell.styles.fontStyle='bold';}});
+const av=E.ms.filter(m=>m[1]);if(av.length){K.head('Avisos');K.tbl({body:K.A(av.map(m=>[m[0].replace(/<[^>]+>/g,'')])),styles:{font:'helvetica',fontSize:8.5,textColor:[161,92,0],cellPadding:1.6}});}
+K.notes('Cálculo orientativo: la estructura se calcula como una parrilla de vigas continuas, con los box corners como uniones rígidas, una rigidez a torsión supuesta y los motores como apoyos a la misma altura. Las uniones y box corners pueden admitir menos que el tramo recto: consulta las tablas del fabricante. Haz que lo revise una persona competente antes del montaje.');
+await K.save('Estructura','estructura',msg);}catch(e){msg.textContent=e.message||'No se pudo generar el PDF.';}finally{btn.disabled=false;}}
+
 // eventos
 const topt=TRUSS.map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPES[t.type]} ${t.w} mm</option>`).join('');
 $('truss').innerHTML=topt+'<option value="c">Personalizado…</option>';$('truss2').innerHTML=topt;$('truss2').value=4;
@@ -1386,16 +1574,18 @@ $('g_mb').value='DY Intelift';fillGM();$('g_m').value=DY1;$('g_e').value='mot';$
 $('hitch').innerHTML=HITCH.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('');$('hitch').value='B1';
 document.addEventListener('input',e=>{const t=e.target;
 if(t.dataset.s!==undefined){S.sups[+t.dataset.s][t.dataset.k]=t.dataset.k==='h'?t.value:+t.value;calc();return;}
-if(t.dataset.l!==undefined){const i=+t.dataset.l,k=t.dataset.k,cc=t.dataset.a==='c',gg=t.dataset.a==='g',l=(cc?CL:gg?GL:S.loads)[i],L_=cc?clists:gg?glists:lists,C_=cc?circ:gg?gs:calc;if(k==='sd'){l.sd=t.value;L_();C_();return;}
+if(t.dataset.l!==undefined){const i=+t.dataset.l,k=t.dataset.k,cc=t.dataset.a==='c',gg=t.dataset.a==='g',ee=t.dataset.a==='e',l=(cc?CL:gg?GL:ee?EL:S.loads)[i],L_=cc?clists:gg?glists:ee?elists:lists,C_=cc?circ:gg?gs:ee?est:calc;if(k==='sd'){l.sd=t.value;L_();C_();return;}
 if(k==='cat'){l.cat=t.value;const b=Object.keys(FIX[l.cat])[0];if(b){const m=FIX[l.cat][b][0];Object.assign(l,{br:b,mo:m[0],kg:m[1],fk:m[2]||0,fl:m[3]||'',fr:m[2]?1:0,n:b+' '+m[0]});ledInit(l);}else{Object.assign(l,{br:'',mo:'',n:'',fk:0,fr:0});}L_();C_();return;}
 if(k==='br'){const m=FIX[l.cat][t.value][0];Object.assign(l,{br:t.value,mo:m[0],kg:m[1],fk:m[2]||0,fl:m[3]||'',n:t.value+' '+m[0]});ledInit(l);L_();C_();return;}
 if(k==='fr'){l.fr=+t.value;L_();C_();return;}
 if(['cols','rows','el','hb','hk','sp'].includes(k)){const v=+t.value;if(k==='cols'||k==='rows'){if(!(v>=1))return;l[k]=Math.min(k==='cols'?60:40,Math.round(v));l.q=l.cols*l.rows;}else l[k]=Math.max(0,v||0);
 L_();C_();const n=document.querySelector(`[data-l="${i}"][data-k="${k}"]`);if(n&&t.tagName==='INPUT')n.focus();return;}
 if(k==='mo'){const m=FIX[l.cat][l.br].find(r=>r[0]===t.value);Object.assign(l,{mo:m[0],kg:m[1],fk:m[2]||0,fl:m[3]||'',n:l.br+' '+m[0]});ledInit(l);L_();C_();return;}
-l[k]=k==='n'?t.value:Math.max(k==='q'?1:-1e9,+t.value||0);if(k==='rp'){L_();C_();return;}const tt=document.querySelector(`[data-tot="${cc?'c':gg?'g':''}${i}"]`);if(tt)tt.textContent=f1(lw(l))+' kg';C_();return;}
+l[k]=k==='n'?t.value:Math.max(k==='q'?1:-1e9,+t.value||0);if(k==='rp'){L_();C_();return;}const tt=document.querySelector(`[data-tot="${cc?'c':gg?'g':ee?'e':''}${i}"]`);if(tt)tt.textContent=f1(lw(l))+' kg';C_();return;}
 if(['b_p','b_d','b_a','b_b'].includes(t.id))return bridle();
 if(t.id==='qm'||t.id==='qt'||t.id==='qc')return catalogs();
+if(t.dataset.ep){const o=eSelObj();if(!o)return;const k=t.dataset.ep,v=+t.value;if(ESEL.k==='l'){if(k==='x')o.ex=v;if(k==='y')o.ey=v;}else if(k==='t'||k==='m')o[k]=v;else if(k==='L'){if(v>0)o.L=v;}else if(isFinite(v))o[k]=v;est();return;}
+if(t.closest('#est')){if(t.id==='e_t'){const o=eSelObj();if(o&&ESEL.k==='o'&&(o.k==='t'||o.k==='c'))o.t=+t.value;}if(t.id==='e_m'){const o=eSelObj();if(o&&ESEL.k==='o'&&o.k==='m')o.m=+t.value;}if(['e_len','e_g'].includes(t.id))return;return est();}
 if(t.closest('#circ')){if(['ci_d','ci_t'].includes(t.id))clists();return circ();}
 if(t.id==='g_s'){$('g_b').value=TOWERS[+t.value].base;$('g_e').value='mot';const P=TRUSS.find(x=>x.model===TOWERS[+t.value].ser);if(P)$('g_t').value=P.id;}
 if(t.closest('#gs')){if(['g_n','g_l','g_w'].includes(t.id))glists();return gs();}
@@ -1409,6 +1599,9 @@ if(t.dataset.hb){$('hitch').value=t.dataset.hb;if(t.closest('#circ'))return circ
 if(t.dataset.ds!==undefined){S.sups.splice(+t.dataset.ds,1);lists();calc();}
 else if(t.dataset.dl!==undefined&&t.dataset.a==='g'){GL.splice(+t.dataset.dl,1);glists();gs();}
 else if(t.id==='addGL'){GL.push(fx(0.5,'Iluminación','Meanreal','Spot MP600',1,{sd:'F',rp:0}));glists();gs();}
+else if(t.id==='eAddT')eAdd('t');else if(t.id==='eAddC')eAdd('c');else if(t.id==='eAddM')eAdd('m');else if(t.id==='eAddL')eAdd('l');else if(t.id==='eDup')eDup();else if(t.id==='eRot90')eRot(90);else if(t.id==='eRot45')eRot(45);else if(t.id==='eDel')eDel();else if(t.dataset.etpl)eTemplate(t.dataset.etpl);else if(t.id==='epdf')makeEPDF();
+else if(t.id==='eAllT'){EO.forEach(o=>{if(o.k==='t'||o.k==='c')o.t=+$('e_t').value;});est();}else if(t.id==='eAllM'){EO.forEach(o=>{if(o.k==='m')o.m=+$('e_m').value;});est();}
+else if(t.dataset.dl!==undefined&&t.dataset.a==='e'){EL.splice(+t.dataset.dl,1);ESEL=null;elists();est();}
 else if(t.dataset.dl!==undefined&&t.dataset.a==='c'){CL.splice(+t.dataset.dl,1);clists();circ();}
 else if(t.dataset.dl!==undefined){S.loads.splice(+t.dataset.dl,1);lists();calc();}
 else if(t.id==='cpdf'){makeCPDF();}
@@ -1419,8 +1612,9 @@ else if(t.id==='pdf'){makePDF();}
 else if(t.id==='addC'){const P=props();S.loads.push({x:S.L,kg:cornerKg(P),q:1,cat:'Otro',n:'Box corner'});lists();calc();}
 else if(t.id==='addL'){S.loads.push(fx(Math.round(S.L/2*10)/10,'Iluminación','Meanreal','Spot MP600'));lists();calc();}
 else if(t.dataset.pre!==undefined)loadPre(+t.dataset.pre);
-else if(t.dataset.t){const tb=document.querySelector(`#tabs [data-t="${t.dataset.t}"]`);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b===tb));if(!t.closest('#tabs'))scrollTo(0,0);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.id!==t.dataset.t);if(t.dataset.t==='brida')bridle();if(t.dataset.t==='circ'){shareTo('circ');circ();}if(t.dataset.t==='calc'){shareTo('');calc();}if(t.dataset.t==='gs'){shareTo('gs');gs();}if(t.dataset.t==='calc'&&last)draw(...last);}});
+else if(t.dataset.t){const tb=document.querySelector(`#tabs [data-t="${t.dataset.t}"]`);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b===tb));if(!t.closest('#tabs'))scrollTo(0,0);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.id!==t.dataset.t);if(t.dataset.t==='brida')bridle();if(t.dataset.t==='circ'){shareTo('circ');circ();}if(t.dataset.t==='calc'){shareTo('');calc();}if(t.dataset.t==='gs'){shareTo('gs');gs();}if(t.dataset.t==='est'){shareTo('est');est();}if(t.dataset.t==='calc'&&last)draw(...last);}});
 refTables();catalogs();loadPre(0);
+$('e_t').innerHTML=TRUSS.filter(t=>t.type!=='L').map(t=>`<option value="${t.id}">${t.brand} ${t.model} · ${TYPES[t.type]} ${t.w} mm</option>`).join('');$('e_t').value=TRUSS.find(t=>t.model==='EC-29P').id;$('e_m').innerHTML=MOTORS.map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.model)} · ${m.wll} kg ${m.cls}</option>`).join('');$('e_m').value=DY1;eInit();
 }
 </script>
 </body>
