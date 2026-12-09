@@ -588,7 +588,7 @@ const FIX={'Iluminación':{'Meanreal':[['Spot MP600',23.5],['Wash 1925',10],['Th
 'Otro':{}};
 /* Datos de cabinet para el configurador LED. w,h mm · p pitch mm · px resolución · wm/wa potencia máx/media W por cabinet · ok=dato de ficha */
 const LEDS={
-'T-Rent 2.6 ML Flex (500×500)':{w:500,h:500,bw:500,bk:8,p:2.6,px:[192,192],wm:135,wa:40.5,flex:45,ok:1,src:'Ficha Traulux T-Rent Flex (Charmex): 7,8 kg/cabinet de 500×500×80 mm · 540 W máx y 162 W medio por m² · curva hasta 45° por cabinet (22,5° por mitad) · Ø mínimo 1,2 m · IP20 interior'},
+'T-Rent 2.6 ML Flex (500×500)':{w:500,h:500,bw:500,bk:8,p:2.6,px:[192,192],wm:135,wa:40.5,flex:45,steps:[5,10,15,30,45],ok:1,src:'Ficha Traulux T-Rent Flex (Charmex): 7,8 kg/cabinet de 500×500×80 mm · 540 W máx y 162 W medio por m² · curva hasta 45° por cabinet (22,5° por mitad) · el visor marca 5 - 10 - 15 - 30 y 45° · 8 cabinets a 45° cierran un círculo (Ø 1,2 m) · IP20 interior'},
 'T-Rent MiniLED 2.6 indoor (500×500)':{w:500,h:500,bw:500,bk:8,p:2.6,px:[192,192],wm:180,wa:90,ok:1,src:'Ficha Charmex T-Rent 2.6 Master: 36 kg · 720 W máx · 360 W medio (por m², 4 cabinets)'},
 'T-Rent LX 3.9 outdoor (500×500)':{w:500,h:500,bw:500,bk:8,p:3.91,px:[128,128],wm:157.5,wa:55,vm:12,ok:1,src:'Ficha Charmex T-Rent LX Outdoor (jun. 2026): 7,5 kg/cabinet · 630 W máx y 220 W medio por m² · IP65 frontal / IP54 trasero · visión mínima ≥ 12 m'},
 'T-Rent LX 2.9 outdoor (500×500)':{w:500,h:500,bw:500,bk:8,p:2.97,px:[168,168],wm:162.5,wa:55,vm:9,ok:1,src:'Ficha Charmex T-Rent LX Outdoor (jun. 2026): 7,3 kg/cabinet · 650 W máx y 220 W medio por m² · IP65 frontal / IP54 trasero · visión mínima ≥ 9 m'},
@@ -672,7 +672,7 @@ const amp=I.wm?` · ${f1(I.wm/230)} A a 230 V`:'';
 return `<div class="led"><div class="lg"><label>Columnas<input type="number" min="1" max="60" step="1" value="${l.cols}" data-l="${i}"${ta} data-k="cols"></label><label>Filas<input type="number" min="1" max="40" step="1" value="${l.rows}" data-l="${i}"${ta} data-k="rows"></label><label>Elevación (cm)<input type="number" min="0" step="10" value="${l.el}" data-l="${i}"${ta} data-k="el"></label>
 <label>Cuelgue<select data-l="${i}"${ta} data-k="hb"><option value="1"${l.hb?' selected':''}>${ledBn(l)} (${ledBars({...l,hb:1})} uds)</option><option value="0"${l.hb?'':' selected'}>Sin ${ledBw(l)<1000?'bumper':'barra'}</option></select></label>${l.hb?`<label>kg por ${ledBw(l)<1000?'bumper':'barra'}<input type="number" min="0" step="0.5" value="${l.hk}" data-l="${i}"${ta} data-k="hk"></label>`:''}</div>
 <svg viewBox="0 0 ${(gw+8).toFixed(0)} ${(gh+20).toFixed(0)}" style="max-width:${(gw+8).toFixed(0)}px;width:100%;display:block;margin:8px 0" role="img" aria-label="Pantalla ${l.cols} × ${l.rows} cabinets">${bar}${g}</svg>
-${ta&&ledCurv(l)?(()=>{const c=ledCurv(l);return `<div class="curv${c.ok?'':' bad'}"><span>Curvatura de montaje</span><b>${f1(c.ang)}° por unión</b><span>convexa (pantalla por fuera, mirando hacia fuera) · ${c.joints} uniones curvadas · radio ${f2(c.Rs)} m${c.ok?` · máx. ${c.max}°`:` · supera el máximo de ${c.max}°`}</span></div>`;})():''}<dl class="ls"><dt>Tamaño</dt><dd>${f2(I.W)} × ${f2(I.H)} m · ${f2(I.m2)} m²</dd><dt>Cabinets</dt><dd>${I.n} (${l.cols} × ${l.rows}) de ${d.w}×${d.h} mm</dd>
+${ta&&ledCurv(l)?(()=>{const c=ledCurv(l);return `<div class="curv${c.ok?'':' bad'}"><span>Curvatura en el visor del cabinet</span><b>${c.ok?mixHead(c.mix):f1(c.ideal)+'°'}</b><span>${c.ok?`${mixTxt(c.mix)} cabinets${c.mix.length>1?' · alterna los ángulos repartidos por igual':''} · convexa (pantalla por fuera, mirando hacia fuera) · radio ${isFinite(c.Rg)?f2(c.Rg)+' m':'plana'} · pasos del visor 5 - 10 - 15 - 30 - 45°`:`supera el máximo de ${c.max}° por cabinet`}</span></div>`;})():''}<dl class="ls"><dt>Tamaño</dt><dd>${f2(I.W)} × ${f2(I.H)} m · ${f2(I.m2)} m²</dd><dt>Cabinets</dt><dd>${I.n} (${l.cols} × ${l.rows}) de ${d.w}×${d.h} mm</dd>
 ${d.px?`<dt>Resolución</dt><dd>${I.rx} × ${I.ry} px · ${I.asp}</dd>`:`<dt>Relación</dt><dd>${I.asp}</dd>`}
 <dt>Peso</dt><dd><b>${f1(I.ck)} kg</b> cabinets${I.bn?` + ${f1(I.bk)} kg ${ledBw(l)<1000?'bumpers':'barras'} = <b>${f1(I.ck+I.bk)} kg</b>`:''} · ${f1((I.ck+I.bk)/I.m2)} kg/m²</dd>
 <dt>Potencia</dt><dd>${I.wm?`${f0(I.wm)} W máx · ${f0(I.wa)} W media${amp}`:'— (sin dato en ficha)'}</dd>
@@ -981,11 +981,11 @@ tbl({body:A([['Truss',`${P.brand||''} ${P.model} · ${TYPES[P.type]} ${P.w} mm �
 ['Montaje del motor',R.climb?'Trepador (motor en el truss)':'Fijo arriba (gancho abajo)'],['Largo de cadena',f1(R.chain)+' m'],['Atado general',R.hb.id+' (x '+f1(R.hf)+') · '+R.hb.d],
 ['Personas debajo',R.people?'Sí':'No'],['Cable de seguridad secundario',R.second?'Sí':'No'],['Factor dinámico','x '+f2(R.dyn)+' automático (EN 13001-2 según velocidad del motor, mínimo 1,2)']]),columnStyles:{0:{cellWidth:50,fontStyle:'bold'}}});
 head('Cargas');
-const LB=CL.map(l=>{const led=isLed(l);let ex='';if(led){const I=ledInfo(l),G=l._g||{};ex=`${l.cols}x${l.rows} cabinets · ${f2(I.W)}x${f2(I.H)} m · ${I.n} x ${f1(l.kg)} kg`+(I.bn?` + ${I.bn} bumpers x ${f1(l.hk)} kg`:'')+(G.Rs?` · radio ${f2(G.Rs)} m · ${f1(G.ang)}°/cabinet`:'')+(I.wm?` · ${f0(I.wm)} W máx`:'');}
+const LB=CL.map(l=>{const led=isLed(l);let ex='';if(led){const I=ledInfo(l),G=l._g||{};ex=`${l.cols}x${l.rows} cabinets · ${f2(I.W)}x${f2(I.H)} m · ${I.n} x ${f1(l.kg)} kg`+(I.bn?` + ${I.bn} bumpers x ${f1(l.hk)} kg`:'')+(G.Rs?` · visor ${mixTxt(G.mix)}`:'')+(I.wm?` · ${f0(I.wm)} W máx`:'');}
 else if(l.cat==='Proyectores'&&l.fr&&l.fk)ex=`con frame (+${f1(l.fk)} kg/ud)`;
 return [led?(l.rp?'360°':f0(l.a||0)+'° (centro)'):f0(l.a||0)+'°'+(l.rp?' repartidas':''),TNAME[ftype(l)]||l.cat,(l.cat==='Otro'?(l.n||'—'):l.br+' '+l.mo)+(ex?'\n'+ex:''),String(l.q||1),led?'—':f1(l.kg+(l.fr&&l.fk?l.fk:0)),f1(lw(l))];});
 tbl({head:[['Posición','Tipo','Equipo','Uds','kg/ud','Total kg']],body:A(LB),foot:[['','','Total cargas','','',f1(R.loadKg)]],footStyles:{fillColor:[255,232,220],textColor:INK,fontStyle:'bold'},columnStyles:{0:{cellWidth:24},1:{cellWidth:26},3:{cellWidth:12,halign:'right'},4:{cellWidth:16,halign:'right'},5:{cellWidth:20,halign:'right'}}});
-{const LS=CL.filter(isLed).filter(l=>ledCurv(l));if(LS.length){head('Curvatura de montaje de la pantalla LED');tbl({head:[['Pantalla','Curvatura por unión','Uniones','Radio','Arco','Por fuera del truss']],body:A(LS.map(l=>{const c=ledCurv(l);return [l.br+' '+l.mo+'\n'+l.cols+'x'+l.rows+' cabinets',f1(c.ang)+'° convexa'+(c.ok?'':'\nSUPERA '+c.max+'°'),String(c.joints),f2(c.Rs)+' m',f0(c.span)+'°',f0(c.gap*1000)+' mm'];})),didParseCell:d=>{if(d.section==='body'&&d.column.index===1){d.cell.styles.fontStyle='bold';d.cell.styles.textColor=ledCurv(LS[d.row.index]).ok?[217,74,40]:[180,35,24];}}});}}
+{const LS=CL.filter(isLed).filter(l=>ledCurv(l));if(LS.length){head('Curvatura de montaje de la pantalla LED (visor del cabinet)');tbl({head:[['Pantalla','Visor de curvatura','Cabinets','Radio','Arco','Por fuera del truss']],body:A(LS.map(l=>{const c=ledCurv(l);return [l.br+' '+l.mo+'\n'+l.cols+'x'+l.rows+' cabinets',c.ok?mixTxt(c.mix).replace(/ \+ /g,'\n+ ')+(c.mix.length>1?'\nalternados':'')+'\nconvexa':'SUPERA '+c.max+'°',String(c.n),isFinite(c.Rg)?f2(c.Rg)+' m':'plana',f0(c.span)+'°',f0(c.gap*1000)+' mm'];})),didParseCell:d=>{if(d.section==='body'&&d.column.index===1){d.cell.styles.fontStyle='bold';d.cell.styles.textColor=ledCurv(LS[d.row.index]).ok?[217,74,40]:[180,35,24];}},foot:[[{content:asc('Pasos del visor del cabinet T-Rent Flex (ficha Charmex): 5 - 10 - 15 - 30 - 45° o plano. Si ningún paso encaja con el diámetro se combinan dos pasos repartidos por igual, sin cerrar la pantalla más que el truss.'),colSpan:6}]],footStyles:{fillColor:[255,255,255],textColor:[110,116,125],fontStyle:'normal',fontSize:7}});}}
 const hbEl=str=>new DOMParser().parseFromString(str.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml').documentElement;
 let HI=null;try{HI=await svgPNG(hbEl(hbSVG(R.hb,{second:R.second})),4);}catch(e){}
 head('Material por punto de colgado');
@@ -1291,12 +1291,22 @@ el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Alzado y plan
 let CL=null,CREP=null;
 /* Pantalla LED flexible por el exterior del círculo: un punto de carga por bumper (una columna), repartidos por el arco */
 // curvatura de montaje de la pantalla flexible en el círculo: ángulo entre cabinets contiguos en cada unión
-function ledCurv(l){const G=l._g;if(!G)return null;const n=l.full||G.full?l.cols:Math.max(0,l.cols-1);return {ang:G.ang,joints:G.full?l.cols:Math.max(0,l.cols-1),Rs:G.Rs,span:Math.min(360,G.span),ok:G.ok,max:LEDS[l.mo].flex,gap:G.gap};}
-function ledCirc(l){const T=TRUSS[+$('ci_t').value],D=Math.max(1,+$('ci_d').value||1),d=LEDS[l.mo],cw=d.w/1000,R0=D/2+T.w/2000+.05;
-if(l.rp){l.cols=Math.ceil(2*Math.PI*R0/cw-1e-9);l.q=l.cols*l.rows;}
-const Rs=l.rp?l.cols*cw/(2*Math.PI):R0,ang=cw/Rs*180/Math.PI,span=l.cols*ang,ok=ang<=(d.flex||0)+1e-9;
-l._g={Rs,ang,span,ok,full:!!l.rp,over:!l.rp&&span>360+1e-6,gap:Rs-(D/2+T.w/2000)};
-l._cx=`Radio de la pantalla ${f2(Rs)} m (${f0((Rs-(D/2+T.w/2000))*1000)} mm por fuera del truss) · cada cabinet se curva ${f1(ang)}° (máx. ${d.flex}°) · ocupa ${f0(Math.min(360,span))}° del círculo.`;return l._g;}
+function ledCurv(l){const G=l._g;if(!G)return null;return {ang:G.ang,mix:G.mix,ideal:G.ideal,n:G.n,Rs:G.Rs,Rg:G.Rg,span:Math.min(360,G.span),ok:G.ok,max:LEDS[l.mo].flex,gap:G.gap};}
+// texto de los pasos del visor: "10° × 31 + 5° × 10"
+function mixTxt(m){return m.map(o=>(o.a?o.a+'°':'plano')+' × '+o.n).join(' + ');}
+function mixHead(m){return m.length===1?(m[0].a?m[0].a+'° por cabinet':'plano'):m.map(o=>o.a?o.a+'°':'plano').join(' y ');}
+function ledCirc(l){const T=TRUSS[+$('ci_t').value],D=Math.max(1,+$('ci_d').value||1),d=LEDS[l.mo],cw=d.w/1000,Rt=D/2+T.w/2000,R0=Rt+.05,rad=Math.PI/180;
+const ideal=cw/R0/rad,st=[0,...(d.steps||[])],ok=ideal<=(d.flex||0)+1e-9;let mix,ang,Rs,Rg,n;
+if(st.length>1&&ok){let lo=0,hi=st[st.length-1];st.forEach(a=>{if(a<=ideal+1e-9)lo=a;});hi=st.find(a=>a>=ideal-1e-9);
+if(l.rp){// anillo cerrado: N cabinets con pasos lo/hi que sumen 360°, sin quedar más cerrado que el truss
+n=Math.ceil(360/ideal-1e-9);let x=0;for(;n<400;n++){if(hi===lo){if(Math.abs(n*hi-360)<1e-6){x=n;break;}continue;}const v=(360-n*lo)/(hi-lo);if(v>=-1e-9&&v<=n+1e-9&&Math.abs(v-Math.round(v))<1e-9){x=Math.round(v);break;}}
+l.cols=n;l.q=n*l.rows;mix=[{a:hi,n:x},{a:lo,n:n-x}].filter(o=>o.n>0);ang=360/n;Rs=n*cw/(2*Math.PI);Rg=Rs;}
+else{n=l.cols;const x=hi===lo?n:Math.max(lo===0&&ideal>0?1:0,Math.floor(n*(ideal-lo)/(hi-lo)+1e-9));mix=[{a:hi,n:Math.min(n,x)},{a:lo,n:n-Math.min(n,x)}].filter(o=>o.n>0);
+ang=(Math.min(n,x)*hi+(n-Math.min(n,x))*lo)/n;Rs=R0;Rg=ang>0?cw/(ang*rad):Infinity;}}
+else{if(l.rp){l.cols=Math.ceil(2*Math.PI*R0/cw-1e-9);l.q=l.cols*l.rows;}n=l.cols;Rs=l.rp?n*cw/(2*Math.PI):R0;ang=cw/Rs/rad;Rg=Rs;mix=[{a:+ang.toFixed(1),n}];}
+const span=l.rp?360:n*ang;
+l._g={Rs,Rg,ang,ideal,mix,n,span,ok,full:!!l.rp,over:!l.rp&&span>360+1e-6,gap:Rs-Rt};
+l._cx=`Radio de la pantalla ${isFinite(Rg)?f2(Rg)+' m':'plana'} (${f0((Rs-Rt)*1000)} mm por fuera del truss) · visor de curvatura: ${mixTxt(mix)} cabinets (máx. ${d.flex}°; ideal ${f1(ideal)}°) · ocupa ${f0(Math.min(360,span))}° del círculo.`;return l._g;}
 // huella en planta (mm) de los equipos: ancho de la base × fondo, y diámetro de la lente
 function footOf(l){const m=(l.mo||'').toLowerCase(),rd=realDev(l);
 if(l.br==='Meanreal'&&/mp600/.test(m))return {w:450,d:300,lens:200};if(l.br==='Meanreal'&&/1925/.test(m))return {w:440,d:300,lens:340};
@@ -1373,7 +1383,7 @@ $('cpts').innerHTML=`<thead><tr><th>Punto</th><th>Reacción</th><th>Uso motor</t
 // avisos
 const cm=[];if(mu>100)cm.push(['El momento supera el admisible del círculo: añade puntos de colgado o reduce carga.','err']);if(vu>100)cm.push(['El cortante supera el admisible.','err']);
 if(hw>100)cm.push([cap?'Algún motor supera su CMU efectiva.':note,'err']);
-CL.filter(isLed).forEach(l=>{const G=l._g;if(!G)return;if(!G.ok)cm.push([`${l.mo}: cada cabinet tendría que curvarse ${f1(G.ang)}° y el máximo es ${LEDS[l.mo].flex}°. Aumenta el diámetro.`,'err']);
+CL.filter(isLed).forEach(l=>{const G=l._g;if(!G)return;if(!G.ok)cm.push([`${l.mo}: cada cabinet tendría que curvarse ${f1(G.ideal)}° y el máximo es ${LEDS[l.mo].flex}°. Aumenta el diámetro.`,'err']);
 if(G.over)cm.push([`${l.mo}: ${l.cols} columnas ocupan ${f0(G.span)}°, más que el círculo. Usa "Círculo completo" o quita columnas.`,'err']);
 cm.push([`${l.mo} colgada por fuera: la carga queda descentrada (a ${f0(G.gap*1000)} mm por fuera del truss) y hace girar el truss. Cuelga los bumpers con abrazaderas a los dos cordones exteriores y reparte los motores para equilibrar.`,'warn']);});
 if(D<1.2)cm.push(['Diámetro por debajo de 1,2 m: fuera del rango de la pantalla flexible.','']);
@@ -1403,7 +1413,7 @@ fxs+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${p.ang})"
 sv2=sv2.replace('<!--FX-->',fxs);}
 PT.forEach(p=>{const ang=p.i*360/N,[x,y]=P2(ang,rr),[lx0,ly0]=P2(ang,rL+16+Math.abs(Math.cos(ang/180*Math.PI))*12),side=false,lx=side?Math.min(Math.max(x,48),W-48):lx0,ly=side?y-20:ly0,bad=p.hu>100;
 sv2+=`<g transform="translate(${x} ${y})"><rect x="-11" y="-10" width="22" height="20" rx="4" fill="${bad?'var(--bad)':'#2c2f35'}" stroke="#4a4f58"/><rect x="-7" y="-6" width="14" height="9" rx="2" fill="#1b1d21"/><rect x="1" y="4" width="6" height="2.5" fill="#d22b2b"/></g><text x="${lx}" y="${ly+4}" text-anchor="${side?'middle':lx>cx+8?'start':lx<cx-8?'end':'middle'}" font-size="${W<560?11:12.5}" font-weight="700" fill="${bad?'var(--bad)':'var(--ink)'}">M${p.i+1} · ${f0(p.Rk)} kg</text>`;});
-sv2+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">Ø ${f1(D)} m</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="13" fill="var(--muted)">${P.brand} ${P.model} · ${N} motores</text><text x="${cx}" y="${cy+34}" text-anchor="middle" font-size="12" fill="var(--muted)">cargas ${f0(loadKg)} kg</text>`+CL.filter(isLed).map((l,j)=>{const c=ledCurv(l);return c?`<text x="${cx}" y="${cy+52+j*16}" text-anchor="middle" font-size="12" font-weight="700" fill="${c.ok?'var(--acc)':'var(--bad)'}">LED: ${f1(c.ang)}° por unión</text>`:'';}).join('');
+sv2+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">Ø ${f1(D)} m</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="13" fill="var(--muted)">${P.brand} ${P.model} · ${N} motores</text><text x="${cx}" y="${cy+34}" text-anchor="middle" font-size="12" fill="var(--muted)">cargas ${f0(loadKg)} kg</text>`+CL.filter(isLed).map((l,j)=>{const c=ledCurv(l);return c?`<text x="${cx}" y="${cy+52+j*16}" text-anchor="middle" font-size="12" font-weight="700" fill="${c.ok?'var(--acc)':'var(--bad)'}">LED: ${c.ok?mixTxt(c.mix):f1(c.ideal)+'°'}</text>`:'';}).join('');
 sv2+=`<text x="10" y="${H-10}" font-size="11" fill="var(--muted)">▲ vista lateral desde abajo</text><text x="10" y="18" font-size="12" font-weight="700" fill="var(--muted)">PLANTA</text>`;
 el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vista en planta del círculo con motores y cargas">${sv2}</svg>`;circSide(CREP);}
 
