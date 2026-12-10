@@ -38,6 +38,12 @@ h3{font:700 19px/1.15 "Barlow Condensed",sans-serif;margin:0 0 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
 .grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px) and (min-height:620px){.cgrid{height:calc(100vh - 24px);align-items:stretch;margin-bottom:16px}
+.cgrid>.cside{overflow-y:scroll;min-height:0;padding-right:8px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--acc) transparent;border-right:1px solid var(--line)}
+.cgrid>.cmain{display:flex;flex-direction:column;min-height:0}.cgrid .cfx{flex:none}.cgrid .crest{flex:1;min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;overscroll-behavior:contain}
+.cgrid .cfx .card{margin-bottom:10px}}
+.cside::-webkit-scrollbar,.crest::-webkit-scrollbar{width:8px}.cside::-webkit-scrollbar-thumb,.crest::-webkit-scrollbar-thumb{background:var(--acc);border-radius:4px}
+
 .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
 label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
@@ -309,8 +315,8 @@ footer{color:var(--muted);font-size:13px}
 </section>
 
 <section id="circ" data-p hidden>
-<div class="grid">
-<div><div class="card">
+<div class="grid cgrid">
+<div class="cside"><div class="card">
 <h2>Truss circular</h2>
 <label for="ci_t">Modelo</label><select id="ci_t"></select>
 <div class="row2"><div><label for="ci_d">Diámetro (m)</label><input id="ci_d" type="number" value="6" step="0.5" min="1"></div>
@@ -325,13 +331,15 @@ footer{color:var(--muted);font-size:13px}
 <p class="hint">Motores equidistantes, M1 arriba. El círculo se calcula como una viga continua desenrollada y cerrada sobre sí misma, con cada carga en su punto. El factor por curvatura reduce el momento admisible del tramo recto (los segmentos curvos suelen admitir menos); 0,8 es una suposición conservadora, usa la tabla del fabricante si la tienes. Montaje, cadena, atado y seguridad son los mismos que en Cálculo: si los cambias aquí, cambian allí.</p>
 </div>
 <div id="slotSec"></div></div>
-<div>
-<div class="card" style="padding:10px"><div class="fig" id="cfig" style="height:300px"></div></div>
-<div class="card" style="padding:10px"><div class="fig" id="cfig2" style="height:260px"></div></div>
+<div class="cmain">
+<div class="cfx"><div class="card" style="padding:10px"><div class="fig" id="cfig" style="height:300px"></div></div>
+<div class="card" style="padding:10px"><div class="fig" id="cfig2" style="height:260px"></div></div></div>
+<div class="crest">
 <div class="kpis" id="ckpi"></div>
 <div id="cmsgs"></div>
 <div class="card"><h3>Material por punto</h3><div class="scroll"><table class="stack" id="cpts"></table></div></div>
 <div class="card"><h2>Informe PDF</h2><div id="slotPdf"></div><button class="btn" id="cpdf" style="margin-top:10px">Descargar PDF del círculo</button><p class="hint" id="cpdfmsg">Incluye la planta, las cargas, el material por punto con el atado, la lista de material y el resumen de pesos.</p></div>
+</div>
 </div>
 </div>
 <div class="cols2">
@@ -1072,6 +1080,7 @@ if(r.Mmin<-1)s+=`<text x="${ml}" y="${y0-8}" font-size="12" fill="var(--muted)">
 // escala
 const st=L>16?2:1;for(let x=0;x<=L+1e-9;x+=st){if(W<520&&(x/st)%2)continue;s+=`<text x="${X(x)}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--muted)">${f1(x)} m</text>`;}
 fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Esquema del truss con motores y cargas">${s}</svg>`;}
+let cRz=0;addEventListener('resize',()=>{clearTimeout(cRz);cRz=setTimeout(()=>{if(!$('circ').hidden)circ();},150);});
 const ro=new ResizeObserver(()=>last&&draw(...last));ro.observe(fig);
 
 function ltab(){const t=TRUSS[+$('truss2').value]||props();
@@ -1315,9 +1324,10 @@ if(l.br==='Meanreal'&&/thunder|p40/.test(m))return {w:560,d:180};if(l.br==='L-Ac
 if(l.cat==='Proyectores')return {w:rd?rd.w:600,d:rd?rd.w*.9:540,c:'#cfd3d8'};if(rd)return {w:rd.w,d:Math.round(rd.w*.65)};
 const t=ftype(l);return t==='speaker'?{w:500,d:400}:t==='mh'||t==='wash'||t==='profile'?{w:400,d:280,lens:160}:t==='sub'?{w:700,d:600}:{w:400,d:300};}
 // alzado lateral del círculo: visto desde abajo de la planta, a escala real
+function cAvail(){return matchMedia('(min-width:901px) and (min-height:620px)').matches?innerHeight-24:0;}
 function circSide(R){const el=$('cfig2');if(!el||!R)return;const {P,D,N,PT,pts,climb,m}=R,W=el.clientWidth,Rc=D/2,Ro=Rc+P.w/2000,th=(P.h||P.w)/1000;
 const leds=CL.filter(isLed).filter(l=>l._g),ledR=Math.max(Ro,...leds.map(l=>l._g.Rs+.05)),hang=Math.max(.3,...pts.filter(p=>!p.led).map(p=>{const d=realDev(p.l);return d?d.h/1000:.4;}),...leds.map(l=>(l.hb?.47:.12)+l.rows*LEDS[l.mo].h/1000));
-const top=1.35,tot=top+th+hang+.15,sc=Math.min((W-(W<560?70:120))/(2*ledR),(W<560?300:440)/tot),Hh=Math.round(tot*sc+72);el.style.height=Hh+'px';
+const top=1.35,tot=top+th+hang+.15,sc=Math.min((W-(W<560?70:120))/(2*ledR),(cAvail()?Math.max(150,Math.min(440,cAvail()*.3-72)):W<560?300:440)/tot),Hh=Math.round(tot*sc+72);el.style.height=Hh+'px';
 const X=v=>W/2+v*sc,yR=30,y0=yR+top*sc,y1=y0+th*sc,ks=sc/1000,cd=Math.max(2,Math.min(5,P.d/1000*sc*1.4));
 const front=a=>Math.cos(a/180*Math.PI)<=1e-6,sn=a=>Math.sin(a/180*Math.PI);let back='',fr='',frL='';
 // motores
@@ -1391,7 +1401,7 @@ if(D<1.2)cm.push(['Diámetro por debajo de 1,2 m: fuera del rango de la pantalla
 $('cmsgs').innerHTML=cm.map(([t,c])=>`<p class="alert ${c}">${t}</p>`).join('');
 cfanTbl(P,fc,D,N);CREP={P,D,N,ux,fc,m,climb,chain,people,second,moving,hb,hf,dyn,PT,pts,Mx,adm,mu,Vk,vu,hw,cap,note,tot,loadKg,per,body,chW,cm};
 // planta
-const el=$('cfig');el.style.height=Math.max(300,Math.min(460,el.clientWidth*.8))+'px';const W=el.clientWidth,H=el.clientHeight,cx=W/2,cy=H/2,gx=Math.max(1,...CL.filter(isLed).map(l=>l._g?l._g.Rs/(D/2):1)),rr=(Math.min(W/2-(W<560?74:56),H/2-56))/gx;
+const el=$('cfig');el.style.height=(cAvail()?Math.max(240,Math.min(460,el.clientWidth*.8,cAvail()*.4)):Math.max(300,Math.min(460,el.clientWidth*.8)))+'px';const W=el.clientWidth,H=el.clientHeight,cx=W/2,cy=H/2,gx=Math.max(1,...CL.filter(isLed).map(l=>l._g?l._g.Rs/(D/2):1)),rr=(Math.min(W/2-(W<560?74:56),H/2-56))/gx;
 // truss en planta como en el libro negro: cordones como tubos, celosía en zigzag, uniones de segmento con conectores
 const PL=(ang,rad)=>{const a=-Math.PI/2+ang/180*Math.PI;return [cx+rad*Math.cos(a),cy+rad*Math.sin(a)];},sc=rr/(D/2),tw=Math.max(12,Math.min(40,P.w/1000*sc)),ro=rr+tw/2,ri=rr-tw/2,cd=Math.max(2.6,Math.min(6,P.d/1000*sc*1.6));
 const ring=(r0,w)=>`<circle cx="${cx}" cy="${cy}" r="${r0}" fill="none" stroke="var(--ink)" stroke-width="${w}"/><circle cx="${cx}" cy="${cy}" r="${r0-w*.18}" fill="none" stroke="var(--card)" stroke-opacity=".55" stroke-width="${Math.max(.8,w*.28)}"/>`;
