@@ -341,13 +341,11 @@ footer{color:var(--muted);font-size:13px}
 <div class="kpis" id="ckpi"></div>
 <div id="cmsgs"></div>
 <div class="card"><h3>Material por punto</h3><div class="scroll"><table class="stack" id="cpts"></table></div></div>
+<div class="card"><h2>Lista de material</h2><div class="scroll"><table id="cmat"></table></div></div>
+<div class="card"><h2>Resumen de pesos</h2><div class="scroll"><table id="csum"></table></div></div>
 <div class="card"><h2>Informe PDF</h2><div id="slotPdf"></div><button class="btn" id="cpdf" style="margin-top:10px">Descargar PDF del círculo</button><p class="hint" id="cpdfmsg">Incluye la planta, las cargas, el material por punto con el atado, la lista de material y el resumen de pesos.</p></div>
 </div>
 </div>
-</div>
-<div class="cols2">
-<div class="card"><h2>Círculos por fabricante</h2><div class="scroll"><table class="stack" id="cct"></table></div><p class="hint">Diámetros habituales de catálogo; casi todos fabrican a medida. Confirma la referencia y su tabla de carga con el fabricante.</p></div>
-<div class="card"><h2 id="cfanh">Tabla para círculos</h2><div class="scroll"><table id="cfan"></table></div><p class="hint" id="cfann"></p></div>
 </div>
 </section>
 
@@ -1006,13 +1004,9 @@ styles:{font:'helvetica',fontSize:7.5,cellPadding:1.3,textColor:INK,lineColor:[2
 didDrawCell:d=>{if(d.section==='body'&&d.column.index===4&&HI)doc.addImage(HI.url,'PNG',d.cell.x+1,d.cell.y+1,10,10*HI.h/HI.w);},didParseCell:d=>{if(d.section==='body'&&d.column.index===3&&R.PT[d.row.index].hu>100)d.cell.styles.textColor=[180,35,24];}});
 {const us=[...new Set(R.PT.map(p=>p.su||'fijo'))].map(id=>SUSP.find(x=>x.id===id)).filter(Boolean);if(us.length){head('Suspensión al recinto');y+=3;const bw=34,cw=(PW-2*M)/2;let rh=0;for(let j=0;j<us.length;j++){const x=us[j];let im=null;try{im=await svgPNG(hbEl(suSVG(x)),5);}catch(e){}const bh=im?bw*im.h/im.w:26,col=j%2,x0=M+col*cw;if(col===0&&y+bh>282){doc.addPage();y=18;}
 if(im){doc.setFillColor(242,245,248);doc.rect(x0,y,bw,bh,'F');doc.addImage(im.url,'PNG',x0,y,bw,bh);}const tx=x0+bw+4,tw=cw-bw-8;let ty=y+5;doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(...INK);doc.text(asc(x.no+'  '+x.n),tx,ty);ty+=5;doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);const pts=R.PT.filter(p=>(p.su||'fijo')===x.id).map(p=>p.n).join(', ');const lines=doc.splitTextToSize(asc('Puntos: '+pts+'. '+x.d),tw);doc.text(lines,tx,ty);rh=Math.max(rh,bh,ty-y+lines.length*3.4);if(col===1||j===us.length-1){y+=rh+9;rh=0;}}}}
-// lista de material
-const MT=new Map(),add=(k,n)=>MT.set(k,(MT.get(k)||0)+n);add(`Motor ${R.m.brand} ${R.m.model} · ${R.m.wll} kg ${R.m.cls}`,R.PT.length);R.PT.forEach(p=>{if(p.suSl)add(`Eslinga ${slName(p.suSl)} (suspensión ${p.suO.no} ${p.suO.n})`,p.suO.legs?2:1);if(p.suO&&p.suO.clamp)add('Pinza de viga (≥ '+f2(Math.max(p.roof*R.dyn,R.m.wll+R.body+R.chW)/1000)+' t)',1);});
-R.PT.forEach(p=>{if(p.sl)add(`Eslinga redonda ${slName(p.sl)} (atado ${R.hb.id})`,R.hb.n);if(p.sh1)add(`Grillete de lira ${p.sh1[0]} · ${f2(p.sh1[2]/1000)} t (truss)`,1);if(p.sh2)add(`Grillete de lira ${p.sh2[0]} · ${f2(p.sh2[2]/1000)} t (techo / punto)`,1);if(R.second&&p.wr)add(`Cable de seguridad Ø${p.wr[0]} mm`,1);if(R.hb.id.startsWith('Bu'))add('Grillete de unión para 2 eslingas',1);});
-CL.filter(isLed).forEach(l=>{if(ledBars(l)){add(`Bumper 0,5 m ${l.br} (${l.mo})`,ledBars(l));add(LED_SLN,ledBars(l));}add(`Cabinet ${l.br} ${l.mo}`,l.cols*l.rows);});
-head('Lista de material');tbl({head:[['Cant.','Material']],body:A([...MT].map(([k,n])=>[String(n),k])),columnStyles:{0:{cellWidth:16,halign:'right',fontStyle:'bold'}}});
-head('Resumen de pesos');const mot=R.PT.length*(R.body+R.chW);
-tbl({body:A([['Peso propio truss ('+f1(P.kgm)+' kg/m × '+f2(R.per)+' m)',f0(P.kgm*R.per)+' kg'],['Carga repartida extra',f0(R.ux*R.per)+' kg'],['Cargas',f0(R.loadKg)+' kg'],['Suma de reacciones (comprobación)',f0(R.PT.reduce((a,p)=>a+p.Rk,0))+' kg'],['Motores + cadena',f0(mot)+' kg'],['Total al techo',f0(R.tot+mot)+' kg']]),columnStyles:{1:{halign:'right',cellWidth:40}},didParseCell:d=>{if(d.row.index===5)d.cell.styles.fontStyle='bold';}});
+// lista de material y pesos (los mismos que en pantalla)
+{const C=cMatW(R);head('Lista de material');tbl({head:[['Cant.','Material']],body:A(C.mat.map(([k,n])=>[String(n),k])),columnStyles:{0:{cellWidth:16,halign:'right',fontStyle:'bold'}}});
+head('Resumen de pesos');tbl({body:A(C.W),columnStyles:{1:{halign:'right',cellWidth:40}},didParseCell:d=>{if(d.row.index===C.W.length-1)d.cell.styles.fontStyle='bold';}});}
 if(R.cm.length){head('Avisos');tbl({body:A(R.cm.map(c=>[c[0]])),styles:{font:'helvetica',fontSize:8.5,textColor:[161,92,0],cellPadding:1.6}});}
 head('Notas');doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);
 doc.text(doc.splitTextToSize(asc('Cálculo orientativo: el círculo se modela como una viga continua cerrada (desenrollada) y el momento admisible se reduce con el factor por curvatura; no incluye la torsión de las cargas descentradas. Compara con la tabla oficial del fabricante del círculo y haz que lo revise una persona competente. Todo el rigging se dimensiona como mínimo a la CMU del motor.'),PW-2*M),M,y+2);
@@ -1172,7 +1166,7 @@ $('mt').innerHTML='<thead><tr><th>Marca</th><th>Modelo</th><th>CMU</th><th>Clase
 $('tt').innerHTML='<thead><tr><th>Marca</th><th>Modelo</th><th>Sección</th><th>Ancho × alto</th><th>Tubo</th><th>Peso</th><th>M adm</th><th>V adm</th><th>Conexión</th><th>Fuente</th></tr></thead><tbody>'+TRUSS.filter(t=>(t.brand+' '+t.model+' '+TYPES[t.type]).toLowerCase().includes(qt)).map(t=>`<tr><td data-l="Marca">${t.brand}</td><td data-l="Modelo"><b>${t.model}</b></td><td data-l="Sección">${TYPES[t.type]}</td><td data-l="Ancho × alto" class="n">${t.w} × ${t.h} mm</td><td data-l="Tubo" class="n">${t.d} × ${String(t.t).replace('.',',')} mm</td><td data-l="Peso" class="n">${f1(t.kgm)} kg/m</td><td data-l="M adm" class="n">≈ ${f1(t.M)} kNm</td><td data-l="V adm" class="n">≈ ${f1(t.V)} kN</td><td data-l="Conexión">${t.conn}</td><td data-l="Fuente"><span class="tag ${t.src?'ok':'w'}">${t.src?'Ficha':'Aprox.'}</span></td></tr>`).join('')+'</tbody>';
 const qc=($('qc').value||'').toLowerCase();
 $('bct').innerHTML='<thead><tr><th>Marca</th><th>Serie</th><th>Referencia</th><th>Peso</th></tr></thead><tbody>'+CORNERS.filter(c=>(c[0]+' '+c[1]+' '+c[2]).toLowerCase().includes(qc)).map(c=>`<tr><td data-l="Marca">${c[0]}</td><td data-l="Serie"><b>${c[1]}</b></td><td data-l="Referencia">${c[2]}</td><td data-l="Peso" class="n">≈ ${f1(c[3])} kg</td></tr>`).join('')+'</tbody>';
-$('cct').innerHTML='<thead><tr><th>Marca</th><th>Series</th><th>Diámetros</th></tr></thead><tbody>'+CIRC.map(c=>`<tr><td data-l="Marca">${c[0]}</td><td data-l="Series">${c[1]}</td><td data-l="Diámetros">${c[2]}</td></tr>`).join('')+'</tbody>';
+
 $('gcat').innerHTML='<thead><tr><th>Marca</th><th>Sistema</th><th>Serie</th><th>Altura máx.</th><th>CMU torre</th><th>Sleeve block</th><th>Peso sleeve</th><th>CMU sleeve</th></tr></thead><tbody>'+TOWERS.map(t=>`<tr><td data-l="Marca">${t.brand}</td><td data-l="Sistema"><b>${t.sys}</b></td><td data-l="Serie">${t.ser}</td><td data-l="Altura máx." class="n">${f1(t.H)} m</td><td data-l="CMU torre" class="n">${t.src==='f'?'':'≈ '}${f0(t.wll)} kg${t.src==='f'?' <span class="tag ok">Ficha</span>':''}</td><td data-l="Sleeve block">${t.sl}</td><td data-l="Peso sleeve" class="n">${t.lift?'—':(t.src==='w'?'':'≈ ')+f1(t.slkg)+' kg'}</td><td data-l="CMU sleeve" class="n">${t.lift?'—':(t.src==='s'?'':'≈ ')+f0(t.slwll)+' kg'}${t.src==='s'?' <span class="small">(500 kg/lado)</span>':''}</td></tr>`).join('')+'</tbody>';}
 function cornerKg(P){const c=CORNERS.find(c=>c[1]===P.model&&c[0]===P.brand);if(c)return c[3];return P.w<=230?2.3:P.w<=300?4.5:P.w<=410?7.5:P.w<=530?14:25;}
 
@@ -1366,12 +1360,21 @@ el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Vista lateral
 // tabla de círculos del truss elegido: oficial (Fantek EC-39) o calculada con el mismo método que el círculo
 // CK: con este método la EC-39 da hasta 1/0,73 veces su tabla oficial; se aplica ese ajuste a las calculadas para quedar del lado seguro
 const CK=.73,CIRC_OF={'EC-39':{d:[4,6,8],n:[3,4,6],v:[[280,387,500],[200,280,387],[147,200,280]]}};
-function cfanTbl(P,fc,D,N){const of=CIRC_OF[P.brand==='Fantek'?P.model:''],ds=of?of.d:[4,6,8,10],ns=of?of.n:[3,4,6,8];
-const wa=(d,n)=>{const a=Math.PI*d/n,wm=12000*P.M*fc/(g*a*a),wv=2000*P.V/(g*a);return {w:CK*Math.min(wm,wv),by:wm<wv?'M':'V'};};
-const nk=ns.reduce((b,x)=>Math.abs(x-N)<Math.abs(b-N)?x:b,ns[0]),dk=ds.reduce((b,x)=>Math.abs(x-D)<Math.abs(b-D)?x:b,ds[0]);
-$('cfanh').textContent=`${P.brand} ${P.model}: tabla ${of?'oficial':'calculada'} para círculos`;
-$('cfan').innerHTML=`<thead><tr><th>Diámetro</th><th>Perímetro</th>${ns.map(n=>`<th>${n} puntos</th>`).join('')}</tr></thead><tbody>`+ds.map((d,r)=>`<tr${d===dk?' class="hl"':''}><td class="n">Ø ${d} m</td><td class="n">${f1(Math.PI*d)} m</td>${ns.map((n,c)=>{const x=of?{w:of.v[r][c]}:wa(d,n),on=d===dk&&n===nk;return `<td class="n"${on?' style="font-weight:800;color:var(--acc)"':''}>${f0(x.w)} kg/m${x.by?`<br><span class="small">${x.by==='M'?'momento':'cortante'}</span>`:''}</td>`;}).join('')}</tr>`).join('')+'</tbody>';
-$('cfann').innerHTML=of?'Carga uniformemente repartida admisible en kg/m según el número de puntos de suspensión (certificado del fabricante). En naranja, lo más parecido a tu círculo.':`Carga repartida admisible en kg/m, <b>calculada</b> (no es tabla del fabricante): cada tramo entre motores como viga continua, con el momento admisible de ${f1(P.M)} kNm × ${f2(fc)} por curvatura y el cortante de ${f1(P.V)} kN, reducida × 0,73 para no superar nunca la tabla oficial de la Fantek EC‑39 calculada igual. Debajo, qué limita. Es orientativa: si ${esc(P.brand)} publica tabla de círculos para el ${esc(P.model)}, manda la del fabricante. En naranja, lo más parecido a tu círculo.`;}
+
+// Truss circular: lista de material y resumen de pesos
+function cMatW(R){const P=R.P,MT=new Map(),add=(k,n)=>MT.set(k,(MT.get(k)||0)+n),seg=Math.max(2,Math.ceil(R.per/3.2));
+add(`Círculo ${P.brand} ${P.model} Ø ${f1(R.D)} m (≈ ${seg} segmentos de ${f2(R.per/seg)} m)`,1);
+(R.XT||[]).forEach(o=>{const T=TRUSS[o.t];add(`Tramo recto ${T.brand} ${T.model} · ${f2(o.L)} m`,1);});CX.filter(o=>o.k==='c').forEach(()=>add('Global Truss F34 MultiBox',1));
+add(`Motor ${R.m.brand} ${R.m.model} · ${R.m.wll} kg ${R.m.cls}`,R.PT.length);
+R.PT.forEach(p=>{if(p.suSl)add(`Eslinga ${slName(p.suSl)} (suspensión ${p.suO.no} ${p.suO.n})`,p.suO.legs?2:1);if(p.suO&&p.suO.clamp)add('Pinza de viga (≥ '+f2(Math.max(p.roof*R.dyn,R.m.wll+R.body+R.chW)/1000)+' t)',1);});
+R.PT.forEach(p=>{if(p.sl)add(`Eslinga redonda ${slName(p.sl)} (atado ${R.hb.id})`,R.hb.n);if(p.sh1)add(`Grillete de lira ${p.sh1[0]} · ${f2(p.sh1[2]/1000)} t (truss)`,1);if(p.sh2)add(`Grillete de lira ${p.sh2[0]} · ${f2(p.sh2[2]/1000)} t (techo / punto)`,1);if(R.second&&p.wr)add(`Cable de seguridad Ø${p.wr[0]} mm`,1);if(R.hb.id.startsWith('Bu'))add('Grillete de unión para 2 eslingas',1);});
+CL.filter(isLed).forEach(l=>{if(ledBars(l)){add(`Bumper 0,5 m ${l.br} (${l.mo})`,ledBars(l));add(LED_SLN,ledBars(l));}add(`Cabinet ${l.br} ${l.mo}`,l.cols*l.rows);});
+CL.filter(l=>!isLed(l)).forEach(l=>add(l.cat==='Otro'?(l.n||'Carga'):`${l.br} ${l.mo}`,l.q||1));
+const mot=R.PT.length*(R.body+R.chW),W=[['Peso propio truss ('+f1(P.kgm)+' kg/m × '+f2(R.per)+' m)',f0(P.kgm*R.per)+' kg'],['Carga repartida extra',f0(R.ux*R.per)+' kg']];
+if(R.xKg)W.push(['Tramos y multibox añadidos',f0(R.xKg)+' kg']);W.push(['Cargas',f0(R.loadKg)+' kg'],['Suma de reacciones (comprobación)',f0(R.PT.reduce((a,p)=>a+p.Rk,0))+' kg'],['Motores + cadena ('+R.PT.length+' × '+f0(R.body+R.chW)+' kg)',f0(mot)+' kg'],['Total al techo',f0(R.tot+mot)+' kg']);
+return {mat:[...MT],W};}
+function cMatUI(R){const C=cMatW(R);$('cmat').innerHTML='<tbody>'+C.mat.map(([k,n])=>`<tr><td class="n"><b>${n}</b></td><td>${esc(k)}</td></tr>`).join('')+'</tbody>';
+$('csum').innerHTML='<tbody>'+C.W.map(([k,v],i)=>i===C.W.length-1?`<tr><td><b>${esc(k)}</b></td><td class="n"><b>${v}</b></td></tr>`:`<tr><td>${esc(k)}</td><td class="n">${v}</td></tr>`).join('')+'</tbody>';}
 function circPts(per){const out=[];CL.forEach(l=>{if(isLed(l)){const G=ledCirc(l),n=l.cols,k=lw(l)/n,a0=+l.a||0;for(let j=0;j<n;j++){const ang=G.full?a0+(j+.5)*360/n:a0+(j-(n-1)/2)*G.ang;out.push({l,kg:k,ang:((ang%360)+360)%360,led:1});}return;}
 const q=l.q||1,u=lw(l)/q,a0=((+l.a||0)%360+360)%360;
 if(l.rp)for(let j=0;j<q;j++)out.push({l,kg:u,ang:(a0+j*360/q)%360});else out.push({l,kg:lw(l),ang:a0});});return out.map(o=>({...o,s:o.ang/360*per}));}
@@ -1417,7 +1420,7 @@ if(G.over)cm.push([`${l.mo}: ${l.cols} columnas ocupan ${f0(G.span)}°, más que
 cm.push([`${l.mo} colgada por fuera: la carga queda descentrada (a ${f0(G.gap*1000)} mm por fuera del truss) y hace girar el truss. Cuelga los bumpers con abrazaderas a los dos cordones exteriores y reparte los motores para equilibrar.`,'warn']);});
 if(D<1.2)cm.push(['Diámetro por debajo de 1,2 m: fuera del rango de la pantalla flexible.','']);
 $('cmsgs').innerHTML=cm.map(([t,c])=>`<p class="alert ${c}">${t}</p>`).join('');
-cfanTbl(P,fc,D,N);CREP={GR,XT,XM,xKg,P,D,N,ux,fc,m,climb,chain,people,second,moving,hb,hf,dyn,PT,pts,Mx,adm,mu,Vk,vu,hw,cap,note,tot:totX,loadKg,per,body,chW,cm};
+CREP={GR,XT,XM,xKg,P,D,N,ux,fc,m,climb,chain,people,second,moving,hb,hf,dyn,PT,pts,Mx,adm,mu,Vk,vu,hw,cap,note,tot:totX,loadKg,per,body,chW,cm};cMatUI(CREP);
 // planta
 const el=$('cfig'),nLed=CL.filter(l=>isLed(l)&&ledCurv(l)).length,LB=34+nLed*16;el.style.height=(LB+(cAvail()?Math.max(240,Math.min(460,el.clientWidth*.8,cAvail()*.4)):Math.max(300,Math.min(460,el.clientWidth*.8))))+'px';const W=el.clientWidth,H0=el.clientHeight,H=H0-LB,cx=W/2,cy=H/2,gx=Math.max(1,...CL.filter(isLed).map(l=>l._g?l._g.Rs/(D/2):1),...CX.flatMap(o=>(o.k==='t'?eEnds(o):[[o.x,o.y]]).map(e=>Math.max(Math.abs(e[0])*(H/W)*1.06,Math.abs(e[1]))/(D/2)*1.06+.04))),rr=CDRAG&&CV&&CV.D===D&&CV.W===W?CV.rr:(Math.min(W/2-(W<560?74:56),H/2-56))/gx;CV={cx,cy,rr,sc:rr/(D/2),D,W,H:H0};
 // truss en planta como en el libro negro: cordones como tubos, celosía en zigzag, uniones de segmento con conectores
