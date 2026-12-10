@@ -325,6 +325,8 @@ footer{color:var(--muted);font-size:13px}
 <div><label for="ci_f">Factor por curvatura</label><input id="ci_f" type="number" value="0.8" step="0.05" min="0.3" max="1"></div></div>
 <label for="ci_m">Motor</label><select id="ci_m"></select>
 <div id="slotMot"></div>
+<h3 style="margin-top:14px">Suspensión por motor</h3>
+<div class="list" id="csups"></div>
 <h3 style="margin-top:14px">Cargas</h3>
 <div class="list" id="cloads"></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="addCL">+ Añadir carga</button></div>
@@ -1002,12 +1004,14 @@ tbl({head:[['Punto','Reacción','x din.','Uso motor','Atado','Eslinga redonda','
 body:A(R.PT.map(p=>['M'+(p.i+1)+'\n'+p.pos,f0(p.Rk)+' kg',f2(R.dyn)+'\n'+f0(p.Rk*R.dyn)+' kg',R.cap?f0(p.hu)+' %\n('+f0(p.hoist)+'/'+f0(R.cap)+' kg)':'NO',R.hb.id,p.sl?(R.hb.n>1?'2 x ':'')+slName(p.sl):'—',p.sh1?p.sh1[0]+' · '+f2(p.sh1[2]/1000)+' t':'—',p.sh2?p.sh2[0]+' · '+f2(p.sh2[2]/1000)+' t':'—',R.second?(p.wr?'Ø'+p.wr[0]+' mm':'—'):'no',f0(p.roof)+' kg'])),
 styles:{font:'helvetica',fontSize:7.5,cellPadding:1.3,textColor:INK,lineColor:[211,214,219],lineWidth:.1},columnStyles:{4:{cellWidth:22,cellPadding:{top:1.3,bottom:1.3,right:1.3,left:12},minCellHeight:15}},
 didDrawCell:d=>{if(d.section==='body'&&d.column.index===4&&HI)doc.addImage(HI.url,'PNG',d.cell.x+1,d.cell.y+1,10,10*HI.h/HI.w);},didParseCell:d=>{if(d.section==='body'&&d.column.index===3&&R.PT[d.row.index].hu>100)d.cell.styles.textColor=[180,35,24];}});
+{const us=[...new Set(R.PT.map(p=>p.su||'fijo'))].map(id=>SUSP.find(x=>x.id===id)).filter(Boolean);if(us.length){head('Suspensión al recinto');y+=3;const bw=34,cw=(PW-2*M)/2;let rh=0;for(let j=0;j<us.length;j++){const x=us[j];let im=null;try{im=await svgPNG(hbEl(suSVG(x)),5);}catch(e){}const bh=im?bw*im.h/im.w:26,col=j%2,x0=M+col*cw;if(col===0&&y+bh>282){doc.addPage();y=18;}
+if(im){doc.setFillColor(242,245,248);doc.rect(x0,y,bw,bh,'F');doc.addImage(im.url,'PNG',x0,y,bw,bh);}const tx=x0+bw+4,tw=cw-bw-8;let ty=y+5;doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(...INK);doc.text(asc(x.no+'  '+x.n),tx,ty);ty+=5;doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);const pts=R.PT.filter(p=>(p.su||'fijo')===x.id).map(p=>p.n).join(', ');const lines=doc.splitTextToSize(asc('Puntos: '+pts+'. '+x.d),tw);doc.text(lines,tx,ty);rh=Math.max(rh,bh,ty-y+lines.length*3.4);if(col===1||j===us.length-1){y+=rh+9;rh=0;}}}}
 // lista de material
-const MT=new Map(),add=(k,n)=>MT.set(k,(MT.get(k)||0)+n);add(`Motor ${R.m.brand} ${R.m.model} · ${R.m.wll} kg ${R.m.cls}`,R.N);
+const MT=new Map(),add=(k,n)=>MT.set(k,(MT.get(k)||0)+n);add(`Motor ${R.m.brand} ${R.m.model} · ${R.m.wll} kg ${R.m.cls}`,R.PT.length);R.PT.forEach(p=>{if(p.suSl)add(`Eslinga ${slName(p.suSl)} (suspensión ${p.suO.no} ${p.suO.n})`,p.suO.legs?2:1);if(p.suO&&p.suO.clamp)add('Pinza de viga (≥ '+f2(Math.max(p.roof*R.dyn,R.m.wll+R.body+R.chW)/1000)+' t)',1);});
 R.PT.forEach(p=>{if(p.sl)add(`Eslinga redonda ${slName(p.sl)} (atado ${R.hb.id})`,R.hb.n);if(p.sh1)add(`Grillete de lira ${p.sh1[0]} · ${f2(p.sh1[2]/1000)} t (truss)`,1);if(p.sh2)add(`Grillete de lira ${p.sh2[0]} · ${f2(p.sh2[2]/1000)} t (techo / punto)`,1);if(R.second&&p.wr)add(`Cable de seguridad Ø${p.wr[0]} mm`,1);if(R.hb.id.startsWith('Bu'))add('Grillete de unión para 2 eslingas',1);});
 CL.filter(isLed).forEach(l=>{if(ledBars(l)){add(`Bumper 0,5 m ${l.br} (${l.mo})`,ledBars(l));add(LED_SLN,ledBars(l));}add(`Cabinet ${l.br} ${l.mo}`,l.cols*l.rows);});
 head('Lista de material');tbl({head:[['Cant.','Material']],body:A([...MT].map(([k,n])=>[String(n),k])),columnStyles:{0:{cellWidth:16,halign:'right',fontStyle:'bold'}}});
-head('Resumen de pesos');const mot=R.N*(R.body+R.chW);
+head('Resumen de pesos');const mot=R.PT.length*(R.body+R.chW);
 tbl({body:A([['Peso propio truss ('+f1(P.kgm)+' kg/m × '+f2(R.per)+' m)',f0(P.kgm*R.per)+' kg'],['Carga repartida extra',f0(R.ux*R.per)+' kg'],['Cargas',f0(R.loadKg)+' kg'],['Suma de reacciones (comprobación)',f0(R.PT.reduce((a,p)=>a+p.Rk,0))+' kg'],['Motores + cadena',f0(mot)+' kg'],['Total al techo',f0(R.tot+mot)+' kg']]),columnStyles:{1:{halign:'right',cellWidth:40}},didParseCell:d=>{if(d.row.index===5)d.cell.styles.fontStyle='bold';}});
 if(R.cm.length){head('Avisos');tbl({body:A(R.cm.map(c=>[c[0]])),styles:{font:'helvetica',fontSize:8.5,textColor:[161,92,0],cellPadding:1.6}});}
 head('Notas');doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);
@@ -1022,7 +1026,7 @@ const fig=$('fig');let last=null;
 function draw(P,r){last=[P,r];const W0=fig.clientWidth,ml=24,mr=24,L=S.L,sx=(W0-ml-mr)/L;
 const leds=S.loads.filter(isLed),lh=l=>Math.min(ledInfo(l).H*sx,220),kd=Math.max(.025,Math.min(.14,sx/1000)),devH=l=>{const d=realDev(l);return d?Math.min(240,d.h*kd):40;};
 const ext=Math.max(0,...leds.map(l=>30+lh(l)+22-64),...S.loads.filter(l=>!isLed(l)&&l.x>=0&&l.x<=L).map(l=>devH(l)+30-64));
-fig.style.height=(330+ext)+'px';const W=fig.clientWidth,H=fig.clientHeight,X=x=>ml+x/L*(W-ml-mr);
+const SU=50;fig.style.height=(330+ext+SU)+'px';const W=fig.clientWidth,H=fig.clientHeight-SU,X=x=>ml+x/L*(W-ml-mr);
 const ty=118,th=Math.max(14,Math.min(30,P.w/12));let s='';
 // techo
 s+=`<line x1="${ml}" x2="${W-mr}" y1="14" y2="14" stroke="var(--steel)" stroke-width="3"/>`;
@@ -1080,7 +1084,11 @@ const xm=X(r.xm);s+=`<text x="${Math.min(Math.max(xm,70),W-70)}" y="${y0+r.Mmax/
 if(r.Mmin<-1)s+=`<text x="${ml}" y="${y0-8}" font-size="12" fill="var(--muted)">${W<600?'momentos':'momentos: abajo flexión positiva, arriba negativa (sobre motores)'}</text>`;else s+=`<text x="${ml}" y="${y0-8}" font-size="12" fill="var(--muted)">diagrama de momentos</text>`;}
 // escala
 const st=L>16?2:1;for(let x=0;x<=L+1e-9;x+=st){if(W<520&&(x/st)%2)continue;s+=`<text x="${X(x)}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--muted)">${f1(x)} m</text>`;}
-fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Esquema del truss con motores y cargas">${s}</svg>`;}
+// suspensión al recinto de cada motor, encima del techo
+{const ms=S.sups.filter(m=>m.x>=0&&m.x<=L).sort((a,b)=>a.x-b.x);let gp=1e9;for(let k=1;k<ms.length;k++)gp=Math.min(gp,X(ms[k].x)-X(ms[k-1].x));const iw=Math.max(34,Math.min(66,gp-6)),ih=iw*106/160;let su='';
+ms.forEach(m=>{const x=X(m.x),q=SUSP.find(z=>z.id===m.su)||SUSP[0];su+=`<g><title>${esc(q.no+' · '+q.n)}</title><rect x="${(x-iw/2).toFixed(1)}" y="${(SU+12-ih).toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" rx="4" fill="#f2f5f8"/>`+suSVG(q).replace('<svg ',`<svg x="${(x-iw/2).toFixed(1)}" y="${(SU+12-ih).toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" `)+`<text x="${(x+iw/2+3).toFixed(1)}" y="${(SU+12-ih+10).toFixed(1)}" font-size="10" font-weight="700" fill="var(--muted)" style="stroke:none">${q.no}</text></g>`;});
+s=su+`<g transform="translate(0 ${SU})">${s}</g>`;}
+fig.innerHTML=`<svg viewBox="0 0 ${W} ${H+SU}" role="img" aria-label="Esquema del truss con motores, suspensión y cargas">${s}</svg>`;}
 let cRz=0;addEventListener('resize',()=>{clearTimeout(cRz);cRz=setTimeout(()=>{if(!$('circ').hidden)circ();},150);});
 const ro=new ResizeObserver(()=>last&&draw(...last));ro.observe(fig);
 
@@ -1328,14 +1336,15 @@ const t=ftype(l);return t==='speaker'?{w:500,d:400}:t==='mh'||t==='wash'||t==='p
 function cAvail(){return matchMedia('(min-width:901px) and (min-height:620px)').matches?innerHeight-24:0;}
 function circSide(R){const el=$('cfig2');if(!el||!R)return;const {P,D,N,PT,pts,climb,m}=R,W=el.clientWidth,Rc=D/2,Ro=Rc+P.w/2000,th=(P.h||P.w)/1000;
 const leds=CL.filter(isLed).filter(l=>l._g),ledR=Math.max(Ro,...leds.map(l=>l._g.Rs+.05)),hang=Math.max(.3,...pts.filter(p=>!p.led).map(p=>{const d=realDev(p.l);return d?d.h/1000:.4;}),...leds.map(l=>(l.hb?.47:.12)+l.rows*LEDS[l.mo].h/1000));
-const top=1.35,tot=top+th+hang+.15,sc=Math.min((W-(W<560?70:120))/(2*ledR),(cAvail()?Math.max(150,Math.min(440,cAvail()*.3-72)):W<560?300:440)/tot),Hh=Math.round(tot*sc+72);el.style.height=Hh+'px';
-const X=v=>W/2+v*sc,yR=30,y0=yR+top*sc,y1=y0+th*sc,ks=sc/1000,cd=Math.max(2,Math.min(5,P.d/1000*sc*1.4));
+const top=1.35,tot=top+th+hang+.15,sc=Math.min((W-(W<560?70:120))/(2*ledR),(cAvail()?Math.max(150,Math.min(440,cAvail()*.3-72)):W<560?300:440)/tot),Hh=Math.round(tot*sc+98);el.style.height=Hh+'px';
+const X=v=>W/2+v*sc,yR=56,y0=yR+top*sc,y1=y0+th*sc,ks=sc/1000,cd=Math.max(2,Math.min(5,P.d/1000*sc*1.4));
 const front=a=>Math.cos(a/180*Math.PI)<=1e-6,sn=a=>Math.sin(a/180*Math.PI);let back='',fr='',frL='';
 // motores
 const mw=.3*sc,mh=.42*sc;PT.filter(p=>p.ang!=null).forEach(p=>{const a=p.ang,x=X(Rc*sn(a)),bad=p.hu>100;let g='';
 if(climb){g+=`<line x1="${x}" y1="${yR}" x2="${x}" y2="${y0-mh}" stroke="#6b7079" stroke-width="2" stroke-dasharray="3 2"/><rect x="${x-mw/2}" y="${y0-mh}" width="${mw}" height="${mh}" rx="3" fill="${bad?'var(--bad)':BK2}" stroke="${ED}"/><rect x="${x+mw/2}" y="${y0-mh*.85}" width="${mw*.45}" height="${mh*.6}" rx="3" fill="#3a3e46"/>`;}
 else{g+=`<rect x="${x-mw/2}" y="${yR}" width="${mw}" height="${mh}" rx="3" fill="${bad?'var(--bad)':BK2}" stroke="${ED}"/><line x1="${x}" y1="${yR+mh}" x2="${x}" y2="${y0}" stroke="#6b7079" stroke-width="2" stroke-dasharray="3 2"/>`;}
 g+=`<path d="M${x-4} ${y0-2} Q${x} ${y0+6} ${x+4} ${y0-2}" fill="none" stroke="var(--acc)" stroke-width="2"/>`;
+if(front(a)){const q=p.suO||SUSP[0],iw=44,ih=iw*106/160;fr+=`<g><title>${esc(q.no+' · '+q.n)}</title><rect x="${x-iw/2}" y="${(yR-ih+2).toFixed(1)}" width="${iw}" height="${ih.toFixed(1)}" rx="3" fill="#f2f5f8"/>`+suSVG(q).replace('<svg ',`<svg x="${x-iw/2}" y="${(yR-ih+2).toFixed(1)}" width="${iw}" height="${ih.toFixed(1)}" `)+'</g>';}
 if(front(a))fr+=g+`<text x="${x}" y="${climb?y0-mh-6:yR+mh+13}" text-anchor="${climb?'middle':'start'}" dx="${climb?0:mw/2+3}" font-size="11.5" font-weight="700" fill="${bad?'var(--bad)':'var(--ink)'}">M${p.i+1}</text>`;else back+=g;});
 // pantallas LED (columnas curvadas por fuera)
 leds.forEach(l=>{const G=l._g,d=LEDS[l.mo],n=l.cols,a0=+l.a||0,cw=d.w/1000,ch=d.h/1000;for(let j=0;j<n;j++){const c=G.full?a0+(j+.5)*360/n:a0+(j-(n-1)/2)*G.ang,xc=G.Rs*sn(c),w=Math.max(.02,cw*Math.abs(Math.cos(c/180*Math.PI)))*sc;const sH=l.hb?.35*sc:0;let g=(sH?ledSlSVG(X(xc),y1,y1+sH):'')+`<rect x="${(X(xc)-w/2).toFixed(1)}" y="${(y1+sH).toFixed(1)}" width="${w.toFixed(1)}" height="${(.1*sc).toFixed(1)}" fill="var(--acc)"/>`;
@@ -1391,11 +1400,13 @@ if(CX.length){GR=cGrid(D,+$('ci_t').value,N,ux,pts);if(!GR.err){Mx=GR.Mc/1000;Vk
 const mu=Mx/adm*100,vu=Vk/P.V*100,dyn=dynOf(m,moving),body=m.kg,chW=m.ch*chain;
 let cap=m.wll,note='';if(people&&m.cls==='D8'&&!second){cap*=.5;note='D8 sobre personas sin seguridad: 50 %'}if(moving&&m.cls!=='C1'){cap=0;note='Necesitas un motor C1'}
 const hb=HB.find(x=>x.id===hz[0])||HB[0],hf=hbF(hb);
-const PT=Rs.map((Rk,i)=>{const xo=i>=N?XM[i-N]:null,onC=xo&&Math.abs(Math.hypot(xo.x,xo.y)-D/2)<.03,ang=i<N?i*360/N:onC?cAng([xo.x,xo.y]):null,pos=i<N?f0(ang)+'°':onC?f0(ang)+'° (añadido)':(()=>{const cj=CX.filter(c=>c.k==='c').findIndex(c=>Math.hypot(c.x-xo.x,c.y-xo.y)<.05);if(cj>=0)return 'en MB'+(cj+1);const tj=XT.findIndex(t=>{const [a]=eEnds(t),u=[Math.cos(eRad(t.r)),Math.sin(eRad(t.r))],q=(xo.x-a[0])*u[0]+(xo.y-a[1])*u[1];return q>-.01&&q<t.L+.01&&Math.hypot(xo.x-a[0]-u[0]*q,xo.y-a[1]-u[1]*q)<.03;});return tj>=0?'en T'+(tj+1):'suelto';})();const hoist=(Rk+(climb?body+chW:0))*dyn,hu=cap?hoist/cap*100:999,roof=Rk+body+chW,sl=slPick(Math.max(Rk*dyn,m.wll)/hf,0),sh1=pick(SHACKLES,Math.max(Rk*dyn,m.wll),2),sh2=pick(SHACKLES,Math.max(roof*dyn,m.wll+body+chW),2),wr=pick(WIRE,Math.max((Rk+(climb?body:0))*dyn,m.wll),1);return {i,Rk,hoist,hu,roof,sl,sh1,sh2,wr,ang,pos,xo};});
+const PT=Rs.map((Rk,i)=>{const xo=i>=N?XM[i-N]:null,onC=xo&&Math.abs(Math.hypot(xo.x,xo.y)-D/2)<.03,ang=i<N?i*360/N:onC?cAng([xo.x,xo.y]):null,pos=i<N?f0(ang)+'°':onC?f0(ang)+'° (añadido)':(()=>{const cj=CX.filter(c=>c.k==='c').findIndex(c=>Math.hypot(c.x-xo.x,c.y-xo.y)<.05);if(cj>=0)return 'en MB'+(cj+1);const tj=XT.findIndex(t=>{const [a]=eEnds(t),u=[Math.cos(eRad(t.r)),Math.sin(eRad(t.r))],q=(xo.x-a[0])*u[0]+(xo.y-a[1])*u[1];return q>-.01&&q<t.L+.01&&Math.hypot(xo.x-a[0]-u[0]*q,xo.y-a[1]-u[1]*q)<.03;});return tj>=0?'en T'+(tj+1):'suelto';})();const hoist=(Rk+(climb?body+chW:0))*dyn,hu=cap?hoist/cap*100:999,roof=Rk+body+chW,sl=slPick(Math.max(Rk*dyn,m.wll)/hf,0),sh1=pick(SHACKLES,Math.max(Rk*dyn,m.wll),2),sh2=pick(SHACKLES,Math.max(roof*dyn,m.wll+body+chW),2),wr=pick(WIRE,Math.max((Rk+(climb?body:0))*dyn,m.wll),1);const sk=i<N?'c'+i:'x'+xo.id,su=SUSP.find(z=>z.id===CSU[sk])||SUSP[0],rD=Math.max(roof*dyn,m.wll+body+chW),suNeed=su.f?rD/su.f:0,suSl=su.f?slPick(suNeed):null;
+return {i,n:'M'+(i+1),Rk,hoist,hu,roof,sl,sh1,sh2,wr,ang,pos,xo,sk,su:su.id,suO:su,suSl,suNeed,suH:su.legs?rD/2:0};});
+$('csups').innerHTML=PT.map(p=>suPickHTML(p.sk,p.su,'M'+(p.i+1))).join('')+'<p class="small" style="margin:0">Cómo se cuelga cada motor del recinto. El atado al truss es el general (Seguridad).</p>';
 const hw=Math.max(...PT.map(p=>p.hu)),seg=Math.max(2,Math.ceil(per/3.2)),totX=tot+xKg;
 const k=(t,v,u,l)=>`<div class="kpi ${u>100?'bad':'ok'}"><span>${t}</span><b>${v}</b><span>${l}</span><div class="bar"><i style="width:${Math.min(100,u)}%"></i></div></div>`;
 $('ckpi').innerHTML=(GR&&GR.err?`<p class="alert err" style="grid-column:1/-1">${GR.err}</p>`:'')+k('Momento máximo',f1(Mx)+' kNm',Math.max(mu,xmu),`${f0(mu)} % de ${f1(adm)} kNm${XT.length?` · tramos añadidos ${f0(xmu)} %`:''}`)+k('Cortante',f1(Vk)+' kN',vu,`${f0(vu)} % de ${f1(P.V)} kN`)+k('Motor más cargado',cap?f0(hw)+' %':'NO',hw,note||`${f0(Math.max(...PT.map(p=>p.hoist)))} / ${f0(cap)} kg`)+`<div class="kpi"><span>Peso total</span><b>${f0(totX)} kg</b><span>truss ${f0(P.kgm*per)}${xKg?` + añadidos ${f0(xKg)}`:''} · cargas ${f0(loadKg)} kg · ≈ ${seg} segmentos</span></div>`;
-$('cpts').innerHTML=`<thead><tr><th>Punto</th><th>Reacción</th><th>Uso motor</th><th>Eslinga</th><th>Grillete truss</th><th>Grillete techo</th><th>Cable seguridad</th><th>Carga en techo</th></tr></thead><tbody>`+PT.map(p=>`<tr><td data-l="Punto"><b>M${p.i+1}</b> · ${p.pos}</td><td data-l="Reacción" class="n">${f0(p.Rk)} kg<br><span class="small">× ${f2(dyn)} = ${f0(p.Rk*dyn)} kg</span></td><td data-l="Uso motor"><span class="tag ${p.hu>100?'bad':p.hu>85?'w':'ok'}">${cap?f0(p.hu)+' %':'NO'}</span></td><td data-l="Eslinga">${p.sl?`<div class="pimg">${slImg(p.sl).replace('width="120" height="44"','width="54" height="20"')}<span>${hb.n>1?'2 × ':''}${slName(p.sl)}</span></div>`:'—'}</td><td data-l="Grillete truss" class="n">${p.sh1?p.sh1[0]+' · '+f2(p.sh1[2]/1000)+' t':'—'}</td><td data-l="Grillete techo" class="n">${p.sh2?p.sh2[0]+' · '+f2(p.sh2[2]/1000)+' t':'—'}</td><td data-l="Cable seguridad" class="n">${second?(p.wr?'Ø'+p.wr[0]+' mm':'—'):'no usado'}</td><td data-l="Carga en techo" class="n">${f0(p.roof)} kg</td></tr>`).join('')+`</tbody><tfoot><tr><td colspan="8" class="small">Atado general ${hb.id} (× ${String(hf).replace('.',',')}) · ${esc(m.brand)} ${esc(m.model)}</td></tr></tfoot>`;
+$('cpts').innerHTML=`<thead><tr><th>Punto</th><th>Reacción</th><th>Uso motor</th><th>Eslinga</th><th>Suspensión</th><th>Grillete truss</th><th>Grillete techo</th><th>Cable seguridad</th><th>Carga en techo</th></tr></thead><tbody>`+PT.map(p=>`<tr><td data-l="Punto"><b>M${p.i+1}</b> · ${p.pos}</td><td data-l="Reacción" class="n">${f0(p.Rk)} kg<br><span class="small">× ${f2(dyn)} = ${f0(p.Rk*dyn)} kg</span></td><td data-l="Uso motor"><span class="tag ${p.hu>100?'bad':p.hu>85?'w':'ok'}">${cap?f0(p.hu)+' %':'NO'}</span></td><td data-l="Eslinga">${p.sl?`<div class="pimg">${slImg(p.sl).replace('width="120" height="44"','width="54" height="20"')}<span>${hb.n>1?'2 × ':''}${slName(p.sl)}</span></div>`:'—'}</td><td data-l="Suspensión"><div class="hpt"><span class="sus">${suSVG(p.suO)}</span><div><b>${p.suO.no} · ${p.suO.n}</b>${p.suSl?`<br><span class="sw" style="background:${p.suSl[2]}"></span><b>${p.suO.legs?'2 × ':''}${slName(p.suSl)}</b> <span class="small">mín. ${f0(p.suNeed)} kg</span>`:''}${p.suO.clamp?'<br><span class="small">pinza de viga ≥ '+f2(Math.max(p.roof*dyn,m.wll+body+chW)/1000)+' t</span>':''}${p.suO.legs?'<br><span class="small">horizontal '+f0(p.suH)+' kg por apoyo</span>':''}</div></div></td><td data-l="Grillete truss" class="n">${p.sh1?p.sh1[0]+' · '+f2(p.sh1[2]/1000)+' t':'—'}</td><td data-l="Grillete techo" class="n">${p.sh2?p.sh2[0]+' · '+f2(p.sh2[2]/1000)+' t':'—'}</td><td data-l="Cable seguridad" class="n">${second?(p.wr?'Ø'+p.wr[0]+' mm':'—'):'no usado'}</td><td data-l="Carga en techo" class="n">${f0(p.roof)} kg</td></tr>`).join('')+`</tbody><tfoot><tr><td colspan="9" class="small">Atado general ${hb.id} (× ${String(hf).replace('.',',')}) · ${esc(m.brand)} ${esc(m.model)}</td></tr></tfoot>`;
 // avisos
 const cm=[];if(mu>100)cm.push(['El momento supera el admisible del círculo: añade puntos de colgado o reduce carga.','err']);if(vu>100)cm.push(['El cortante supera el admisible.','err']);
 if(hw>100)cm.push([cap?'Algún motor supera su CMU efectiva.':note,'err']);
@@ -1437,6 +1448,8 @@ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vista en plant
 
 
 /* ---- Truss circular: tramos rectos y motores añadidos en la planta ---- */
+let CSU={},CSHO='';
+function suPickHTML(key,cur,lab){const cu=SUSP.find(q=>q.id===cur)||SUSP[0],op=CSHO===key;return `<div class="hsel"><button type="button" class="hcur${op?' on':''}" data-cshx="${key}" aria-expanded="${op}" aria-label="Suspensión ${lab}">${suSVG(cu)}<span><b>${lab} · ${cu.no} ${cu.n}</b><br><span class="small">${esc(cu.d)}</span></span><span class="car">${op?'▴':'▾'}</span></button>${op?`<div class="spick" role="group" aria-label="Sistema de suspensión ${lab}">${SUSP.map(x=>`<button type="button" class="sp${x.id===cu.id?' on':''}" data-cshb="${key}" data-hid="${x.id}" title="${esc(x.d)}">${suSVG(x)}<span>${x.no} ${x.n}</span></button>`).join('')}</div>`:''}</div>`;}
 let CX=[],CSEL=null,CDRAG=null,CV=null,CXID=0,CRAF=0;
 const cAng=([x,y])=>((Math.atan2(x,-y)*180/Math.PI)%360+360)%360;
 function cRad(){return Math.max(1,+$('ci_d').value||1)/2;}
@@ -1697,6 +1710,8 @@ if(t.id==='truss2')return ltab();
 if(t.id==='truss')$('custom').hidden=t.value!=='c';
 if(t.closest('#calc'))calc();});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+if(t.dataset.cshx!==undefined){CSHO=CSHO===t.dataset.cshx?'':t.dataset.cshx;circ();return;}
+if(t.dataset.cshb!==undefined){CSU[t.dataset.cshb]=t.dataset.hid;CSHO='';circ();return;}
 if(t.dataset.shx!==undefined){const i=+t.dataset.shx;SHOPEN=SHOPEN===i?-1:i;lists();return;}
 if(t.dataset.shb!==undefined){S.sups[+t.dataset.shb].su=t.dataset.hid;SHOPEN=-1;lists();calc();return;}
 if(t.dataset.hb){$('hitch').value=t.dataset.hb;if(t.closest('#circ'))return circ();lists();calc();return;}
