@@ -28,6 +28,13 @@ describe('LED screen configurator', () => {
     expect(out).toContain('1.536 × 960 px');
     expect(out).toContain('40 módulos');
     expect(out).toContain('HD');
+    // persona de referencia: silueta de 1,75 m a la misma escala que la pantalla (2,5 m de alto)
+    const [person, panel] = await Promise.all([
+      page.locator('#led-dibujo [data-part="persona"]').evaluate((e) => { const el = e as SVGGraphicsElement; return 350 * el.transform.baseVal.consolidate()!.matrix.d; }),
+      page.locator('#led-dibujo .panel').first().evaluate((e) => (e as SVGGraphicsElement).getBBox().height),
+    ]);
+    expect(person / panel).toBeGreaterThan(1.74 / 2.5);
+    expect(person / panel).toBeLessThan(1.76 / 2.5);
     await page.close();
   });
 
