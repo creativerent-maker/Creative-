@@ -14,7 +14,7 @@ const S = {
     ancho: 'Ancho', alto: 'Alto', elev: 'Altura desde el suelo', cm: 'cm',
     cols: 'Columnas', filas: 'Filas', mas: 'Añadir', menos: 'Quitar',
     ajuste: 'La pantalla se monta con módulos enteros: las medidas se ajustan al módulo más cercano.',
-    s4: 'Forma', esquina: 'Pantalla en esquina de 90° (módulos de esquina redondeada VR)', ladoB: 'Ancho del segundo lado',
+    s4: 'Forma', esquinas: 'Esquinas VR a 90° (módulos de esquina redondeada)', ninguna: 'Sin esquina', izquierda: 'Izquierda', derecha: 'Derecha', ambas: 'Ambas', ladoB: 'Ancho de cada lateral', esquinasRes: 'Esquinas VR',
     resultado: 'Tu pantalla', tamano: 'Tamaño', modulos: 'módulos', modEsquina: 'módulos de esquina',
     res: 'Resolución', calidad: 'Calidad de imagen', diag: 'Diagonal', sup: 'Superficie',
     dmin: 'Distancia mínima de visión', dopt: 'Distancia cómoda de visión', brillo: 'Brillo', borde: 'Borde superior a',
@@ -32,7 +32,7 @@ const S = {
     ancho: 'Amplada', alto: 'Alçada', elev: 'Alçada des del terra', cm: 'cm',
     cols: 'Columnes', filas: 'Files', mas: 'Afegir', menos: 'Treure',
     ajuste: 'La pantalla es munta amb mòduls sencers: les mides s’ajusten al mòdul més proper.',
-    s4: 'Forma', esquina: 'Pantalla en cantonada de 90° (mòduls de cantonada arrodonida VR)', ladoB: 'Amplada del segon costat',
+    s4: 'Forma', esquinas: 'Cantonades VR a 90° (mòduls de cantonada arrodonida)', ninguna: 'Sense cantonada', izquierda: 'Esquerra', derecha: 'Dreta', ambas: 'Totes dues', ladoB: 'Amplada de cada lateral', esquinasRes: 'Cantonades VR',
     resultado: 'La teva pantalla', tamano: 'Mida', modulos: 'mòduls', modEsquina: 'mòduls de cantonada',
     res: 'Resolució', calidad: 'Qualitat d’imatge', diag: 'Diagonal', sup: 'Superfície',
     dmin: 'Distància mínima de visió', dopt: 'Distància còmoda de visió', brillo: 'Brillantor', borde: 'Vora superior a',
@@ -50,7 +50,7 @@ const S = {
     ancho: 'Width', alto: 'Height', elev: 'Height above floor', cm: 'cm',
     cols: 'Columns', filas: 'Rows', mas: 'Add', menos: 'Remove',
     ajuste: 'The screen is built from whole cabinets: sizes snap to the nearest cabinet.',
-    s4: 'Shape', esquina: '90° corner screen (VR rounded-corner cabinets)', ladoB: 'Width of the second side',
+    s4: 'Shape', esquinas: '90° VR corners (rounded-corner cabinets)', ninguna: 'No corner', izquierda: 'Left', derecha: 'Right', ambas: 'Both', ladoB: 'Width of each side', esquinasRes: 'VR corners',
     resultado: 'Your screen', tamano: 'Size', modulos: 'cabinets', modEsquina: 'corner cabinets',
     res: 'Resolution', calidad: 'Image quality', diag: 'Diagonal', sup: 'Area',
     dmin: 'Minimum viewing distance', dopt: 'Comfortable viewing distance', brillo: 'Brightness', borde: 'Top edge at',
@@ -99,7 +99,8 @@ const entornos = (['interior', 'exterior'] as const).filter((e) => modelos.some(
         </fieldset>
         <fieldset class="corner" id="led-forma">
           <legend><span class="n">4</span>{S.s4}</legend>
-          <label class="check" for="led-esquina"><input id="led-esquina" type="checkbox" /> {S.esquina}</label>
+          <p class="sub" id="led-esquinas-label">{S.esquinas}</p>
+          <div class="seg" role="group" aria-labelledby="led-esquinas-label">{(['ninguna', 'izquierda', 'derecha', 'ambas'] as const).map((e, i) => <button type="button" data-esquina={e} aria-pressed={i === 0 ? 'true' : 'false'}>{S[e]}</button>)}</div>
           <label class="ladob" for="led-ladob" hidden><span class="lt">{S.ladoB} <span>({S.cm})</span></span><input id="led-ladob" type="number" inputmode="numeric" min="50" step="50" value="100" /></label>
         </fieldset>
       </div>
@@ -125,7 +126,8 @@ const entornos = (['interior', 'exterior'] as const).filter((e) => modelos.some(
     const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
     const nf = (x: number, d = 2) => x.toLocaleString(NL, { minimumFractionDigits: d, maximumFractionDigits: d });
     const ni = (x: number) => x.toLocaleString(NL, { useGrouping: 'always' } as Intl.NumberFormatOptions);
-    const st = { entorno: modelos[0].entorno as string, modelo: modelos[0], cols: 8, rows: 5, esquina: false, ladoB: 2 };
+    const st = { entorno: modelos[0].entorno as string, modelo: modelos[0], cols: 8, rows: 5, esquina: 'ninguna', ladoB: 2 };
+    const LADOS: Record<string, 0 | 1 | 2> = { ninguna: 0, izquierda: 1, derecha: 1, ambas: 2 };
 
     const press = (sel: string, on: (b: HTMLElement) => boolean) => root.querySelectorAll<HTMLElement>(sel).forEach((b) => b.setAttribute('aria-pressed', String(on(b))));
     function fromInputs() {
@@ -145,11 +147,15 @@ const entornos = (['interior', 'exterior'] as const).filter((e) => modelos.some(
       root!.querySelectorAll<HTMLElement>('[data-entorno-m]').forEach((b) => (b.hidden = b.dataset.entornoM !== e));
       selectModelo(modelos.find((m) => m.entorno === e)!.id);
     }
+    function selectEsquina(e: string) {
+      st.esquina = e;
+      press('[data-esquina]', (b) => b.dataset.esquina === e);
+    }
     function selectModelo(id: string) {
       st.modelo = modelos.find((m) => m.id === id)!;
       press('[data-modelo]', (b) => b.dataset.modelo === id);
       $('led-forma').hidden = !st.modelo.esquina;
-      if (!st.modelo.esquina) { st.esquina = false; $<HTMLInputElement>('led-esquina').checked = false; }
+      if (!st.modelo.esquina) selectEsquina('ninguna');
       fromInputs();
     }
 
@@ -157,7 +163,8 @@ const entornos = (['interior', 'exterior'] as const).filter((e) => modelos.some(
       const m = st.modelo;
       const rows: [string, string][] = [
         [S.tamano, `${nf(s.anchoM)} × ${nf(s.altoM)} m`],
-        [S.modulo, `${ni(s.cabinets)} ${S.modulos}${s.esquinas ? ` + ${s.esquinas} ${S.modEsquina}` : ''} (${st.cols + (s.esquinas ? st.ladoB : 0)} × ${st.rows})`],
+        [S.modulo, `${ni(s.cabinets)} ${S.modulos}${s.esquinas ? ` + ${s.esquinas} ${S.modEsquina}` : ''} (${st.cols + s.lados * st.ladoB} × ${st.rows})`],
+        ...(s.lados ? [[S.esquinasRes, `${S[st.esquina]} · ${nf(s.ladoBM)} m`] as [string, string]] : []),
         [S.res, `${ni(s.px[0])} × ${ni(s.px[1])} px`],
         [S.calidad, S.q[s.calidad]],
         [S.diag, `${nf(Math.hypot(s.anchoM, s.altoM))} m (${s.diagonalPulgadas}″)`],
@@ -173,8 +180,9 @@ const entornos = (['interior', 'exterior'] as const).filter((e) => modelos.some(
       const m = st.modelo;
       $('led-cols').textContent = String(st.cols);
       $('led-filas').textContent = String(st.rows);
-      $<HTMLInputElement>('led-ladob').closest('label')!.hidden = !st.esquina;
-      const s = computeScreen(m, { cols: st.cols, rows: st.rows, ladoB: st.esquina ? st.ladoB : 0 });
+      const lados = m.esquina ? LADOS[st.esquina] : 0;
+      $<HTMLInputElement>('led-ladob').closest('label')!.hidden = !lados;
+      const s = computeScreen(m, { cols: st.cols, rows: st.rows, ladoB: lados ? st.ladoB : 0, lados });
       const elevM = (+$<HTMLInputElement>('led-elev').value || 0) / 100;
       const rows = summary(s);
       rows.push([S.borde, `${nf(elevM + s.altoM)} m`]);
@@ -190,26 +198,34 @@ const entornos = (['interior', 'exterior'] as const).filter((e) => modelos.some(
     function draw(s: ReturnType<typeof computeScreen>, elevM: number) {
       const svg = $('led-dibujo') as unknown as SVGSVGElement;
       const W = 640, H = 360, floor = 320, margin = 40;
-      const side = st.esquina && s.esquinas ? s.ladoBM * 0.6 + s.esquinaM : 0; // lado B en perspectiva
-      const totalW = s.ladoAM + side + 0.9; // + persona
+      // laterales con esquina VR, dibujados en perspectiva a la izquierda y/o a la derecha
+      const izq = s.lados > 0 && (st.esquina === 'izquierda' || st.esquina === 'ambas');
+      const der = s.lados > 0 && (st.esquina === 'derecha' || st.esquina === 'ambas');
+      const side = s.lados ? s.ladoBM * 0.6 + s.esquinaM * 0.8 : 0;
+      const totalW = s.ladoAM + (izq ? side : 0) + (der ? side : 0) + 1.15; // + persona
       const totalH = Math.max(elevM + s.altoM, 1.9) + 0.4;
       const k = Math.min((W - margin * 2) / totalW, (floor - 30) / totalH);
-      const x0 = margin + 0.9 * k, y1 = floor - elevM * k, y0 = y1 - s.altoM * k;
+      const x0 = margin + (1.15 + (izq ? side : 0)) * k, y1 = floor - elevM * k, y0 = y1 - s.altoM * k;
       const aW = s.ladoAM * k;
       const cw = (st.modelo.cabinet.ancho / 1000) * k, ch = (st.modelo.cabinet.alto / 1000) * k;
       let g = `<line x1="0" y1="${floor}" x2="${W}" y2="${floor}" class="floor"/>`;
       g += `<rect x="${x0}" y="${y0}" width="${aW}" height="${y1 - y0}" class="panel"/>`;
       for (let i = 1; i < st.cols; i++) g += `<line x1="${x0 + i * cw}" y1="${y0}" x2="${x0 + i * cw}" y2="${y1}" class="seam"/>`;
       for (let j = 1; j < st.rows; j++) g += `<line x1="${x0}" y1="${y0 + j * ch}" x2="${x0 + aW}" y2="${y0 + j * ch}" class="seam"/>`;
-      if (side) {
-        const ex = x0 + aW, ew = s.esquinaM * k * 0.8, bw = s.ladoBM * k * 0.6, skew = 18;
-        g += `<path data-part="esquina" d="M${ex},${y0} L${ex + ew},${y0 - skew * 0.4} L${ex + ew},${y1 - skew * 0.4} L${ex},${y1} Z" class="corner"/>`;
-        g += `<path d="M${ex + ew},${y0 - skew * 0.4} L${ex + ew + bw},${y0 - skew} L${ex + ew + bw},${y1 - skew} L${ex + ew},${y1 - skew * 0.4} Z" class="panel side"/>`;
-        g += `<text x="${ex + ew + bw / 2}" y="${y1 - skew + 22}" text-anchor="middle">${nf(s.ladoBM)} m</text>`;
-      }
+      const ew = s.esquinaM * k * 0.8, bw = s.ladoBM * k * 0.6, skew = 18;
+      const lateral = (ex: number, dir: 1 | -1) => {
+        const e2 = ex + dir * ew, b2 = e2 + dir * bw;
+        let o = `<path data-part="esquina" d="M${Math.min(ex, e2)},${dir > 0 ? y0 : y0 - skew * 0.4} L${Math.max(ex, e2)},${dir > 0 ? y0 - skew * 0.4 : y0} L${Math.max(ex, e2)},${dir > 0 ? y1 - skew * 0.4 : y1} L${Math.min(ex, e2)},${dir > 0 ? y1 : y1 - skew * 0.4} Z" class="corner"/>`;
+        o += `<path d="M${e2},${y0 - skew * 0.4} L${b2},${y0 - skew} L${b2},${y1 - skew} L${e2},${y1 - skew * 0.4} Z" class="panel side"/>`;
+        o += `<text x="${(e2 + b2) / 2}" y="${y1 - skew + 22}" text-anchor="middle">${nf(s.ladoBM)} m</text>`;
+        return o;
+      };
+      if (izq) g += lateral(x0, -1);
+      if (der) g += lateral(x0 + aW, 1);
       const lab = (x: number, y: number, t: string, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
-      g += `<line x1="${x0}" y1="${y0 - 14}" x2="${x0 + aW}" y2="${y0 - 14}" class="dim"/>` + lab(x0 + aW / 2, y0 - 20, `${nf(side ? s.ladoAM : s.anchoM)} m`);
-      g += `<line x1="${x0 - 12}" y1="${y0}" x2="${x0 - 12}" y2="${y1}" class="dim"/>` + lab(x0 - 18, (y0 + y1) / 2, `${nf(s.altoM)} m`, 'end');
+      g += `<line x1="${x0}" y1="${y0 - 14}" x2="${x0 + aW}" y2="${y0 - 14}" class="dim"/>` + lab(x0 + aW / 2, y0 - 20, `${nf(s.lados ? s.ladoAM : s.anchoM)} m`);
+      const hx = x0 - (izq ? ew + bw : 0) - 12; // cota de altura, a la izquierda de todo
+      g += `<line x1="${hx}" y1="${y0}" x2="${hx}" y2="${y1}" class="dim"/>` + lab(hx - 6, (y0 + y1) / 2, `${nf(s.altoM)} m`, 'end');
       if (elevM > 0) g += `<line x1="${x0 + aW / 2}" y1="${y1}" x2="${x0 + aW / 2}" y2="${floor}" class="dim dash"/>` + lab(x0 + aW / 2 + 6, (y1 + floor) / 2 + 4, `${nf(elevM)} m`, 'start');
       // persona de referencia (1,75 m): silueta dibujada en una caja de 100 × 350 (1 unidad = 5 mm)
       const ph = 1.75 * k, sc = ph / 350, px = margin + 0.35 * k;
@@ -221,7 +237,7 @@ const entornos = (['interior', 'exterior'] as const).filter((e) => modelos.some(
     root.querySelectorAll<HTMLElement>('[data-modelo]').forEach((b) => b.addEventListener('click', () => selectModelo(b.dataset.modelo!)));
     ['led-ancho', 'led-alto', 'led-ladob'].forEach((id) => $(id).addEventListener('change', () => { fromInputs(); syncInputs(); }));
     $('led-elev').addEventListener('input', render);
-    $('led-esquina').addEventListener('change', (e) => { st.esquina = (e.target as HTMLInputElement).checked; render(); });
+    root.querySelectorAll<HTMLElement>('[data-esquina]').forEach((b) => b.addEventListener('click', () => { selectEsquina(b.dataset.esquina!); render(); }));
     const step = (k: 'cols' | 'rows', d: number) => () => { st[k] = Math.max(1, st[k] + d); syncInputs(); render(); };
     $('led-cols-mas').addEventListener('click', step('cols', 1));
     $('led-cols-menos').addEventListener('click', step('cols', -1));
@@ -259,7 +275,7 @@ const entornos = (['interior', 'exterior'] as const).filter((e) => modelos.some(
   .model { min-width: 0; overflow-wrap: anywhere; }
   .steps button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 1.25rem; cursor: pointer; color: var(--navy); }
   .steps output { min-width: 2ch; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .check { grid-template-columns: auto 1fr; align-items: start; gap: .6rem; font-weight: 400; clear: both; }
+  .sub { clear: both; font-size: var(--fs-sm); color: var(--muted); }
   .check input { width: 22px; height: 22px; margin-top: .1rem; }
   .hint { color: var(--muted); font-size: var(--fs-xs); }
   .preview { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; display: grid; gap: 1rem; position: sticky; top: 1rem; }

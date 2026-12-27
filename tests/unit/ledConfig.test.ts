@@ -35,6 +35,15 @@ describe('computeScreen', () => {
     expect(s.esquinas).toBe(4); // one VR per row
   });
 
+  it('corners on both sides: two VR columns and two side panels', () => {
+    const s = computeScreen(mini, { cols: 6, rows: 4, ladoB: 2, lados: 2 });
+    expect(s.anchoM).toBe(5.5); // 6*0.5 + 2*(0.25 + 2*0.5)
+    expect(s.px).toEqual([6 * 192 + 2 * (96 + 2 * 192), 768]);
+    expect(s.cabinets).toBe(40); // (6 + 2*2) * 4
+    expect(s.esquinas).toBe(8);
+    expect(s.lados).toBe(2);
+  });
+
   it('ignores the corner for a model without VR cabinets', () => {
     const s = computeScreen(lx, { cols: 10, rows: 5, ladoB: 3 });
     expect(s.esquinas).toBe(0);

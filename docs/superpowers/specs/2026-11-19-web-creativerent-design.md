@@ -268,7 +268,7 @@ En la página de Pantallas LED, apartado «Configura tu pantalla LED», inspirad
 - **Modelos:** solo los que tiene Creative Rent, en `src/content/pantallas.json` y editables desde el panel (Ajustes → Pantallas LED):
   - Traulux T-Rent MiniLED 2,6 (interior, módulo 500 × 500 mm, 192 × 192 px).
   - Traulux T-Rent LX 3,9 Black (exterior, 500 × 500 mm, 128 × 128 px).
-- **Esquina VR 2,6** (250 × 500 mm, 96 × 192 px): no es un modelo aparte, sino la opción «Pantalla en esquina de 90°» de la MiniLED 2,6. Añade una columna de módulos VR entre los dos lados.
+- **Esquina VR 2,6** (250 × 500 mm, 96 × 192 px): no es un modelo aparte, sino la opción «Esquinas VR» de la MiniLED 2,6: sin esquina, izquierda, derecha o ambas. Cada esquina añade una columna de módulos VR y un lateral del ancho indicado (el mismo para los dos lados).
 - **Pasos:** entorno, modelo, medidas (se ajustan a módulos enteros, con botones para columnas y filas), altura desde el suelo y, si el modelo lo permite, la esquina.
 - **Resultado:**
   - Dibujo a escala con una persona de 1,75 m.

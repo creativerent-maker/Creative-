@@ -51,19 +51,53 @@ describe('LED screen configurator', () => {
     const page = await open();
     await page.click('button[data-entorno="exterior"]');
     expect(await page.locator('#led-resultado').innerText()).toContain('T-Rent LX 3,9');
-    expect(await page.locator('#led-esquina').isVisible()).toBe(false);
+    expect(await page.locator('#led-forma').isVisible()).toBe(false);
     await page.close();
   });
 
-  it('indoor corner screen adds the VR corner column', async () => {
-    const page = await open();
+  async function corner(page: import('playwright').Page, lado: string) {
     await page.fill('#led-ancho', '300'); await page.fill('#led-alto', '200'); await page.locator('#led-alto').dispatchEvent('change');
-    await page.check('#led-esquina');
+    await page.click(`button[data-esquina="${lado}"]`);
     await page.fill('#led-ladob', '100'); await page.locator('#led-ladob').dispatchEvent('change');
-    const out = await page.locator('#led-resultado').innerText();
+    return page.locator('#led-resultado').innerText();
+  }
+  const box = (page: import('playwright').Page, sel: string) => page.locator(sel).first().evaluate((e) => { const b = (e as SVGGraphicsElement).getBBox(); return { x: b.x, width: b.width }; });
+
+  it('asks for VR corners: none, left, right or both (none by default)', async () => {
+    const page = await open();
+    const opts = await page.locator('#led-forma button[data-esquina]').evaluateAll((bs) => bs.map((b) => [b.getAttribute('data-esquina'), b.getAttribute('aria-pressed')]));
+    expect(opts).toEqual([['ninguna', 'true'], ['izquierda', 'false'], ['derecha', 'false'], ['ambas', 'false']]);
+    expect(await page.locator('#led-ladob').isVisible()).toBe(false);
+    await page.close();
+  });
+
+  it('right corner adds one VR column to the right of the screen', async () => {
+    const page = await open();
+    const out = await corner(page, 'derecha');
     expect(out).toContain('4,25 × 2,00 m');
     expect(out).toContain('4 módulos de esquina');
     expect(await page.locator('#led-dibujo [data-part="esquina"]').count()).toBe(1);
+    const [c, p] = [await box(page, '#led-dibujo [data-part="esquina"]'), await box(page, '#led-dibujo .panel')];
+    expect(c.x).toBeGreaterThanOrEqual(p.x + p.width - 1);
+    await page.close();
+  });
+
+  it('left corner adds one VR column to the left of the screen', async () => {
+    const page = await open();
+    const out = await corner(page, 'izquierda');
+    expect(out).toContain('4,25 × 2,00 m');
+    const [c, p] = [await box(page, '#led-dibujo [data-part="esquina"]'), await box(page, '#led-dibujo .panel')];
+    expect(c.x + c.width).toBeLessThanOrEqual(p.x + 1);
+    await page.close();
+  });
+
+  it('both corners add two VR columns and two side panels', async () => {
+    const page = await open();
+    const out = await corner(page, 'ambas');
+    expect(out).toContain('5,50 × 2,00 m');
+    expect(out).toContain('8 módulos de esquina');
+    expect(out).toContain('Ambas');
+    expect(await page.locator('#led-dibujo [data-part="esquina"]').count()).toBe(2);
     await page.close();
   });
 
