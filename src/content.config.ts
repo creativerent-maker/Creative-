@@ -43,6 +43,7 @@ const servicios = defineCollection({
     z.object({
       orden: z.number().int().min(1).max(8),
       foto: image().optional(),
+      galeria: z.array(z.object({ foto: image(), texto: z.string().default('') })).default([]),
       es: servicioTexto,
       ca: servicioTexto,
       en: servicioTexto,

@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from 'vitest';
-import { getBrowser, closeBrowser, PREVIEW } from './helpers';
+import { getBrowser, closeBrowser, PREVIEW, PROD } from './helpers';
 afterAll(closeBrowser);
 
 const URL = PREVIEW + '/servicios/pantallas-led/';
@@ -116,6 +116,40 @@ describe('LED screen configurator', () => {
     expect(await page.locator('#configurador h2').innerText()).toBe('Configura la teva pantalla LED');
     await page.goto(PREVIEW + '/en/services/led-screens/');
     expect(await page.locator('#configurador h2').innerText()).toBe('Configure your LED screen');
+    await page.close();
+  });
+});
+
+describe('service photo galleries', () => {
+  it('each service shows photos right after the quote button (preview)', async () => {
+    const page = await open(PREVIEW + '/servicios/mapping/');
+    const g = page.locator('.service-gallery');
+    expect(await g.count()).toBe(1);
+    expect(await g.locator('li img').count()).toBeGreaterThanOrEqual(3);
+    for (const alt of await g.locator('li img').evaluateAll((is) => is.map((i) => i.getAttribute('alt')))) expect(alt?.trim()).toBeTruthy();
+    // justo después del bloque con el botón de presupuesto, antes de "Trabajos relacionados"
+    const order = await page.evaluate(() => {
+      const els = [...document.querySelectorAll('main .body, main .service-gallery, main h2')];
+      return els.map((e) => (e.classList.contains('body') ? 'body' : e.classList.contains('service-gallery') ? 'gallery' : 'h2'));
+    });
+    expect(order.indexOf('gallery')).toBe(order.indexOf('body') + 1);
+    await page.close();
+  });
+
+  it('clicking a photo opens it large and Escape closes it', async () => {
+    const page = await open(PREVIEW + '/servicios/pantallas-led/');
+    await page.locator('.service-gallery button').nth(1).click();
+    const dlg = page.locator('dialog.lightbox');
+    expect(await dlg.evaluate((d) => (d as HTMLDialogElement).open)).toBe(true);
+    expect(await dlg.locator('img').getAttribute('src')).toBeTruthy();
+    await page.keyboard.press('Escape');
+    expect(await dlg.evaluate((d) => (d as HTMLDialogElement).open)).toBe(false);
+    await page.close();
+  });
+
+  it('production build shows no example gallery photos', async () => {
+    const page = await open(PROD + '/servicios/mapping/');
+    expect(await page.locator('.service-gallery').count()).toBe(0);
     await page.close();
   });
 });

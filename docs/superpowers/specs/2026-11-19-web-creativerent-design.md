@@ -275,3 +275,10 @@ En la página de Pantallas LED, apartado «Configura tu pantalla LED», inspirad
   - Datos: tamaño, módulos, resolución, calidad (4K / Full HD / HD / por debajo de HD), diagonal, superficie, distancia mínima (≈ 1 m por mm de pitch) y cómoda (≈ 3 m por mm de pitch), brillo y altura del borde superior.
 - **«Pedir presupuesto con esta pantalla»:** abre el formulario de contacto con la configuración escrita en el mensaje (`/contacto/?config=…`).
 - **Fuera de alcance:** el número de módulos en stock. No se limita el tamaño; la disponibilidad se confirma al presupuestar.
+
+## 14. Fotos por servicio (27/12/2026)
+
+En cada ficha de servicio, justo después del bloque con el botón «Pedir presupuesto», hay una galería de fotos del servicio. Al pulsar una foto se abre ampliada, con anterior/siguiente; se cierra con Esc o con la ×.
+
+- **Fotos:** se suben desde el panel (Servicios → «Fotos del servicio», con una descripción opcional por foto). Se recomiendan 3 o 6 fotos por servicio.
+- **Sin fotos reales:** la vista previa muestra 3 fotos de muestra por servicio (`src/assets/ejemplo/servicios/`), marcadas como ejemplo. En producción no se incluyen, y si un servicio no tiene fotos la galería no aparece.

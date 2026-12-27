@@ -134,6 +134,15 @@ collections:
     fields:
       - { name: orden, label: "Orden", widget: hidden }
       - { name: foto, label: "Foto", widget: image, required: false }
+      - name: galeria
+        label: "Fotos del servicio"
+        label_singular: "foto"
+        hint: "Salen en la página del servicio, debajo del botón «Pedir presupuesto». Recomendado: 3 o 6 fotos."
+        widget: list
+        required: false
+        fields:
+          - { name: foto, label: "Foto", widget: image }
+          - { name: texto, label: "Descripción de la foto", widget: string, required: false, hint: "Qué se ve en la foto, para personas ciegas y para Google." }
       - name: es
         label: "Castellano"
         widget: object

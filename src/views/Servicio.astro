@@ -5,6 +5,8 @@ import WorkCard from '../components/WorkCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import JsonLd from '../components/JsonLd.astro';
 import LedConfigurator from '../components/LedConfigurator.astro';
+import ServiceGallery from '../components/ServiceGallery.astro';
+import { exampleGallery } from '../lib/exampleGalleries';
 import { localizedPath, type Locale } from '../i18n/routes';
 import { t } from '../i18n/ui';
 import { getServicios, getWorks } from '../lib/content';
@@ -18,6 +20,8 @@ const alternates = pageAlternates('servicios', s.slugs);
 const works = (await getWorks()).filter((w) => w.servicios.includes(id)).slice(0, 3);
 const otros = all.filter((x) => x.id !== id);
 const paragraphs = s.t.texto.split(/\n\s*\n/);
+const ejemplos = s.galeria.length ? [] : (await exampleGallery(id)).map((foto) => ({ foto, texto: "" }));
+const fotos = s.galeria.length ? s.galeria : ejemplos;
 const abs = (p: string) => new URL(p, Astro.site).href;
 const ld = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'Service', name: s.t.titulo, description: s.t.frase, serviceType: s.t.titulo, areaServed: 'Catalunya', provider: { '@id': abs('/#empresa') }, url: abs(s.href) },
@@ -49,6 +53,7 @@ const ld = { '@context': 'https://schema.org', '@graph': [
       </aside>
     )}
   </div>
+  <ServiceGallery locale={locale} titulo={s.t.titulo} fotos={fotos} ejemplo={ejemplos.length > 0} />
   {s.foto && <div class="wrap"><Picture formats={['avif', 'webp']} src={s.foto} alt={s.t.titulo} widths={[640, 1200]} sizes="(max-width: 1200px) 100vw, 1200px" class="foto" /></div>}
   {id === 'pantallas-led' && <LedConfigurator locale={locale} />}
   {works.length > 0 && (
@@ -66,7 +71,7 @@ const ld = { '@context': 'https://schema.org', '@graph': [
 <style>
   .crumb { color: var(--orange-ink); font-weight: 700; font-size: var(--fs-sm); text-decoration: none; }
   .crumb::before { content: '← '; }
-  .body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; padding-bottom: var(--section); }
+  .body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; padding-bottom: 2.5rem; }
   .prose .row { margin-top: 1.5rem; }
   .incluye { background: var(--surface-2); border-radius: var(--radius); padding: 1.5rem 1.75rem; }
   .incluye ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .7rem; }

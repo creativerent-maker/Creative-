@@ -11,7 +11,7 @@ export async function getWorks(): Promise<Work[]> {
   return visibleWorks(all, siteEnv());
 }
 
-export type Servicio = { id: ServicioId; orden: number; foto?: CollectionEntry<'servicios'>['data']['foto']; t: CollectionEntry<'servicios'>['data']['es']; slugs: Record<Locale, string>; href: string };
+export type Servicio = { id: ServicioId; orden: number; foto?: CollectionEntry<'servicios'>['data']['foto']; galeria: CollectionEntry<'servicios'>['data']['galeria']; t: CollectionEntry<'servicios'>['data']['es']; slugs: Record<Locale, string>; href: string };
 
 export async function getServicios(locale: Locale): Promise<Servicio[]> {
   const entries = await getCollection('servicios');
@@ -20,6 +20,7 @@ export async function getServicios(locale: Locale): Promise<Servicio[]> {
       id: e.id as ServicioId,
       orden: e.data.orden,
       foto: e.data.foto,
+      galeria: e.data.galeria,
       t: e.data[locale],
       slugs: { es: e.data.es.slug, ca: e.data.ca.slug, en: e.data.en.slug },
       href: localizedPath('servicios', locale, e.data[locale].slug),
