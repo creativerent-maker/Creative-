@@ -68,4 +68,14 @@ describe('home', () => {
     expect(bytes).toBeLessThan(1_000_000);
     await page.close();
   });
+
+  it('quote band asks "¿Tienes un evento en mente?" without mentioning attendees', async () => {
+    const page = await (await getBrowser()).newPage();
+    await page.goto(PREVIEW + '/');
+    const band = await page.locator('.cta').innerText();
+    expect(band).toContain('¿Tienes un evento en mente?');
+    expect(band).toContain('Cuéntanos la fecha y el lugar');
+    expect(band).not.toMatch(/asistentes/);
+    await page.close();
+  });
 });
