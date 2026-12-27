@@ -190,3 +190,39 @@ collections:
             fields:
               - { name: foto, label: "Foto", widget: image, hint: "Horizontal, de un montaje vuestro. Mínimo 1920 px de ancho." }
               - { name: fotoAlt, label: "Descripción de la foto", widget: string }
+      - name: pantallas
+        label: "Pantallas LED del configurador"
+        file: src/content/pantallas.json
+        format: json
+        fields:
+          - name: modelos
+            label: "Modelos"
+            label_singular: "modelo"
+            widget: list
+            summary: "{{fields.nombre}} · {{fields.entorno}}"
+            fields:
+              - { name: id, label: "Identificador (sin espacios)", widget: string }
+              - { name: nombre, label: "Nombre", widget: string }
+              - { name: referencia, label: "Referencia", widget: string }
+              - { name: entorno, label: "Entorno", widget: select, options: [{ label: "Interior", value: interior }, { label: "Exterior", value: exterior }] }
+              - { name: pitch, label: "Pitch (mm)", widget: number, value_type: float }
+              - name: cabinet
+                label: "Módulo"
+                widget: object
+                fields:
+                  - { name: ancho, label: "Ancho (mm)", widget: number, value_type: int }
+                  - { name: alto, label: "Alto (mm)", widget: number, value_type: int }
+                  - { name: pxAncho, label: "Píxeles de ancho", widget: number, value_type: int }
+                  - { name: pxAlto, label: "Píxeles de alto", widget: number, value_type: int }
+              - { name: brillo, label: "Brillo", widget: string }
+              - name: esquina
+                label: "Módulo de esquina 90° (opcional)"
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { name: referencia, label: "Referencia", widget: string }
+                  - { name: ancho, label: "Ancho (mm)", widget: number, value_type: int }
+                  - { name: alto, label: "Alto (mm)", widget: number, value_type: int }
+                  - { name: pxAncho, label: "Píxeles de ancho", widget: number, value_type: int }
+                  - { name: pxAlto, label: "Píxeles de alto", widget: number, value_type: int }

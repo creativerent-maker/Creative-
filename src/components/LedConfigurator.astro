@@ -1,0 +1,283 @@
+---
+import { localizedPath, type Locale } from '../i18n/routes';
+import data from '../content/pantallas.json';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+const S = {
+  es: {
+    title: 'Configura tu pantalla LED',
+    lead: 'Elige dónde va la pantalla y sus medidas, y mira al momento cómo queda: tamaño real, resolución y distancias de visión. Después pídenos presupuesto con esta configuración.',
+    s1: 'Dónde', interior: 'Interior', exterior: 'Exterior',
+    s2: 'Pantalla', modulo: 'Módulo', s3: 'Medidas',
+    ancho: 'Ancho', alto: 'Alto', elev: 'Altura desde el suelo', cm: 'cm',
+    cols: 'Columnas', filas: 'Filas', mas: 'Añadir', menos: 'Quitar',
+    ajuste: 'La pantalla se monta con módulos enteros: las medidas se ajustan al módulo más cercano.',
+    s4: 'Forma', esquina: 'Pantalla en esquina de 90° (módulos de esquina redondeada VR)', ladoB: 'Ancho del segundo lado',
+    resultado: 'Tu pantalla', tamano: 'Tamaño', modulos: 'módulos', modEsquina: 'módulos de esquina',
+    res: 'Resolución', calidad: 'Calidad de imagen', diag: 'Diagonal', sup: 'Superficie',
+    dmin: 'Distancia mínima de visión', dopt: 'Distancia cómoda de visión', brillo: 'Brillo', borde: 'Borde superior a',
+    q: { '4k': '4K', fullhd: 'Full HD', hd: 'HD', sd: 'Por debajo de HD' },
+    cta: 'Pedir presupuesto con esta pantalla',
+    nota: 'Simulación orientativa. Confirmamos medidas, estructura, procesado de vídeo y disponibilidad al preparar el presupuesto.',
+    msg: 'Hola, me gustaría presupuesto para esta pantalla LED:',
+    persona: 'Persona de 1,75 m',
+  },
+  ca: {
+    title: 'Configura la teva pantalla LED',
+    lead: 'Tria on va la pantalla i les seves mides, i mira a l’instant com queda: mida real, resolució i distàncies de visió. Després demana’ns pressupost amb aquesta configuració.',
+    s1: 'On', interior: 'Interior', exterior: 'Exterior',
+    s2: 'Pantalla', modulo: 'Mòdul', s3: 'Mides',
+    ancho: 'Amplada', alto: 'Alçada', elev: 'Alçada des del terra', cm: 'cm',
+    cols: 'Columnes', filas: 'Files', mas: 'Afegir', menos: 'Treure',
+    ajuste: 'La pantalla es munta amb mòduls sencers: les mides s’ajusten al mòdul més proper.',
+    s4: 'Forma', esquina: 'Pantalla en cantonada de 90° (mòduls de cantonada arrodonida VR)', ladoB: 'Amplada del segon costat',
+    resultado: 'La teva pantalla', tamano: 'Mida', modulos: 'mòduls', modEsquina: 'mòduls de cantonada',
+    res: 'Resolució', calidad: 'Qualitat d’imatge', diag: 'Diagonal', sup: 'Superfície',
+    dmin: 'Distància mínima de visió', dopt: 'Distància còmoda de visió', brillo: 'Brillantor', borde: 'Vora superior a',
+    q: { '4k': '4K', fullhd: 'Full HD', hd: 'HD', sd: 'Per sota d’HD' },
+    cta: 'Demana pressupost amb aquesta pantalla',
+    nota: 'Simulació orientativa. Confirmem mides, estructura, processament de vídeo i disponibilitat en preparar el pressupost.',
+    msg: 'Hola, m’agradaria pressupost per a aquesta pantalla LED:',
+    persona: 'Persona d’1,75 m',
+  },
+  en: {
+    title: 'Configure your LED screen',
+    lead: 'Choose where the screen goes and its size, and see right away how it looks: real size, resolution and viewing distances. Then ask us for a quote with this configuration.',
+    s1: 'Where', interior: 'Indoor', exterior: 'Outdoor',
+    s2: 'Screen', modulo: 'Cabinet', s3: 'Size',
+    ancho: 'Width', alto: 'Height', elev: 'Height above floor', cm: 'cm',
+    cols: 'Columns', filas: 'Rows', mas: 'Add', menos: 'Remove',
+    ajuste: 'The screen is built from whole cabinets: sizes snap to the nearest cabinet.',
+    s4: 'Shape', esquina: '90° corner screen (VR rounded-corner cabinets)', ladoB: 'Width of the second side',
+    resultado: 'Your screen', tamano: 'Size', modulos: 'cabinets', modEsquina: 'corner cabinets',
+    res: 'Resolution', calidad: 'Image quality', diag: 'Diagonal', sup: 'Area',
+    dmin: 'Minimum viewing distance', dopt: 'Comfortable viewing distance', brillo: 'Brightness', borde: 'Top edge at',
+    q: { '4k': '4K', fullhd: 'Full HD', hd: 'HD', sd: 'Below HD' },
+    cta: 'Request a quote for this screen',
+    nota: 'Indicative simulation. We confirm sizes, structure, video processing and availability when we prepare the quote.',
+    msg: 'Hello, I would like a quote for this LED screen:',
+    persona: '1.75 m person',
+  },
+}[locale];
+const numLocale = { es: 'es-ES', ca: 'ca-ES', en: 'en-GB' }[locale];
+const modelos = data.modelos;
+const entornos = (['interior', 'exterior'] as const).filter((e) => modelos.some((m) => m.entorno === e));
+---
+<section id="configurador" class="ledc" data-modelos={JSON.stringify(modelos)} data-s={JSON.stringify(S)} data-nl={numLocale}>
+  <div class="wrap">
+    <h2>{S.title}</h2>
+    <p class="lead">{S.lead}</p>
+    <div class="grid">
+      <div class="controls">
+        <fieldset>
+          <legend><span class="n">1</span>{S.s1}</legend>
+          <div class="seg">{entornos.map((e, i) => <button type="button" data-entorno={e} aria-pressed={i === 0 ? 'true' : 'false'}>{S[e]}</button>)}</div>
+        </fieldset>
+        <fieldset>
+          <legend><span class="n">2</span>{S.s2}</legend>
+          <div class="models">{modelos.map((m) => (
+            <button type="button" class="model" data-modelo={m.id} data-entorno-m={m.entorno} aria-pressed="false">
+              <b>{m.nombre}</b>
+              <span>P{String(m.pitch).replace('.', locale === 'en' ? '.' : ',')} · {S.modulo} {m.cabinet.ancho} × {m.cabinet.alto} mm · {m.brillo}</span>
+            </button>
+          ))}</div>
+        </fieldset>
+        <fieldset>
+          <legend><span class="n">3</span>{S.s3}</legend>
+          <div class="dims">
+            <label for="led-ancho"><span class="lt">{S.ancho} <span>({S.cm})</span></span><input id="led-ancho" type="number" inputmode="numeric" min="25" step="25" value="400" /></label>
+            <label for="led-alto"><span class="lt">{S.alto} <span>({S.cm})</span></span><input id="led-alto" type="number" inputmode="numeric" min="25" step="25" value="250" /></label>
+            <label for="led-elev"><span class="lt">{S.elev} <span>({S.cm})</span></span><input id="led-elev" type="number" inputmode="numeric" min="0" step="10" value="100" /></label>
+          </div>
+          <div class="steps">
+            <div><span>{S.cols}</span><button type="button" id="led-cols-menos" aria-label={`${S.menos}: ${S.cols}`}>−</button><output id="led-cols">8</output><button type="button" id="led-cols-mas" aria-label={`${S.mas}: ${S.cols}`}>+</button></div>
+            <div><span>{S.filas}</span><button type="button" id="led-filas-menos" aria-label={`${S.menos}: ${S.filas}`}>−</button><output id="led-filas">5</output><button type="button" id="led-filas-mas" aria-label={`${S.mas}: ${S.filas}`}>+</button></div>
+          </div>
+          <p class="hint">{S.ajuste}</p>
+        </fieldset>
+        <fieldset class="corner" id="led-forma">
+          <legend><span class="n">4</span>{S.s4}</legend>
+          <label class="check" for="led-esquina"><input id="led-esquina" type="checkbox" /> {S.esquina}</label>
+          <label class="ladob" for="led-ladob" hidden><span class="lt">{S.ladoB} <span>({S.cm})</span></span><input id="led-ladob" type="number" inputmode="numeric" min="50" step="50" value="100" /></label>
+        </fieldset>
+      </div>
+      <div class="preview">
+        <svg id="led-dibujo" viewBox="0 0 640 360" role="img" aria-label={S.resultado}></svg>
+        <div id="led-resultado" aria-live="polite"></div>
+        <a class="btn" id="led-presupuesto" href={localizedPath('contacto', locale) + '#presupuesto'}>{S.cta}</a>
+        <p class="hint">{S.nota}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { cabinetsFor, computeScreen, type LedModel } from '../lib/ledConfig';
+  const root = document.getElementById('configurador');
+  if (root) {
+    const modelos: LedModel[] = JSON.parse(root.dataset.modelos!);
+    const S = JSON.parse(root.dataset.s!);
+    const NL = root.dataset.nl!;
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const nf = (x: number, d = 2) => x.toLocaleString(NL, { minimumFractionDigits: d, maximumFractionDigits: d });
+    const ni = (x: number) => x.toLocaleString(NL, { useGrouping: 'always' } as Intl.NumberFormatOptions);
+    const st = { entorno: modelos[0].entorno as string, modelo: modelos[0], cols: 8, rows: 5, esquina: false, ladoB: 2 };
+
+    const press = (sel: string, on: (b: HTMLElement) => boolean) => root.querySelectorAll<HTMLElement>(sel).forEach((b) => b.setAttribute('aria-pressed', String(on(b))));
+    function fromInputs() {
+      const c = cabinetsFor(st.modelo, +$<HTMLInputElement>('led-ancho').value || 0, +$<HTMLInputElement>('led-alto').value || 0);
+      st.cols = c.cols; st.rows = c.rows;
+      st.ladoB = Math.max(1, Math.round((+$<HTMLInputElement>('led-ladob').value || 0) * 10 / st.modelo.cabinet.ancho));
+      render();
+    }
+    function syncInputs() {
+      $<HTMLInputElement>('led-ancho').value = String((st.cols * st.modelo.cabinet.ancho) / 10);
+      $<HTMLInputElement>('led-alto').value = String((st.rows * st.modelo.cabinet.alto) / 10);
+      $<HTMLInputElement>('led-ladob').value = String((st.ladoB * st.modelo.cabinet.ancho) / 10);
+    }
+    function selectEntorno(e: string) {
+      st.entorno = e;
+      press('[data-entorno]', (b) => b.dataset.entorno === e);
+      root!.querySelectorAll<HTMLElement>('[data-entorno-m]').forEach((b) => (b.hidden = b.dataset.entornoM !== e));
+      selectModelo(modelos.find((m) => m.entorno === e)!.id);
+    }
+    function selectModelo(id: string) {
+      st.modelo = modelos.find((m) => m.id === id)!;
+      press('[data-modelo]', (b) => b.dataset.modelo === id);
+      $('led-forma').hidden = !st.modelo.esquina;
+      if (!st.modelo.esquina) { st.esquina = false; $<HTMLInputElement>('led-esquina').checked = false; }
+      fromInputs();
+    }
+
+    function summary(s: ReturnType<typeof computeScreen>) {
+      const m = st.modelo;
+      const rows: [string, string][] = [
+        [S.tamano, `${nf(s.anchoM)} × ${nf(s.altoM)} m`],
+        [S.modulo, `${ni(s.cabinets)} ${S.modulos}${s.esquinas ? ` + ${s.esquinas} ${S.modEsquina}` : ''} (${st.cols + (s.esquinas ? st.ladoB : 0)} × ${st.rows})`],
+        [S.res, `${ni(s.px[0])} × ${ni(s.px[1])} px`],
+        [S.calidad, S.q[s.calidad]],
+        [S.diag, `${nf(Math.hypot(s.anchoM, s.altoM))} m (${s.diagonalPulgadas}″)`],
+        [S.sup, `${nf(s.superficie)} m²`],
+        [S.dmin, `${nf(s.distMinM, 1)} m`],
+        [S.dopt, `${nf(s.distOptM, 1)} m`],
+        [S.brillo, m.brillo],
+      ];
+      return rows;
+    }
+
+    function render() {
+      const m = st.modelo;
+      $('led-cols').textContent = String(st.cols);
+      $('led-filas').textContent = String(st.rows);
+      $<HTMLInputElement>('led-ladob').closest('label')!.hidden = !st.esquina;
+      const s = computeScreen(m, { cols: st.cols, rows: st.rows, ladoB: st.esquina ? st.ladoB : 0 });
+      const elevM = (+$<HTMLInputElement>('led-elev').value || 0) / 100;
+      const rows = summary(s);
+      rows.push([S.borde, `${nf(elevM + s.altoM)} m`]);
+      const title = `${m.nombre} · ${S[m.entorno]}`;
+      $('led-resultado').innerHTML = `<h3>${S.resultado}</h3><p class="model-name">${title}</p><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+      draw(s, elevM);
+      const text = `${S.msg}\n- ${title} (${m.referencia}${s.esquinas && m.esquina ? ` + ${m.esquina.referencia}` : ''})\n` + rows.map(([k, v]) => `- ${k}: ${v}`).join('\n');
+      const a = $<HTMLAnchorElement>('led-presupuesto');
+      const base = a.getAttribute('href')!.split('?')[0].split('#')[0];
+      a.href = `${base}?config=${encodeURIComponent(text)}#presupuesto`;
+    }
+
+    function draw(s: ReturnType<typeof computeScreen>, elevM: number) {
+      const svg = $('led-dibujo') as unknown as SVGSVGElement;
+      const W = 640, H = 360, floor = 320, margin = 40;
+      const side = st.esquina && s.esquinas ? s.ladoBM * 0.6 + s.esquinaM : 0; // lado B en perspectiva
+      const totalW = s.ladoAM + side + 0.9; // + persona
+      const totalH = Math.max(elevM + s.altoM, 1.9) + 0.4;
+      const k = Math.min((W - margin * 2) / totalW, (floor - 30) / totalH);
+      const x0 = margin + 0.9 * k, y1 = floor - elevM * k, y0 = y1 - s.altoM * k;
+      const aW = s.ladoAM * k;
+      const cw = (st.modelo.cabinet.ancho / 1000) * k, ch = (st.modelo.cabinet.alto / 1000) * k;
+      let g = `<line x1="0" y1="${floor}" x2="${W}" y2="${floor}" class="floor"/>`;
+      g += `<rect x="${x0}" y="${y0}" width="${aW}" height="${y1 - y0}" class="panel"/>`;
+      for (let i = 1; i < st.cols; i++) g += `<line x1="${x0 + i * cw}" y1="${y0}" x2="${x0 + i * cw}" y2="${y1}" class="seam"/>`;
+      for (let j = 1; j < st.rows; j++) g += `<line x1="${x0}" y1="${y0 + j * ch}" x2="${x0 + aW}" y2="${y0 + j * ch}" class="seam"/>`;
+      if (side) {
+        const ex = x0 + aW, ew = s.esquinaM * k * 0.8, bw = s.ladoBM * k * 0.6, skew = 18;
+        g += `<path data-part="esquina" d="M${ex},${y0} L${ex + ew},${y0 - skew * 0.4} L${ex + ew},${y1 - skew * 0.4} L${ex},${y1} Z" class="corner"/>`;
+        g += `<path d="M${ex + ew},${y0 - skew * 0.4} L${ex + ew + bw},${y0 - skew} L${ex + ew + bw},${y1 - skew} L${ex + ew},${y1 - skew * 0.4} Z" class="panel side"/>`;
+        g += `<text x="${ex + ew + bw / 2}" y="${y1 - skew + 22}" text-anchor="middle">${nf(s.ladoBM)} m</text>`;
+      }
+      const lab = (x: number, y: number, t: string, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+      g += `<line x1="${x0}" y1="${y0 - 14}" x2="${x0 + aW}" y2="${y0 - 14}" class="dim"/>` + lab(x0 + aW / 2, y0 - 20, `${nf(side ? s.ladoAM : s.anchoM)} m`);
+      g += `<line x1="${x0 - 12}" y1="${y0}" x2="${x0 - 12}" y2="${y1}" class="dim"/>` + lab(x0 - 18, (y0 + y1) / 2, `${nf(s.altoM)} m`, 'end');
+      if (elevM > 0) g += `<line x1="${x0 + aW / 2}" y1="${y1}" x2="${x0 + aW / 2}" y2="${floor}" class="dim dash"/>` + lab(x0 + aW / 2 + 6, (y1 + floor) / 2 + 4, `${nf(elevM)} m`, 'start');
+      // persona de referencia (1,75 m)
+      const ph = 1.75 * k, px = margin + 0.35 * k, py = floor - ph, hr = ph * 0.065;
+      g += `<g class="person" aria-label="${S.persona}"><circle cx="${px}" cy="${py + hr}" r="${hr}"/><rect x="${px - hr * 1.1}" y="${py + hr * 2.3}" width="${hr * 2.2}" height="${ph * 0.42}" rx="${hr * 0.8}"/><rect x="${px - hr * 0.95}" y="${py + ph * 0.55}" width="${hr * 0.8}" height="${ph * 0.45}" rx="${hr * 0.3}"/><rect x="${px + hr * 0.15}" y="${py + ph * 0.55}" width="${hr * 0.8}" height="${ph * 0.45}" rx="${hr * 0.3}"/></g>` + lab(px, floor + 18, '1,75 m');
+      svg.innerHTML = g;
+    }
+
+    root.querySelectorAll<HTMLElement>('[data-entorno]').forEach((b) => b.addEventListener('click', () => selectEntorno(b.dataset.entorno!)));
+    root.querySelectorAll<HTMLElement>('[data-modelo]').forEach((b) => b.addEventListener('click', () => selectModelo(b.dataset.modelo!)));
+    ['led-ancho', 'led-alto', 'led-ladob'].forEach((id) => $(id).addEventListener('change', () => { fromInputs(); syncInputs(); }));
+    $('led-elev').addEventListener('input', render);
+    $('led-esquina').addEventListener('change', (e) => { st.esquina = (e.target as HTMLInputElement).checked; render(); });
+    const step = (k: 'cols' | 'rows', d: number) => () => { st[k] = Math.max(1, st[k] + d); syncInputs(); render(); };
+    $('led-cols-mas').addEventListener('click', step('cols', 1));
+    $('led-cols-menos').addEventListener('click', step('cols', -1));
+    $('led-filas-mas').addEventListener('click', step('rows', 1));
+    $('led-filas-menos').addEventListener('click', step('rows', -1));
+    selectEntorno(st.entorno);
+  }
+</script>
+
+<style>
+  .ledc { background: var(--surface-2); padding-block: var(--section); scroll-margin-top: 1rem; }
+  h2 { font-size: var(--fs-xl); }
+  .lead { margin-top: .75rem; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem; margin-top: 2rem; align-items: start; }
+  fieldset { min-width: 0; border: 0; border-top: 1px solid var(--line); margin: 0; padding: 1.1rem 0 1.3rem; display: grid; gap: .75rem; }
+  fieldset[hidden] { display: none; }
+  legend { font: 700 1.05rem var(--font-display); display: flex; align-items: center; gap: .55rem; padding: 0; float: left; width: 100%; margin-bottom: .75rem; }
+  .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--orange); color: #fff; font: 700 .85rem var(--font-body); }
+  .seg { display: flex; gap: .5rem; flex-wrap: wrap; clear: both; }
+  .seg button, .model { min-height: 48px; padding: .6rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink); font: 500 var(--fs-sm) var(--font-body); cursor: pointer; text-align: left; }
+  .seg button[aria-pressed='true'], .model[aria-pressed='true'] { border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); background: #fff6f3; }
+  .models { display: grid; gap: .5rem; clear: both; }
+  .model { display: grid; gap: .15rem; }
+  .model[hidden] { display: none; }
+  .model b { font-family: var(--font-display); font-size: 1rem; }
+  .model span { color: var(--muted); font-size: var(--fs-xs); }
+  .dims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; clear: both; }
+  label { display: grid; gap: .3rem; font-size: var(--fs-sm); font-weight: 500; }
+  .lt span { color: var(--muted); font-weight: 400; }
+  label[hidden] { display: none; }
+  input[type='number'] { font: 400 var(--fs-md) var(--font-body); padding: .6rem .7rem; min-height: 48px; border: 1px solid #cfcfdc; border-radius: 4px; background: #fff; color: var(--ink); width: 100%; }
+  .steps { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+  .steps div { display: flex; align-items: center; gap: .5rem; font-size: var(--fs-sm); }
+  .steps span { min-width: 5.5em; }
+  .model { min-width: 0; overflow-wrap: anywhere; }
+  .steps button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 1.25rem; cursor: pointer; color: var(--navy); }
+  .steps output { min-width: 2ch; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .check { grid-template-columns: auto 1fr; align-items: start; gap: .6rem; font-weight: 400; clear: both; }
+  .check input { width: 22px; height: 22px; margin-top: .1rem; }
+  .hint { color: var(--muted); font-size: var(--fs-xs); }
+  .preview { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; display: grid; gap: 1rem; position: sticky; top: 1rem; }
+  #led-dibujo { width: 100%; height: auto; background: linear-gradient(#f4f4f9, #ebebf3); border-radius: 6px; }
+  #led-dibujo :global(.floor) { stroke: #b9b9cc; stroke-width: 2; }
+  #led-dibujo :global(.panel) { fill: #313151; stroke: #232340; stroke-width: 1.5; }
+  #led-dibujo :global(.side) { fill: #3d3d63; }
+  #led-dibujo :global(.corner) { fill: var(--orange); }
+  #led-dibujo :global(.seam) { stroke: rgba(255,255,255,.18); stroke-width: 1; }
+  #led-dibujo :global(.dim) { stroke: var(--orange); stroke-width: 1.5; }
+  #led-dibujo :global(.dash) { stroke-dasharray: 4 4; }
+  #led-dibujo :global(text) { font: 600 13px var(--font-body); fill: #313151; }
+  #led-dibujo :global(.person) { fill: #9a9ab0; }
+  #led-resultado :global(h3) { font-size: 1.1rem; }
+  #led-resultado :global(.model-name) { color: var(--muted); font-size: var(--fs-sm); margin-top: .2rem; }
+  #led-resultado :global(dl) { margin: .75rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1.25rem; }
+  #led-resultado :global(dt) { font-size: var(--fs-xs); color: var(--muted); }
+  #led-resultado :global(dd) { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .preview .btn { justify-self: start; white-space: normal; text-align: center; line-height: 1.3; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } .preview { position: static; } }
+  @media (max-width: 600px) { #led-dibujo :global(text) { font-size: 24px; } }
+  @media (max-width: 480px) { .dims { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

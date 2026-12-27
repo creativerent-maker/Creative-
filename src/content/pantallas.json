@@ -1,0 +1,23 @@
+{
+  "modelos": [
+    {
+      "id": "t-rent-miniled-2-6",
+      "nombre": "Traulux T-Rent MiniLED 2,6",
+      "referencia": "T-RENT-M-2.6-MINILED",
+      "entorno": "interior",
+      "pitch": 2.6,
+      "cabinet": { "ancho": 500, "alto": 500, "pxAncho": 192, "pxAlto": 192 },
+      "brillo": "1.000–3.500 nits",
+      "esquina": { "referencia": "T-RENT-2.6-ML-VR25", "ancho": 250, "alto": 500, "pxAncho": 96, "pxAlto": 192 }
+    },
+    {
+      "id": "t-rent-lx-3-9",
+      "nombre": "Traulux T-Rent LX 3,9 Black",
+      "referencia": "T-RENT3.9-LX-B-50",
+      "entorno": "exterior",
+      "pitch": 3.9,
+      "cabinet": { "ancho": 500, "alto": 500, "pxAncho": 128, "pxAlto": 128 },
+      "brillo": "4.000 nits"
+    }
+  ]
+}

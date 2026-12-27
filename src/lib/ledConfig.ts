@@ -1,0 +1,52 @@
+/** Cálculos del configurador de pantallas LED (sin dependencias: se usa en el navegador y en los tests). */
+export interface Cabinet { ancho: number; alto: number; pxAncho: number; pxAlto: number } // mm y píxeles
+export interface LedModel {
+  id: string;
+  nombre: string;
+  referencia: string;
+  entorno: 'interior' | 'exterior';
+  pitch: number; // mm
+  cabinet: Cabinet;
+  brillo: string;
+  esquina?: Cabinet & { referencia: string }; // módulo de esquina 90° (VR)
+}
+export interface Layout { cols: number; rows: number; ladoB?: number } // ladoB: columnas del segundo lado, tras la esquina
+export type Calidad = '4k' | 'fullhd' | 'hd' | 'sd';
+
+export function cabinetsFor(m: LedModel, anchoCm: number, altoCm: number): { cols: number; rows: number } {
+  const n = (cm: number, mm: number) => Math.max(1, Math.round((cm * 10) / mm));
+  return { cols: n(anchoCm, m.cabinet.ancho), rows: n(altoCm, m.cabinet.alto) };
+}
+
+export function quality(w: number, h: number): Calidad {
+  if (w >= 3840 && h >= 2160) return '4k';
+  if (w >= 1920 && h >= 1080) return 'fullhd';
+  if (w >= 1280 && h >= 720) return 'hd';
+  return 'sd';
+}
+
+const r2 = (x: number) => Math.round(x * 100) / 100;
+
+export function computeScreen(m: LedModel, l: Layout) {
+  const b = m.esquina ? Math.max(0, l.ladoB ?? 0) : 0;
+  const vr = b > 0 && m.esquina ? m.esquina : undefined;
+  const c = m.cabinet;
+  const anchoMm = (l.cols + b) * c.ancho + (vr ? vr.ancho : 0);
+  const altoMm = l.rows * c.alto;
+  const px: [number, number] = [(l.cols + b) * c.pxAncho + (vr ? vr.pxAncho : 0), l.rows * c.pxAlto];
+  const anchoM = r2(anchoMm / 1000), altoM = r2(altoMm / 1000);
+  return {
+    anchoM, altoM,
+    ladoAM: r2((l.cols * c.ancho) / 1000),
+    ladoBM: r2((b * c.ancho) / 1000),
+    esquinaM: vr ? r2(vr.ancho / 1000) : 0,
+    px,
+    cabinets: (l.cols + b) * l.rows,
+    esquinas: vr ? l.rows : 0,
+    superficie: r2(anchoM * altoM),
+    diagonalPulgadas: Math.round(Math.hypot(anchoMm, altoMm) / 25.4),
+    distMinM: m.pitch, // regla habitual: ≈ 1 m por mm de pitch
+    distOptM: r2(m.pitch * 3), // visión cómoda: ≈ 3 m por mm de pitch
+    calidad: quality(px[0], px[1]),
+  };
+}

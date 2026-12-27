@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import WorkCard from '../components/WorkCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import JsonLd from '../components/JsonLd.astro';
+import LedConfigurator from '../components/LedConfigurator.astro';
 import { localizedPath, type Locale } from '../i18n/routes';
 import { t } from '../i18n/ui';
 import { getServicios, getWorks } from '../lib/content';
@@ -37,7 +38,10 @@ const ld = { '@context': 'https://schema.org', '@graph': [
   <div class="wrap body">
     <div class="prose">
       {paragraphs.map((p) => <p>{p}</p>)}
-      <a class="btn" href={localizedPath('contacto', locale) + '#presupuesto'}>{t(locale, 'cta.presupuesto')}</a>
+      <div class="row">
+        <a class="btn" href={localizedPath('contacto', locale) + '#presupuesto'}>{t(locale, 'cta.presupuesto')}</a>
+        {id === 'pantallas-led' && <a class="btn btn--ghost" href="#configurador">{t(locale, 'led.configura')}</a>}
+      </div>
     </div>
     {s.t.incluye.length > 0 && (
       <aside class="incluye">
@@ -46,6 +50,7 @@ const ld = { '@context': 'https://schema.org', '@graph': [
     )}
   </div>
   {s.foto && <div class="wrap"><Picture formats={['avif', 'webp']} src={s.foto} alt={s.t.titulo} widths={[640, 1200]} sizes="(max-width: 1200px) 100vw, 1200px" class="foto" /></div>}
+  {id === 'pantallas-led' && <LedConfigurator locale={locale} />}
   {works.length > 0 && (
     <section class="wrap section">
       <h2 class="h2">{t(locale, 'servicios.relacionados')}</h2>
@@ -62,7 +67,7 @@ const ld = { '@context': 'https://schema.org', '@graph': [
   .crumb { color: var(--orange-ink); font-weight: 700; font-size: var(--fs-sm); text-decoration: none; }
   .crumb::before { content: '← '; }
   .body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; padding-bottom: var(--section); }
-  .prose .btn { margin-top: 1.5rem; }
+  .prose .row { margin-top: 1.5rem; }
   .incluye { background: var(--surface-2); border-radius: var(--radius); padding: 1.5rem 1.75rem; }
   .incluye ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .7rem; }
   .incluye li { padding-left: 1.4rem; position: relative; }

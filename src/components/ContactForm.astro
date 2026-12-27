@@ -33,6 +33,12 @@ const opt = `(${t(locale, 'form.opcional')})`;
 <script>
   const form = document.getElementById('presupuesto') as HTMLFormElement | null;
   const loadedAt = Date.now();
+  // Configuración que llega desde el configurador de pantallas LED (?config=…)
+  {
+    const config = new URLSearchParams(location.search).get('config');
+    const msg = form?.querySelector<HTMLTextAreaElement>('textarea[name=mensaje]');
+    if (config && msg && !msg.value) msg.value = config.slice(0, 5000);
+  }
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const status = form.querySelector<HTMLElement>('.status')!;

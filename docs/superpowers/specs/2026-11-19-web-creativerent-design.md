@@ -260,3 +260,18 @@ El propietario decide alojar la web en el **hosting actual de Webempresa**, en l
 - **Analítica:** ninguna por ahora. La política de cookies refleja que no hay cookies.
 - **Builds de pruebas:** llevan `noindex` y un `robots.txt` que bloquea a los buscadores, para que el subdominio no compita con creativerent.es en Google.
 - **Lo que se pierde respecto a Cloudflare:** la red de distribución global. Es aceptable porque el público está en Cataluña.
+
+## 13. Configurador de pantallas LED (27/12/2026)
+
+En la página de Pantallas LED, apartado «Configura tu pantalla LED», inspirado en el configurador de traulux.net.
+
+- **Modelos:** solo los que tiene Creative Rent, en `src/content/pantallas.json` y editables desde el panel (Ajustes → Pantallas LED):
+  - Traulux T-Rent MiniLED 2,6 (interior, módulo 500 × 500 mm, 192 × 192 px).
+  - Traulux T-Rent LX 3,9 Black (exterior, 500 × 500 mm, 128 × 128 px).
+- **Esquina VR 2,6** (250 × 500 mm, 96 × 192 px): no es un modelo aparte, sino la opción «Pantalla en esquina de 90°» de la MiniLED 2,6. Añade una columna de módulos VR entre los dos lados.
+- **Pasos:** entorno, modelo, medidas (se ajustan a módulos enteros, con botones para columnas y filas), altura desde el suelo y, si el modelo lo permite, la esquina.
+- **Resultado:**
+  - Dibujo a escala con una persona de 1,75 m.
+  - Datos: tamaño, módulos, resolución, calidad (4K / Full HD / HD / por debajo de HD), diagonal, superficie, distancia mínima (≈ 1 m por mm de pitch) y cómoda (≈ 3 m por mm de pitch), brillo y altura del borde superior.
+- **«Pedir presupuesto con esta pantalla»:** abre el formulario de contacto con la configuración escrita en el mensaje (`/contacto/?config=…`).
+- **Fuera de alcance:** el número de módulos en stock. No se limita el tamaño; la disponibilidad se confirma al presupuestar.
