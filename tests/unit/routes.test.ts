@@ -12,9 +12,6 @@ describe('localizedPath', () => {
     expect(localizedPath('servicios', 'en', 'mapping')).toBe('/en/services/mapping/');
     expect(localizedPath('trabajos', 'ca')).toBe('/ca/treballs/');
   });
-  it('nested calculator path in spanish has no prefix', () => {
-    expect(localizedPath('calculadora', 'es')).toBe('/herramientas/calculadora-proyeccion/');
-  });
 });
 
 describe('ui strings', () => {

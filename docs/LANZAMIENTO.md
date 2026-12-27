@@ -14,7 +14,7 @@ El dominio, las DNS y el correo **no se tocan**: la web nueva se publica en el m
 
 ## 2. Prueba en el subdominio
 - [ ] La publicación automática (GitHub → Actions → *Publicar web*) termina en verde y la web se ve en el subdominio.
-- [ ] Portada, servicios, trabajos, contacto, Crealuxe FX y calculadora, en los 3 idiomas.
+- [ ] Portada, servicios, trabajos, contacto, Crealuxe FX y configurador LED, en los 3 idiomas.
 - [ ] **Formulario:** enviar una solicitud de prueba. Llega a info@creativerent.es y, al responder, va al email del cliente. Si llega a spam, revisar el SPF del dominio con Webempresa.
 - [ ] **Panel desde el móvil**, en iPhone (Safari) y Android (Chrome):
   - Crear un trabajo con una foto de más de 4000 px en menos de 2 minutos.

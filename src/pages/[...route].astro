@@ -10,11 +10,10 @@ import Trabajos from '../views/Trabajos.astro';
 import Trabajo from '../views/Trabajo.astro';
 import Crealuxe from '../views/Crealuxe.astro';
 import Contacto from '../views/Contacto.astro';
-import Calculadora from '../views/Calculadora.astro';
 import Legal from '../views/Legal.astro';
 
 type View =
-  | { view: 'servicios' | 'trabajos' | 'crealuxe' | 'contacto' | 'calculadora'; locale: Locale }
+  | { view: 'servicios' | 'trabajos' | 'crealuxe' | 'contacto'; locale: Locale }
   | { view: 'servicio'; locale: Locale; id: ServicioId }
   | { view: 'trabajo'; locale: Locale; work: Work }
   | { view: 'legal'; locale: Locale; doc: 'aviso-legal' | 'privacidad' | 'cookies' | 'accesibilidad' };
@@ -25,7 +24,7 @@ export const getStaticPaths = (async () => {
   const works = await getWorks();
   const paths: { params: { route: string }; props: View }[] = [];
   for (const locale of locales) {
-    for (const view of ['servicios', 'trabajos', 'crealuxe', 'contacto', 'calculadora'] as const)
+    for (const view of ['servicios', 'trabajos', 'crealuxe', 'contacto'] as const)
       paths.push({ params: { route: route(localizedPath(view, locale)) }, props: { view, locale } });
     for (const doc of ['aviso-legal', 'privacidad', 'cookies', 'accesibilidad'] as const)
       paths.push({ params: { route: route(localizedPath(doc, locale)) }, props: { view: 'legal', locale, doc } });
@@ -45,5 +44,4 @@ const p = Astro.props as View;
 {p.view === 'trabajo' && <Trabajo locale={p.locale} work={p.work} />}
 {p.view === 'crealuxe' && <Crealuxe locale={p.locale} />}
 {p.view === 'contacto' && <Contacto locale={p.locale} />}
-{p.view === 'calculadora' && <Calculadora locale={p.locale} />}
 {p.view === 'legal' && <Legal locale={p.locale} doc={p.doc} />}

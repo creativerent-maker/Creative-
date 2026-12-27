@@ -4,7 +4,7 @@ import { localizedPath, locales, type PageKey } from '../../src/i18n/routes';
 import fs from 'node:fs';
 
 afterAll(closeBrowser);
-const keys: PageKey[] = ['servicios', 'trabajos', 'crealuxe', 'contacto', 'calculadora', 'aviso-legal', 'privacidad', 'cookies', 'accesibilidad'];
+const keys: PageKey[] = ['servicios', 'trabajos', 'crealuxe', 'contacto', 'aviso-legal', 'privacidad', 'cookies', 'accesibilidad'];
 const servicios = fs.readdirSync('src/content/servicios').map((f) => JSON.parse(fs.readFileSync(`src/content/servicios/${f}`, 'utf8')));
 const urls: string[] = [];
 for (const l of locales) {
@@ -41,12 +41,14 @@ describe('inner pages', () => {
     await page.close();
   });
 
-  it('calculator: 300 cm wide at 1.5 -> 450 cm distance shown', async () => {
+  it('the projection calculator is no longer part of the site', async () => {
     const page = await (await getBrowser()).newPage();
-    await page.goto(PREVIEW + '/herramientas/calculadora-proyeccion/');
-    await page.fill('#f-width', '300');
-    await page.click('#calc');
-    await expect(page.locator('#rtable').innerText()).resolves.toContain('450,0 cm');
+    for (const u of ['/herramientas/calculadora-proyeccion/', '/ca/eines/calculadora-projeccio/', '/en/tools/projection-calculator/']) {
+      const res = await page.goto(PREVIEW + u);
+      expect(res?.status()).toBe(404);
+    }
+    await page.goto(PREVIEW + '/');
+    expect(await page.locator('footer a', { hasText: /calculadora|calculator/i }).count()).toBe(0);
     await page.close();
   });
 

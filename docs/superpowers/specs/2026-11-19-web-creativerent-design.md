@@ -282,3 +282,7 @@ En cada ficha de servicio, justo después del bloque con el botón «Pedir presu
 
 - **Fotos:** se suben desde el panel (Servicios → «Fotos del servicio», con una descripción opcional por foto). Se recomiendan 3 o 6 fotos por servicio.
 - **Sin fotos reales:** la vista previa muestra 3 fotos de muestra por servicio (`src/assets/ejemplo/servicios/`), marcadas como ejemplo. En producción no se incluyen, y si un servicio no tiene fotos la galería no aparece.
+
+## 15. Calculadora de proyección retirada (27/12/2026)
+
+A petición del propietario, la calculadora de distancia de proyección deja de formar parte de la web: se eliminan su página en los tres idiomas y el enlace del pie (anula lo dicho en §3 y §6). El archivo original `legacy/calculadora.html` se conserva en el repositorio solo como referencia; no se publica.

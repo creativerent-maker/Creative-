@@ -3,7 +3,7 @@ export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = 'es';
 
 export type PageKey =
-  | 'home' | 'servicios' | 'trabajos' | 'crealuxe' | 'contacto' | 'calculadora'
+  | 'home' | 'servicios' | 'trabajos' | 'crealuxe' | 'contacto'
   | 'aviso-legal' | 'privacidad' | 'cookies' | 'accesibilidad';
 
 export const slugs: Record<Exclude<PageKey, 'home'>, Record<Locale, string>> = {
@@ -11,11 +11,6 @@ export const slugs: Record<Exclude<PageKey, 'home'>, Record<Locale, string>> = {
   trabajos: { es: 'trabajos', ca: 'treballs', en: 'projects' },
   crealuxe: { es: 'crealuxe-fx', ca: 'crealuxe-fx', en: 'crealuxe-fx' },
   contacto: { es: 'contacto', ca: 'contacte', en: 'contact' },
-  calculadora: {
-    es: 'herramientas/calculadora-proyeccion',
-    ca: 'eines/calculadora-projeccio',
-    en: 'tools/projection-calculator',
-  },
   'aviso-legal': { es: 'aviso-legal', ca: 'avis-legal', en: 'legal-notice' },
   privacidad: { es: 'privacidad', ca: 'privacitat', en: 'privacy' },
   cookies: { es: 'cookies', ca: 'cookies', en: 'cookies' },

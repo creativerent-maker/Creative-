@@ -84,4 +84,4 @@ npm run build:prod   # build de producción: falla si quedan datos pendientes (v
 
 En modo `pruebas` se publica el build de pruebas (con contenido de ejemplo, `noindex` y `robots.txt` que bloquea a los buscadores).
 
-La calculadora de proyección original está en `legacy/calculadora.html`, solo como referencia. La versión publicada está en `src/views/Calculadora.astro`.
+La calculadora de proyección original (anterior a la web) está en `legacy/calculadora.html`, solo como referencia: no forma parte de la web.
